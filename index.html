@@ -6374,7 +6374,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 207; window.CQ_V = APP_V;
+    const APP_V = 208; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -10797,7 +10797,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     };
     const tabP = (A, tend) => { const m = new Map(); A.forEach((c) => { const k = E.key(nomeC(c)); const o = m.get(k) || { k, nome: nomeC(c), L: [] }; o.L.push(c); m.set(k, o); });
       const OL = Array.from(m.values()).sort((a, b) => b.L.length - a.L.length || a.nome.localeCompare(b.nome, 'pt-BR')), tot = A.length || 1;
-      return OL.length ? nxTab(['Pessoa', 'Emitidos', 'Itens', 'Fora prazo', 'Tendência', 'Parte'], OL.slice(0, 6).map((o) => ({ av: nxIni(o.nome), foto: fotoN(o.nome), nome: o.nome, nums: [o.L.length, NF.format(itens(o.L)), { v: o.L.filter((c) => tipo(c) === 'f').length, crit: o.L.some((c) => tipo(c) === 'f') }], tend: tend(o), pct: Math.round(o.L.length / tot * 100) })), [NF.format(A.length), NF.format(itens(A)), NF.format(A.filter((c) => tipo(c) === 'f').length)]) : '<div class="empty">Nenhum certificado emitido no período.</div>'; };
+      return OL.length ? nxTab(['Pessoa', 'Emitidos', 'Itens', 'Fora prazo', 'Tendência', 'Parte'], OL.map((o) => ({ av: nxIni(o.nome), foto: fotoN(o.nome), nome: o.nome, nums: [o.L.length, NF.format(itens(o.L)), { v: o.L.filter((c) => tipo(c) === 'f').length, crit: o.L.some((c) => tipo(c) === 'f') }], tend: tend(o), pct: Math.round(o.L.length / tot * 100) })), [NF.format(A.length), NF.format(itens(A)), NF.format(A.filter((c) => tipo(c) === 'f').length)]) : '<div class="empty">Nenhum certificado emitido no período.</div>'; };
     const cor = { a: C2, f: VERM, v: ROXO }, rot = { a: 'no prazo', f: 'fora do prazo', v: 'avulso' };
     const media = (V) => (V.length ? V.reduce((s, v) => s + v, 0) / V.length : null);
     const kFila = { l: 'Na fila · agora', v: NF.format(FILA.length), sub: `${NF.format(pegos.length)} já com operador`, pct: FILA.length && vh.length ? [vh.length, FILA.length, 'vencem hoje', 'warn'] : null, cls: FILA.length ? 'warn' : '', go };
