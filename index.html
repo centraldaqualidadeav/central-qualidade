@@ -6374,7 +6374,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 208; window.CQ_V = APP_V;
+    const APP_V = 210; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -7756,7 +7756,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
     try { const sn = await DB.db.doc('perfis/' + DB.me).get(); if (sn.exists) { const t = (sn.data() || {}).tema; if (t === 'escuro' || t === 'claro') { DB.tema = t; lsSet('cq-tema', t); applyTheme(); } } } catch (e) { /* fica a escolha deste aparelho */ }
   }
   /* ---------- v207: wallpaper da conta dona (galeria de até 8 imagens, guardada em wp/*; cópia no aparelho para não reler o banco) ---------- */
-  const WP_PRE = [['bn', 'Buraco negro', 'buraco-negro.jpg'], ['jp', 'Japonês', 'japones.jpg'], ['tn', 'Túnel neon', 'tunel-neon.jpg'], ['hx', 'Colmeia azul', 'colmeia-azul.jpg']];
+  const WP_PRE = [['bn', 'Buraco negro', 'buraco-negro.jpg'], ['jp', 'Japonês', 'japones.jpg'], ['tn', 'Túnel neon', 'tunel-neon.jpg'], ['hx', 'Colmeia azul', 'colmeia-azul.jpg'], ['tp', 'Tempestade', 'tempestade.jpg']];   /* v209: tempestade animada (desenhada por código) */
   const WP_MAX = 8;
   const WP = { meta: null, url: null, urlId: null, un: null };
   const wpIdb = (() => { let pr = null; const open = () => pr || (pr = new Promise((res, rej) => { try { const r = indexedDB.open('cq-wp', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }));
@@ -7772,10 +7772,73 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
     if (!d) return null;
     try { const b = await (await fetch(d)).blob(); return URL.createObjectURL(b); } catch (e) { return d; }
   }
+  /* v209: "Tempestade" — nuvens escuras feitas uma vez e raios desenhados a cada quadro; para quando a aba fica escondida */
+  const WPS_COR = { verm: [255, 40, 50], azul: [70, 150, 255], ouro: [255, 185, 60] };
+  const WPS = { cv: null, raf: 0, tm: 0, key: '', nuv: null, raios: [], prox: 0, anim: true };
+  function wpStormStop() { cancelAnimationFrame(WPS.raf); clearTimeout(WPS.tm); WPS.raf = 0; if (WPS.cv) WPS.cv.remove(); WPS.cv = null; WPS.key = ''; WPS.raios = []; }
+  function wpStormStart(el, corK, anim) {
+    const COR = WPS_COR[corK] || WPS_COR.verm, red = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    anim = anim && !red;
+    const key = corK + '|' + anim;
+    if (WPS.cv && WPS.cv.parentNode === el && WPS.key === key) return;
+    wpStormStop(); WPS.key = key; WPS.anim = anim;
+    const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; el.appendChild(cv); WPS.cv = cv;
+    const g = cv.getContext('2d'), DPR = Math.min(document.body.classList.contains('tabmode') ? 1 : 1.5, window.devicePixelRatio || 1), rnd = (a, b) => a + Math.random() * (b - a);
+    let W = 0, H = 0;
+    const nuvens = () => {
+      const w = 360, h = Math.max(1, Math.round(360 * H / W)), c0 = document.createElement('canvas'); c0.width = w; c0.height = h;
+      const x0 = c0.getContext('2d'), im = x0.createImageData(w, h), G = new Float32Array(65536); for (let i = 0; i < 65536; i++) G[i] = Math.random();
+      const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), q = (a, b) => G[((a & 255) << 8) | (b & 255)];
+        return (q(xi, yi) * (1 - u) + q(xi + 1, yi) * u) * (1 - v) + (q(xi, yi + 1) * (1 - u) + q(xi + 1, yi + 1) * u) * v; };
+      const fbm = (x, y) => { let t = 0, a = 0.5, f = 1; for (let o = 0; o < 6; o++) { t += a * vn(x * f, y * f); f *= 2.03; a *= 0.5; } return t; };
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const nx = x / w * 4, ny = y / h * 4 * h / w, wx = fbm(nx + 7, ny + 3), wy = fbm(nx + 1, ny + 9);
+        let v = fbm(nx + 1.8 * wx, ny + 1.8 * wy); v = Math.max(0, (v - 0.42) / 0.4); v = v * v * (3 - 2 * v);
+        v *= Math.max(0, Math.min(1, 1 - Math.abs(y / h - 0.42) * 1.5));
+        const i = (y * w + x) * 4; im.data[i] = COR[0] * v * 0.8; im.data[i + 1] = COR[1] * v * 0.55; im.data[i + 2] = COR[2] * v * 0.55; im.data[i + 3] = 255;
+      }
+      x0.putImageData(im, 0, 0);
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+      x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.filter = 'blur(' + Math.round(2 * DPR) + 'px)'; x.drawImage(c0, 0, 0, W, H); x.filter = 'none';
+      const gv = x.createLinearGradient(0, 0, 0, H); gv.addColorStop(0.6, 'rgba(0,0,0,0)'); gv.addColorStop(1, 'rgba(0,0,0,.85)'); x.fillStyle = gv; x.fillRect(0, 0, W, H);
+      return c;
+    };
+    const tam = () => { const r = el.getBoundingClientRect(); W = Math.max(1, Math.round(r.width * DPR)); H = Math.max(1, Math.round(r.height * DPR)); cv.width = W; cv.height = H; WPS.nuv = nuvens(); if (!WPS.anim) g.drawImage(WPS.nuv, 0, 0); };
+    const cam = (x0, y0, x1, y1, d) => { let P = [[x0, y0], [x1, y1]]; for (let k = 0; k < 7; k++) { const N = [P[0]]; for (let i = 1; i < P.length; i++) { const [ax, ay] = P[i - 1], [bx, by] = P[i], L = Math.hypot(bx - ax, by - ay); N.push([(ax + bx) / 2 + rnd(-1, 1) * L * d, (ay + by) / 2 + rnd(-1, 1) * L * d * 0.5], P[i]); } P = N; } return P; };
+    const raio = () => { const x0 = rnd(0.1, 0.9) * W, y0 = rnd(-0.05, 0.25) * H, an = rnd(0.6, 2.5), L = rnd(0.35, 0.8) * H, main = cam(x0, y0, x0 + Math.cos(an) * L, y0 + Math.sin(an) * L, 0.32), br = [];
+      const nb = Math.floor(rnd(1, 5)); for (let i = 0; i < nb; i++) { const p = main[Math.floor(rnd(0.15, 0.8) * main.length)], a2 = an + rnd(-0.9, 0.9), L2 = L * rnd(0.15, 0.4); br.push(cam(p[0], p[1], p[0] + Math.cos(a2) * L2, p[1] + Math.sin(a2) * L2, 0.3)); }
+      const c = main[Math.floor(main.length * 0.3)]; return { main, br, t0: performance.now(), dur: rnd(350, 700), cx: c[0], cy: c[1], pisca: Math.random() < 0.6 }; };
+    const tr = (P, w, cor, a) => { g.globalAlpha = a; g.strokeStyle = cor; g.lineWidth = w; g.beginPath(); g.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) g.lineTo(P[i][0], P[i][1]); g.stroke(); };
+    const quadro = (t) => {
+      if (WPS.cv !== cv) return;
+      if (document.hidden) { WPS.tm = setTimeout(() => { WPS.raf = requestAnimationFrame(quadro); }, 700); return; }
+      if (t > WPS.prox) { WPS.raios.push(raio()); WPS.prox = t + rnd(700, 2600); }
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(WPS.nuv, 0, 0); g.lineCap = 'round'; g.lineJoin = 'round';
+      WPS.raios = WPS.raios.filter((r) => t - r.t0 < r.dur);
+      WPS.raios.forEach((r) => {
+        const k = (t - r.t0) / r.dur, a = (1 - k) ** 1.5 * (r.pisca && k > 0.25 && k < 0.4 ? 0.25 : 1);
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, 1.6 * a); g.drawImage(WPS.nuv, 0, 0); g.drawImage(WPS.nuv, 0, 0);
+        const gr = g.createRadialGradient(r.cx, r.cy, 0, r.cx, r.cy, H * 0.6); gr.addColorStop(0, `rgba(${COR},${0.6 * a})`); gr.addColorStop(1, `rgba(${COR},0)`); g.globalAlpha = 1; g.fillStyle = gr; g.fillRect(0, 0, W, H);
+        [r.main].concat(r.br).forEach((P, i) => { const sc = i ? 0.55 : 1; tr(P, 26 * DPR * sc, `rgb(${COR})`, 0.08 * a); tr(P, 10 * DPR * sc, `rgb(${COR})`, 0.3 * a); tr(P, 4 * DPR * sc, `rgb(${COR})`, 0.8 * a); tr(P, 1.8 * DPR * sc, '#fff', a); });
+      });
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      WPS.raf = requestAnimationFrame(quadro);
+    };
+    tam(); WPS.prox = performance.now() + 600;
+    if (!WPS._rs) { WPS._rs = true; addEventListener('resize', () => { clearTimeout(WPS._rt); WPS._rt = setTimeout(() => { if (WPS.cv) { const k = WPS.key; WPS.key = ''; const [c2, a2] = k.split('|'); const e = document.getElementById('wpbg'); if (e) wpStormStart(e, c2, a2 === 'true'); } }, 400); }); }
+    if (anim) WPS.raf = requestAnimationFrame(quadro);
+  }
   async function wpApply() {
     const m = wpMeta(), on = !!(DB.owner && m.sel && wpItens().some((x) => x.id === m.sel));
     let el = document.getElementById('wpbg');
-    if (!on) { document.body.classList.remove('cq-wp'); if (el) el.remove(); return; }
+    const dimBlur = (e) => { e.style.setProperty('--wp-dim', String(Math.max(0, Math.min(80, +m.dim || 0)) / 100)); e.style.setProperty('--wp-blur', Math.max(0, Math.min(20, +m.blur || 0)) + 'px'); };
+    if (!on) { wpStormStop(); document.body.classList.remove('cq-wp'); if (el) el.remove(); return; }
+    if (m.sel === 'tp') {   /* v209 */
+      if (!el) { el = document.createElement('div'); el.id = 'wpbg'; el.setAttribute('aria-hidden', 'true'); document.body.prepend(el); }
+      el.style.backgroundImage = 'none'; dimBlur(el); document.body.classList.add('cq-wp'); WP.urlId = 'tp';
+      wpStormStart(el, m.raio || 'verm', m.anim !== false); return;
+    }
+    wpStormStop();
     if (WP.urlId !== m.sel) { const u = await wpSrc(m.sel); if (wpMeta().sel !== m.sel) return; if (WP.url && WP.url.startsWith('blob:')) URL.revokeObjectURL(WP.url); WP.url = u; WP.urlId = m.sel; }
     if (!WP.url) { document.body.classList.remove('cq-wp'); if (el) el.remove(); return; }
     el = document.getElementById('wpbg');   /* outra chamada pode ter criado a camada enquanto esta esperava a imagem */
@@ -7819,6 +7882,8 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
         <button type="button" class="wpt wpadd" id="wp-add" ${cheio ? 'disabled' : ''}><span><b>+</b>Enviar imagem<small>${cheio ? 'galeria cheia: apague uma para enviar' : 'JPG ou PNG · até 4K'}</small></span></button>
         <button type="button" class="wpt wpnone${!m.sel ? ' on' : ''}" data-wp="" aria-pressed="${!m.sel}"><span><i></i>Sem wallpaper<small>volta ao fundo normal</small></span></button></div>
       <input type="file" id="wp-file" accept="image/png,image/jpeg,image/webp" hidden>
+      ${m.sel === 'tp' ? `<div class="wpctl"><div class="wpsl"><span>Animação dos raios</span><div class="seg" id="wp-anim" role="group" aria-label="Animação dos raios"><button type="button" data-v="1" aria-pressed="${m.anim !== false}">Ligada</button><button type="button" data-v="0" aria-pressed="${m.anim === false}">Desligada</button></div></div>
+        <div class="wpsl"><span>Cor do raio</span><div class="seg" id="wp-raio" role="group" aria-label="Cor do raio">${[['verm', 'Vermelho'], ['azul', 'Azul'], ['ouro', 'Dourado']].map(([k, l]) => `<button type="button" data-v="${k}" aria-pressed="${(m.raio || 'verm') === k}">${l}</button>`).join('')}</div></div></div>` : ''}
       <div class="wpctl"><label class="wpsl"><span>Escurecer a imagem <b id="wp-dimv">${+m.dim || 0}%</b></span><input type="range" id="wp-dim" min="0" max="80" step="5" value="${+m.dim || 0}"></label>
         <label class="wpsl"><span>Desfoque da imagem <b id="wp-blurv">${+m.blur || 0} px</b></span><input type="range" id="wp-blur" min="0" max="20" step="1" value="${+m.blur || 0}"></label></div></div>`;
   }
@@ -7856,6 +7921,8 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
     const sl = (k, un) => { const r = $('#wp-' + k); if (!r) return; let tm = 0;
       r.oninput = () => { $('#wp-' + k + 'v').textContent = r.value + un; const el = $('#wpbg'); if (el) el.style.setProperty(k === 'dim' ? '--wp-dim' : '--wp-blur', k === 'dim' ? String(r.value / 100) : r.value + 'px'); clearTimeout(tm); tm = setTimeout(() => { wpSalvaMeta({ [k]: +r.value }).catch(() => toast('Não foi possível gravar o ajuste.', true)); }, 500); }; };
     sl('dim', '%'); sl('blur', ' px');
+    $$('#wp-anim [data-v]').forEach((b) => { b.onclick = async () => { try { await wpSalvaMeta({ anim: b.dataset.v === '1' }); wpPane(); } catch (e) { toast('Não foi possível gravar.', true); } }; });
+    $$('#wp-raio [data-v]').forEach((b) => { b.onclick = async () => { try { await wpSalvaMeta({ raio: b.dataset.v }); wpPane(); } catch (e) { toast('Não foi possível gravar.', true); } }; });
   }
   async function setTheme(t) {
     DB.tema = t; lsSet('cq-tema', t); applyTheme();
@@ -7938,7 +8005,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
   /* ================= letreiro ao vivo (rodapé) =================
      Faixa em loop com o que precisa de ação (atrasos, vencimentos) e as novidades do dia.
      Fica em "Módulos em teste" (só o dono vê) até ser liberado; cada pessoa pode esconder no próprio computador. */
-  const tkOn = () => !!S.model && (DB.owner || !ocultos().ticker);
+  const tkOn = () => false;   /* v210: letreiro do rodapé removido a pedido (não aparece para ninguém) */
   const tkHidden = () => lsGet('cq-tk', '') === 'off';
   function tkItems() {
     const M = S.model, I = [], hoje = S.today, d0 = new Date(); d0.setHours(0, 0, 0, 0);
@@ -14567,7 +14634,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const o = ocultos(), row = (k, l, d) => `<div class="tmrow"><div><b>${esc(l)}</b><span class="muted">${esc(d)}</span></div><button type="button" class="tmsw" data-tm="${k}" aria-pressed="${!!o[k]}"><span>${o[k] ? 'Só o dono vê' : 'Liberado'}</span></button></div>`;
     return `<section class="sec">${band('GERAL', 'Módulos em teste')}<div class="block"><div class="body">
       <p style="margin:0 0 10px">Só a conta dona vê esta aba. <b>“Só o dono vê”</b> esconde o módulo de todo mundo, inclusive dos administradores: some do menu, do Painel, dos Alertas e da Auditoria. Quando estiver pronto para apresentar, clique para <b>liberar</b> — aí cada pessoa volta a ver conforme o acesso dela em Usuários.</p>
-      <div id="tm-list" class="tmlist">${TESTE_MODS.map(([k, l, d]) => row(k, l, d)).join('')}${row('ticker', 'Letreiro ao vivo (rodapé)', 'faixa no rodapé passando atrasos, vencimentos e novidades do dia; cada pessoa pode esconder no próprio computador')}</div>
+      <div id="tm-list" class="tmlist">${TESTE_MODS.map(([k, l, d]) => row(k, l, d)).join('')}</div>
       <p class="muted" style="margin:10px 0 0;font-size:12.5px">Atenção: módulo escondido some também para quem lança nele no dia a dia. Os dados continuam gravados normalmente.</p>
     </div></div></section>`;
   }
