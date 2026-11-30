@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;600&display=swap">
 <style>
-:root { --bg: #eef0ed; --surface: #fff; --line: #d3d8d2; --line2: #edf0ec; --ink: #1b211e; --ink2: #48514c; --ink3: #737d77; --av: #378267; --ok: #1d7446; --crit: #b3261e; --warn: #9a6400; --geral: #6c7772;
+:root { --bg: #eef0ed; --surface: #fff; --line: #d3d8d2; --line2: #edf0ec; --ink: #1b211e; --ink2: #48514c; --ink3: #737d77; --av: #378267; --ok: #1d7446; --crit: #b3261e; --warn: #9a6400; --cx: #151c34; --geral: #6c7772;
   --fb: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; --fd: "Barlow Condensed", "Arial Narrow", sans-serif; --fm: "IBM Plex Mono", ui-monospace, monospace; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(--fb); }
@@ -41,7 +41,8 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(
 .hero.i { border-top-color: #2d77c1; }
 .hero.cc { border-top-color: #b8860b; }
 .hero.sr { border-top-color: var(--crit); }
-.r { display: flex; justify-content: space-between; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--line2); }
+.hero.cx { border-top-color: var(--cx); } .chip.cx { background: #e2e9f1; color: var(--cx); } .card.cx h3 { background: var(--cx); } .card.wa h3 { background: var(--warn); }   /* v226: azul Aços Vital = concessão (visão da equipe) · amarelo = esperando a Qualidade */
+.r { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--line2); }
 .r:first-of-type { border-top: 0; }
 .r span { color: var(--ink3); } .r b { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 .mono { font-family: var(--fm); font-size: 14px; }
@@ -79,21 +80,25 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(
     var x = {}; Object.keys(d.fields).forEach(function (k) { x[k] = val(d.fields[k]); });
     if (x.k === 'ins') { insPage(x); return; }
     var ins = String(x.insp || '').trim().toLowerCase();
-    var st = ins === 'aprovado' ? ['ok', '✓ Aprovado na inspeção'] : ins === 'reprovado' ? ['crit', '✕ Reprovado na inspeção'] : (ins === 'em análise' || ins === 'em analise') ? ['warn', '! Em análise na inspeção'] : ins === 'liberado sob concessão' ? ['warn', '! Liberado sob concessão'] : ins === 'liberado' ? ['ok', '✓ Liberado'] : null;   /* v67: "Liberado" (concessão ou retrabalho, sem detalhes para quem é de fora) */
-    /* lote reprovado, liberado sob concessão ou ligado a uma RNC: blocos em vermelho */
-    var cc = ins === 'liberado sob concessão'; /* concessão: blocos em amarelo */
-    var nc = !cc && (x.rnc === '1' || ins === 'reprovado');
-    if (x.bloq) { st = ['crit', '⛔ ' + x.bloq]; nc = true; cc = false; } /* contenção pedida por reclamação de cliente */
+    /* v226: a cor diz se pode usar (verde pode · amarelo esperando a Qualidade · vermelho não usar); o texto diz em qual processo está. NCF e concessão só na visão da equipe */
+    var st;
+    if (x.bloq) st = ['crit', '⛔ ' + x.bloq];
+    else if (ins === 'reprovado') st = ['crit', '✕ Reprovado na inspeção (RIR)'];
+    else if (ins === 'aprovado') st = ['ok', '✓ Aprovado na inspeção (RIR)'];
+    else if (ins === 'liberado' || ins === 'liberado sob concessão') st = ['ok', '✓ Liberado'];   /* para o cliente, concessão é só Liberado; o detalhe fica na visão da equipe */
+    else if (ins === 'em análise' || ins === 'em analise') st = ['warn', '! Em análise na inspeção (RIR)'];
+    else st = ['warn', '… Aguardando inspeção (RIR)'];
+    var cc = st[0] === 'cx', nc = st[0] === 'crit', wa = st[0] === 'warn';
     var row = function (l, v, mono) { return v === '' || v == null ? '' : '<div class="r"><span>' + l + '</span><b' + (mono ? ' class="mono"' : '') + '>' + esc(v) + '</b></div>'; };
-    var card = function (t, rows, g) { return rows ? '<div class="card' + (g ? ' g' : cc ? ' cc' : nc ? ' nc' : '') + '"><h3>' + t + '</h3>' + rows + '</div>' : ''; };
+    var card = function (t, rows, g) { return rows ? '<div class="card' + (g ? ' g' : cc ? ' cx' : nc ? ' nc' : wa ? ' wa' : '') + '"><h3>' + t + '</h3>' + rows + '</div>' : ''; };
     var dim = [x.diam, x.esp].filter(Boolean).join(' × ');
     var at = x.at ? new Date(Number(x.at)) : null;
     out.innerHTML = '<div style="display:grid;gap:14px">'
-      + '<div class="hero ' + (cc ? 'cc' : nc ? 'crit' : st ? st[0] : '') + '">' + (st && st[0] === 'ok' ? SEAL : '') + '<span class="eb">Lote rastreado pela Qualidade</span><span class="code">' + esc(x.id) + '</span>'
+      + '<div class="hero ' + st[0] + '">' + (st && st[0] === 'ok' ? SEAL : '') + '<span class="eb">Lote rastreado pela Qualidade</span><span class="code">' + esc(x.id) + '</span>'
       + '<span class="desc">' + esc([x.desc, dim].filter(Boolean).join(' · ')) + '</span>' + (st ? '<span class="chip ' + st[0] + '">' + st[1] + '</span>' : '') + '</div>'
-      + card('Material', row('Descrição', x.desc) + row('Material', x.material) + row('Diâmetro', x.diam) + row('Espessura', x.esp) + row('Liga / tipo', x.liga) + row('Corrida', x.corrida, 1) + row('Volume', x.volume, 1) + row('Quantidade', x.quant || '—'))
+      + card('Material', row('Descrição', x.desc) + row('Diâmetro', x.diam) + row('Espessura', x.esp) + row('Volume', x.volume, 1) + row('Quantidade', x.quant || '—') + row('Pedido de venda', x.pv, 1) + row('Pedido de compra', x.pc, 1))
       + card('Inspeção', row('Resultado da inspeção', x.insp) + row('Destino do material', x.dest) + row('Inspetor', x.conf || '—') + row('Recebido em', x.recebido) + row('Filial', x.filial))
-      /* fornecedor, nota e pedidos não aparecem: a etiqueta pode sair da empresa junto com o material */
+      /* fornecedor e nota não aparecem: a etiqueta pode sair da empresa junto com o material · v226: pedidos de venda e de compra aparecem */
       + '<div class="ft">Página somente para consulta. Os dados são os registrados pela Qualidade da Aços Vital.' + (at ? '<br>Atualizado em ' + at.toLocaleDateString('pt-BR') + ' às ' + at.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '') + '</div></div>';
     document.title = (x.id || 'Lote') + ' · Qualidade Aços Vital';
   }).catch(function () { msg('Não foi possível carregar os dados agora. Verifique a internet e tente de novo.'); });
