@@ -750,6 +750,22 @@ body.cq-wp .vhead h1 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0
 .wpsl b { color: var(--ink); font: 500 12px var(--f-mono); letter-spacing: 0; } .wpsl input { width: 100%; accent-color: var(--n-ouro); }
 .wpdlg { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 4px; } .wpdlg img { width: 120px; height: 75px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); } .wpdlg p { margin: 0; color: var(--ink-2); }
 @media (max-width: 980px) { .wpgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wpctl { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+.tmsum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 4px 0 16px; }   /* v215: termos de uso */
+.tmsum button { all: unset; box-sizing: border-box; cursor: pointer; border: 1px solid var(--line); border-left: 4px solid var(--k); border-radius: 10px; padding: 12px 14px; background: var(--surface); display: grid; gap: 2px; } .tmsum button.on { box-shadow: 0 0 0 2px var(--k); }
+.tmsum b { font: 700 30px/1 var(--f-display); color: var(--k); } .tmsum span { font-size: 12.5px; color: var(--ink-2); }
+.tmt { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); font-size: 13px; }
+.tmt th { font: 600 11px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tmt td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; } .tmt tr:last-child td { border-bottom: 0; } .tmt td small { display: block; color: var(--ink-3); font-size: 11.5px; }
+.tmlk { all: unset; cursor: pointer; display: grid; } .tmlk b { color: var(--n-cal); } .tmlk span { color: var(--ink-2); font-size: 12.5px; }
+.tst { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 12px; padding: 3px 10px; border-radius: 20px; background: color-mix(in srgb, var(--k) 16%, transparent); color: var(--k); white-space: nowrap; }
+.tmb { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; } .tmb .btn { min-height: 30px; padding: 0 10px; font-size: 12px; }
+.tmbox { border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 10px; padding: 14px 16px; margin: 14px 0; background: var(--surface); display: grid; gap: 12px; }
+.tmbox h4 { margin: 0; font: 600 11px var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.tmbox .tuinfo { display: grid !important; grid-template-columns: 110px minmax(0, 1fr) !important; gap: 6px 14px; font-size: 13px; align-items: center; border: 0 !important; padding: 0 !important; background: none !important; } .tuinfo > span { color: var(--ink-2); }
+.tmemp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; color: var(--ink-2); } .tmemp .btn { min-height: 30px; font-size: 12px; }
+.tmhist { border-top: 1px dashed var(--line); padding-top: 10px; font-size: 12.5px; color: var(--ink-2); display: grid; gap: 6px; } .tmhist div { display: grid; grid-template-columns: 86px minmax(0, 1fr) auto; gap: 10px; } .tmhist em { font-style: normal; font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); } .tmhist a { color: var(--ok); white-space: nowrap; }
+.chkl { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+@media (max-width: 980px) { .tmsum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tmt th:nth-child(4), .tmt td:nth-child(4) { display: none; } }
 /* v78 etapa 3: tabela compacta da lista do RIR (mesmas colunas em todas as linhas) */
 .ritb { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); margin-bottom: 18px; }
 .rirw { display: grid; grid-template-columns: 128px 196px minmax(0, 1fr) 84px 120px 110px 132px; column-gap: 14px; align-items: center; min-height: 58px; padding: 6px 14px; border-top: 1px solid var(--line); }
@@ -6381,7 +6397,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 214; window.CQ_V = APP_V;
+    const APP_V = 216; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -8306,8 +8322,9 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
         + (sit === 'bloqueado' && x.resultado !== 'REPROVADO' && !insImpPend(x) ? bt('ins-lib', 'Liberar para uso') : '')
         + (x.status !== 'DESCARTADO' ? bt('ins-etq', 'Etiqueta QR') : '')
         + bt('ins-cert', ic.certUrl ? 'Enviar novo certificado' : 'Enviar certificado')
-        + editBtn + (x.status !== 'DESCARTADO' ? bt('ins-baixa', 'Dar baixa') : '') + bt('ins-foto', 'Fotos e estado') : '';
+        + editBtn + (x.status !== 'DESCARTADO' ? bt('ins-baixa', 'Dar baixa') : '') + bt('ins-foto', 'Fotos e estado') + (tuVivo(x) ? bt('tu-ver', 'Termo de uso') + (tuEmp(x) ? bt('tu-volta', 'Registrar volta') : bt('tu-emp', 'Emprestar')) : '') : '';
       extra += eqFichaHTML(x);
+      if (tuVivo(x) || tuLista(x).length) extra += tuFichaHTML(x);   /* v215 */
       S.insHist = insHistHTML(x);
     }
     let rel = '';
@@ -10089,8 +10106,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const tx = taxa(A), txp = taxa(Ap), semC = A.filter(semCert).length, semCp = Ap.filter(semCert).length, nC = A.filter(conc).length, nCp = Ap.filter(conc).length;
     const ret = (L) => L.filter((x) => E.low(avRet(x)) === 'sim').length, nRet = ret(A), nRep = A.filter(rep).length;
     const ks = [
-      { rit: avRit, l: 'Lotes ' + quando, v: NF.format(A.length), sub: `${NF.format(nNotas(A))} notas fiscais · ${esc(P.label)}`, dl: nxDl(A.length, Ap.length, P, 'sobe', NF.format), serie: serie((a, b) => ab(a, b).length), pct: A.length ? [iR(A).length, A.length, 'com resultado', 'ok'] : null, go: goA({ de: E.isoDate(P.a), ate: E.isoDate(P.b) }) },
-      { l: 'Aprovação na inspeção', v: tx == null ? '—' : NF1.format(Math.round(tx * 10) / 10) + '%', sub: `${NF.format(nRep + nC)} reprovado(s) de ${NF.format(iR(A).length)}`, dl: tx != null && txp != null ? nxDl(tx, txp, P, 'sobe', (v) => NF1.format(v) + ' p.p.') : null, serie: serie((a, b) => taxa(ab(a, b)) || 0), cls: tx != null && tx >= 95 ? 'ok' : tx != null ? 'warn' : '', go: nRep ? goA({ insp: 'Reprovado' }) : null },
+      /* v216: 1º = notas fiscais, 2º = lotes (saiu "Aprovação na inspeção" dos cartões) */
+      { l: 'Notas ' + quando, v: NF.format(nNotas(A)), sub: `notas fiscais recebidas · ${esc(P.label)}`, dl: nxDl(nNotas(A), nNotas(Ap), P, 'sobe', NF.format), serie: serie((a, b) => nNotas(ab(a, b))), go: goA({ de: E.isoDate(P.a), ate: E.isoDate(P.b) }) },
+      { rit: avRit, l: 'Lotes ' + quando, v: NF.format(A.length), sub: `lotes recebidos · ${esc(P.label)}`, dl: nxDl(A.length, Ap.length, P, 'sobe', NF.format), serie: serie((a, b) => ab(a, b).length), pct: A.length ? [iR(A).length, A.length, 'com resultado', 'ok'] : null, go: goA({ de: E.isoDate(P.a), ate: E.isoDate(P.b) }) },
       { l: 'Sem certificado', v: NF.format(semC), sub: 'certificado "*" ou vazio', dl: nxDl(semC, semCp, P, 'desce', NF.format), serie: serie((a, b) => ab(a, b).filter(semCert).length), pct: A.length && semC ? [semC, A.length, 'dos lotes', 'warn'] : null, cls: semC ? 'warn' : '', go: goA({ cert: 'sem' }) },
       { l: 'Sob concessão', v: NF.format(nC), sub: 'reprovados liberados com autorização', dl: nxDl(nC, nCp, P, 'desce', NF.format), serie: serie((a, b) => ab(a, b).filter(conc).length), pct: nC ? [nC, nC + nRep, 'dos reprovados', 'warn'] : null, go: goA({ insp: CONC }) },
       { l: 'Com retrabalho', v: NF.format(nRet), sub: 'lotes retrabalhados', dl: nxDl(nRet, ret(Ap), P, 'desce', NF.format), serie: serie((a, b) => ret(ab(a, b))), pct: A.length && nRet ? [nRet, A.length, 'dos lotes', ''] : null, go: goA({ retrab: 'SIM' }) }
@@ -12711,7 +12729,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       { k: 'crit', t: 'Sem análise de impacto', l: M.ins.filter(insImpPend), l2: (x) => (x.status === 'BLOQUEADO' ? 'bloqueado' : 'reprovou e foi recalibrado') + ' · usado em ' + insUsos(x).length + ' inspeção(ões) · ' + (x.depto || 'sem setor') },
       { k: 'serious', t: 'Retorno do laboratório atrasado', l: M.ins.filter(insRetAtras), l2: (x) => (x.lab || 'laboratório') + ' · previsto ' + fD(x.prevRet) },
       { k: 'warn', t: 'Verificação intermediária vencida', l: M.ins.filter(insVerifVenc), l2: (x) => 'era para ' + fD(x.verifProx) + ' · ' + (x.depto || 'sem setor') },
-      { k: 'info', t: 'Certificado sem análise', l: M.ins.filter((x) => x.emUso && x.resultado === 'AGUARDANDO ANÁLISE'), l2: (x) => 'falta o maior erro · calibrado em ' + fD(x.dataCal) }];
+      { k: 'info', t: 'Certificado sem análise', l: M.ins.filter((x) => x.emUso && x.resultado === 'AGUARDANDO ANÁLISE'), l2: (x) => 'falta o maior erro · calibrado em ' + fD(x.dataCal) },
+      { k: 'serious', t: 'Empréstimo atrasado', l: M.ins.filter(tuEmpAtras), l2: (x) => { const e = tuEmp(x); return `${e.num} · ${e.pes} · era até ${tuDH(e.ate)}`; } },   /* v215 */
+      { k: 'info', t: 'Termo de uso não assinado', l: M.ins.filter((x) => tuVivo(x) && ['falta', 'aguarda', 'mudou'].includes(tuSit(x))), l2: (x) => `${x.com || 'sem pessoa'} · ${TU_SIT[tuSit(x)][0].toLowerCase()}` }];
     const lanes = [
       { k: 'crit', t: 'Vencidos', l: act.filter((x) => x.dias < 0) }, { k: 'crit', t: 'Vencem hoje', l: act.filter((x) => x.dias === 0) },
       { k: 'serious', t: '1 a 7 dias', l: act.filter((x) => x.dias >= 1 && x.dias <= 7) }, { k: 'warn', t: '8 a 15 dias', l: act.filter((x) => x.dias >= 8 && x.dias <= 15) },
@@ -13124,12 +13144,219 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const fx = insFaixa(x);
     return `<div class="eqfh">${eqBox(x, 1)}<div><span class="scs">${esc(x.codigo || '')}</span><h3>${esc(x.desc || 'Instrumento')}</h3>${chipIns(x.status)}<div class="eqmeta">${fx || x.resol ? `<b>Faixa</b> ${esc(fx || '—')}${x.resol ? ' · <b>Resolução</b> ' + esc(x.resol) : ''}<br>` : ''}<b>Validade</b> ${fD(x.validade) || '—'}${insDiasTxt(x) ? ' · ' + insDiasTxt(x) : ''}<br><b>Setor</b> ${esc(x.depto || '—')}${x.resp ? ' · <b>Responsável</b> ' + esc(x.resp) : ''}</div></div></div>`;
   }
+  /* ================= v215: termos de uso dos instrumentos (TRU entrega · TDI devolução · TEI empréstimo) =================
+     Ficam no próprio instrumento (campo "termos"); o assinado vai para o Google Drive, pasta "Termos de uso". */
+  const TU_TIT = { TRU: 'Termo de responsabilidade e uso', TDI: 'Termo de devolução', TEI: 'Termo de empréstimo' };
+  const tuLista = (x) => { const m = (DB.meta.INS || {})[x.key] || {}; return Array.isArray(m.termos) ? m.termos : []; };
+  const tuCur = (x) => { const L = tuLista(x); for (let i = L.length - 1; i >= 0; i--) if (L[i].tp === 'TRU' && !L[i].fimAt) return L[i]; return null; };
+  const tuEmp = (x) => { const L = tuLista(x); for (let i = L.length - 1; i >= 0; i--) if (L[i].tp === 'TEI' && !L[i].volta) return L[i]; return null; };
+  const tuEmpAtras = (x) => { const e = tuEmp(x); return !!(e && e.ate && Date.now() > e.ate); };
+  const tuVivo = (x) => x.status !== 'DESCARTADO' && !/fora de uso/i.test(String(x.situacao || ''));
+  function tuSit(x) {   /* ok · aguarda (gerado, sem o assinado) · mudou (com outra pessoa) · falta · sem (sem "com quem está") */
+    const c = tuCur(x), pes = String(x.com || '').trim();
+    if (!pes) return c ? (c.ass ? 'ok' : 'aguarda') : 'sem';
+    if (c && E.key(c.pes) === E.key(pes)) return c.ass ? 'ok' : 'aguarda';
+    return c ? 'mudou' : 'falta';
+  }
+  const TU_SIT = { ok: ['Assinado', 'var(--ok)', '✓'], aguarda: ['Aguardando o assinado', 'var(--warn)', '…'], mudou: ['Mudou de mãos', 'var(--warn)', '↻'], falta: ['Falta assinar', 'var(--crit)', '!'], sem: ['Sem “com quem está”', 'var(--ink-3)', '—'] };
+  function tuNum(tp) {
+    const y = E.ymd(S.today).y, pre = `${tp}-${y}-`; let mx = 0;
+    Object.values(DB.meta.INS || {}).forEach((m) => (Array.isArray(m.termos) ? m.termos : []).forEach((t) => { if (String(t.num || '').startsWith(pre)) mx = Math.max(mx, +String(t.num).slice(pre.length) || 0); }));
+    return pre + String(mx + 1).padStart(4, '0');
+  }
+  const tuPes = (nome) => { const k = E.key(nome || ''); return ((S.model && S.model.cfg.PESSOAS) || []).find((p) => E.key(p.nome || '') === k) || {}; };
+  const tuDH = (ms) => (ms ? `${dmy(ms)} às ${hhmm(ms)}` : '');
+  async function tuGrava(x, termos, extra) { await updateRecord('INS', x.key, Object.assign({ termos }, extra || {})); }
+  function tuRefaz(key) { setTimeout(() => { if (document.querySelector('.drawer') && document.querySelector('#tu-box')) openRecord('INS', key); else if (S.view === 'cal' && S.calSub === 'termos' && !$('#layer').innerHTML) render(); }, 700); }
+
+  /* ---------- o documento (modelo aprovado) ---------- */
+  function tuDocHTML(x, t) {
+    const p = tuPes(t.pes), ex = (v) => (v == null || v === '' ? '' : esc(String(v))), lin = '<span class="ln">&nbsp;</span>';
+    const v = (s) => (s ? esc(s) : lin), ck = (on) => `<i>${on ? '✕' : ''}</i>`;
+    const logo = DB.logo ? `<img src="${DB.logo}" alt="" style="max-height:44px;max-width:100%">` : '<b style="font-size:13pt">AÇOS VITAL</b>';
+    const val = x.validade != null ? E.fmtDate(x.validade) : '', cal = x.dataCal != null ? E.fmtDate(x.dataCal) : '';
+    const cab = (tit, sub) => `<table class="hd"><colgroup><col style="width:19%"><col><col style="width:19%"></colgroup><tr><td rowspan="2" style="text-align:center">${logo}</td><td class="ttl">${tit}</td><td><b>Nº</b> ${esc(t.num)}</td></tr><tr><td class="sub">${sub}</td><td><b>Rev.</b> 00</td></tr></table>`;
+    const pessoa = (tit) => `<table style="margin-top:8px"><tr><td colspan="4" class="band">${tit}</td></tr><tr><td class="k">Nome</td><td colspan="3">${v(t.pes)}</td></tr><tr><td class="k">Setor</td><td>${v(p.setor)}</td><td class="k">${t.tp === 'TRU' ? 'Cargo / função' : 'Matrícula'}</td><td>${t.tp === 'TRU' ? v(p.cargo) : v(p.matricula)}</td></tr>${t.tp === 'TRU' ? `<tr><td class="k">Matrícula</td><td>${v(p.matricula)}</td><td class="k">Filial</td><td>${v(p.filial)}</td></tr>` : ''}</table>`;
+    const pe = `<div class="ft"><span>Termo gerado pela Central da Qualidade · guardar a via assinada no cadastro do instrumento</span><span>Página 1/1</span></div>`;
+    const local = `<p style="margin:8px 0 4px">Local e data: Mogi das Cruzes, ____/____/________</p>`;
+    const sig = (a, b) => `<table class="sig"><tr><td><div class="ln2">${a}</div></td><td><div class="ln2">${b}</div></td></tr></table>`;
+    const CLT = ['Nos termos do artigo 462, § 1º, da CLT, concordo expressamente que, caso seja comprovada minha responsabilidade por dano causado culposamente ao equipamento, poderá haver o correspondente ressarcimento, inclusive mediante desconto salarial, observados os requisitos legais e a extensão do prejuízo efetivamente comprovado.', 'Não serão atribuídos ao colaborador danos decorrentes de desgaste natural, defeitos técnicos, vícios do equipamento, caso fortuito, força maior ou condições normais de utilização.'];
+    let corpo = '';
+    if (t.tp === 'TRU') corpo = cab('TERMO DE RESPONSABILIDADE E USO<br>DE INSTRUMENTO DE MEDIÇÃO', 'Entrega de instrumento ao colaborador · Controle de instrumentos de medição (Calibração)') + pessoa('1. COLABORADOR')
+      + `<table style="margin-top:8px"><tr><td colspan="4" class="band">2. INSTRUMENTO ENTREGUE</td></tr><tr><td class="k">Código</td><td>${ex(x.codigo)}</td><td class="k">Descrição</td><td>${ex(x.desc)}</td></tr><tr><td class="k">Marca / modelo</td><td>${ex(x.marca) || '—'}</td><td class="k">Nº de série</td><td>${ex(x.serie) || '—'}</td></tr><tr><td class="k">Faixa de medição</td><td>${ex(insFaixa(x)) || '—'}</td><td class="k">Resolução</td><td>${ex(x.resol) || '—'}</td></tr><tr><td class="k">Última calibração</td><td>${cal || '—'}</td><td class="k">Calibração válida até</td><td>${val || '—'}</td></tr>
+        <tr><td class="k">Acessórios</td><td colspan="3"><div class="chk"><span>${ck()}Estojo</span><span>${ck()}Certificado (cópia)</span><span>${ck()}Bateria</span><span>${ck()}Outros: ____________</span></div></td></tr><tr><td class="k">Estado na entrega</td><td colspan="3"><div class="chk"><span>${ck()}Novo</span><span>${ck()}Em bom estado</span><span>${ck()}Com observação (descrever abaixo)</span></div></td></tr></table>
+      <table style="margin-top:8px"><tr><td class="band">3. COMPROMISSOS DO COLABORADOR</td></tr></table><div class="box"><p style="margin:4px 0 0">Declaro que recebi o instrumento descrito acima, em condições de uso e com a etiqueta de calibração válida, e me comprometo a:</p><ol class="cl">
+        <li>Usar o instrumento somente nas atividades da empresa, conforme a função e as instruções de trabalho, e não emprestá-lo a outras pessoas sem autorização da Qualidade.</li>
+        <li>Conferir, antes de cada uso, se o instrumento está limpo, sem danos e com a <b>etiqueta de calibração dentro da validade</b>. Não usar instrumento vencido, sem etiqueta, danificado ou com leitura duvidosa.</li>
+        <li>Conservar e guardar o instrumento no estojo, em local limpo e seco, longe de impacto, calor, umidade, poeira e produtos que possam danificá-lo.</li>
+        <li>Não desmontar, ajustar, consertar nem alterar o instrumento ou a etiqueta de calibração. Ajustes e reparos são feitos somente pela Qualidade ou por laboratório indicado por ela.</li>
+        <li>Comunicar a Qualidade <b>imediatamente</b> em caso de queda, dano, perda, furto ou suspeita de erro de medição, para que o instrumento seja verificado e os produtos medidos com ele sejam avaliados, quando necessário.</li>
+        <li>Devolver o instrumento quando solicitado pela Qualidade, para calibração ou verificação, e também em caso de troca de função, transferência, afastamento prolongado ou desligamento.</li>
+        <li>Em caso de dano ou perda por uso inadequado ou descumprimento deste termo, a empresa poderá apurar a responsabilidade conforme as normas internas e a legislação trabalhista.</li>
+        <li>${CLT[0]}</li><li>${CLT[1]}</li></ol></div>
+      <table class="obs" style="margin-top:8px"><tr><td><b>Observações:</b></td></tr></table>` + local + sig('Colaborador (recebi o instrumento)', 'Qualidade (entreguei o instrumento)') + pe;
+    else if (t.tp === 'TDI') {
+      const mo = t.motivo || '';
+      corpo = cab('TERMO DE DEVOLUÇÃO<br>DE INSTRUMENTO DE MEDIÇÃO', `Devolução do instrumento à Qualidade · referente ao termo ${esc(t.ref || '—')}`) + pessoa('1. COLABORADOR QUE DEVOLVE')
+      + `<table style="margin-top:8px"><tr><td colspan="4" class="band">2. INSTRUMENTO DEVOLVIDO</td></tr><tr><td class="k">Código</td><td>${ex(x.codigo)}</td><td class="k">Descrição</td><td>${ex(x.desc)}</td></tr><tr><td class="k">Nº de série</td><td>${ex(x.serie) || '—'}</td><td class="k">Recebido em</td><td>${t.refAt ? dmy(t.refAt) : '—'}</td></tr></table>
+      <table style="margin-top:8px"><colgroup><col style="width:25%"><col></colgroup><tr><td colspan="2" class="band">3. MOTIVO E CONDIÇÃO DA DEVOLUÇÃO</td></tr>
+        <tr><td class="k">Motivo</td><td><div class="chk">${['Calibração / verificação', 'Troca de função ou setor', 'Desligamento', 'Troca do instrumento', 'Dano / defeito'].map((o) => `<span>${ck(mo === o)}${o}</span>`).join('')}<span>${ck(mo && !['Calibração / verificação', 'Troca de função ou setor', 'Desligamento', 'Troca do instrumento', 'Dano / defeito'].includes(mo))}Outro: ${mo && !['Calibração / verificação', 'Troca de função ou setor', 'Desligamento', 'Troca do instrumento', 'Dano / defeito'].includes(mo) ? esc(mo) : '________'}</span></div></td></tr>
+        <tr><td class="k">Condição</td><td><div class="chk"><span>${ck()}Em bom estado</span><span>${ck()}Com avaria</span><span>${ck()}Incompleto (faltam acessórios)</span><span>${ck()}Sem etiqueta de calibração</span></div></td></tr>
+        <tr><td class="k">Acessórios devolvidos</td><td><div class="chk"><span>${ck()}Estojo</span><span>${ck()}Certificado (cópia)</span><span>${ck()}Bateria</span><span>${ck()}Outros: ____________</span></div></td></tr>
+        <tr><td class="k">Destino do instrumento</td><td><div class="chk"><span>${ck()}Volta para o estoque da Qualidade</span><span>${ck()}Calibração / verificação</span><span>${ck()}Manutenção</span><span>${ck()}Bloqueado</span></div></td></tr></table>
+      <table class="obs" style="margin-top:8px"><tr><td><b>Observações (avarias, faltas, ocorrências):</b></td></tr></table>
+      <div class="box" style="border-top:1px solid #333;margin-top:8px"><p style="margin:4px 0">Declaramos que o instrumento acima foi devolvido à Qualidade na condição marcada neste termo. Com esta devolução, encerra-se a responsabilidade do colaborador sobre o instrumento a partir da data abaixo, ressalvadas as ocorrências registradas nas observações.</p></div>` + local + sig('Colaborador (devolvi o instrumento)', 'Qualidade (recebi o instrumento)') + pe;
+    } else corpo = cab('TERMO DE EMPRÉSTIMO<br>DE INSTRUMENTO DE MEDIÇÃO', 'Uso por pouco tempo · retirada e devolução na mesma folha') + pessoa('1. QUEM RETIRA')
+      + `<table style="margin-top:8px"><tr><td colspan="4" class="band">2. INSTRUMENTO EMPRESTADO</td></tr><tr><td class="k">Código</td><td>${ex(x.codigo)}</td><td class="k">Descrição</td><td>${ex(x.desc)}</td></tr><tr><td class="k">Nº de série</td><td>${ex(x.serie) || '—'}</td><td class="k">Calibração válida até</td><td>${val || '—'}</td></tr><tr><td class="k">Finalidade / local de uso</td><td colspan="3">${v(t.fin)}</td></tr><tr><td class="k">Retirado em</td><td>${tuDH(t.at)}</td><td class="k">Devolver até</td><td>${tuDH(t.ate)}</td></tr><tr><td class="k">Estado na retirada</td><td colspan="3"><div class="chk"><span>${ck()}Em bom estado</span><span>${ck()}Com observação: ________________________</span></div></td></tr></table>
+      <table style="margin-top:8px"><tr><td class="band">3. COMPROMISSOS DE QUEM RETIRA</td></tr></table><div class="box"><p style="margin:4px 0 0">Declaro que retirei o instrumento acima em condições de uso e com a etiqueta de calibração válida, e me comprometo a:</p><ol class="cl">
+        <li>Usar o instrumento somente para a finalidade informada e não repassá-lo a outra pessoa.</li>
+        <li>Conferir a etiqueta de calibração antes de usar e não usar o instrumento se estiver vencido, sem etiqueta ou danificado.</li>
+        <li>Transportar e guardar o instrumento no estojo, protegido de impacto, calor, umidade e sujeira; não desmontar nem ajustar.</li>
+        <li>Comunicar a Qualidade <b>imediatamente</b> em caso de queda, dano, perda ou suspeita de erro de medição.</li>
+        <li>Devolver o instrumento à Qualidade <b>até a data e hora combinadas</b> acima, ou antes, se o uso terminar.</li>
+        <li>${CLT[0]}</li><li>${CLT[1]}</li></ol></div>` + sig('Quem retira', 'Qualidade (entreguei)')
+      + `<table style="margin-top:10px"><colgroup><col style="width:25%"><col></colgroup><tr><td colspan="2" class="band">4. DEVOLUÇÃO (preencher na volta)</td></tr><tr><td class="k">Devolvido em</td><td>__/__/____ às __:__</td></tr><tr><td class="k">Condição</td><td><div class="chk"><span>${ck()}Em bom estado</span><span>${ck()}Com avaria</span><span>${ck()}Incompleto</span><span>${ck()}Sem etiqueta de calibração</span></div></td></tr><tr><td class="k">Observações</td><td style="height:30px"></td></tr></table>` + sig('Quem devolveu', 'Qualidade (recebi de volta)') + pe;
+    return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(t.num + ' - ' + (x.codigo || ''))}</title><style>
+      @page { size: A4; margin: 11mm 13mm 10mm 13mm; } * { box-sizing: border-box; } body { margin: 0; font: 9.4pt/1.34 Arial, Helvetica, sans-serif; color: #111; }
+      table { width: 100%; border-collapse: collapse; table-layout: fixed; } td, th { border: 1px solid #333; padding: 4px 6px; vertical-align: middle; }
+      .hd td { height: 24px; } .ttl { font: 700 13pt Arial; text-align: center; } .sub { font-size: 9pt; color: #333; text-align: center; }
+      .k { font-weight: 700; background: #eef0f2; width: 24%; } .band { background: #d9dee3; font-weight: 700; text-align: center; font-size: 9.5pt; letter-spacing: .5px; }
+      .cl { margin: 0; padding: 6px 4px 0 20px; } .cl li { margin: 0 0 3px; text-align: justify; } .box { border: 1px solid #333; border-top: 0; padding: 4px 8px 8px; }
+      .chk span { display: inline-block; margin-right: 16px; } .chk i { display: inline-block; width: 11px; height: 11px; border: 1px solid #111; margin-right: 5px; vertical-align: -1px; font: 700 9px/10px Arial; text-align: center; font-style: normal; }
+      .sig td { border: 0; height: 50px; vertical-align: bottom; text-align: center; font-size: 9pt; } .sig .ln2 { border-top: 1px solid #111; margin: 0 14px; padding-top: 3px; }
+      .ft { font-size: 8pt; color: #555; margin-top: 6px; display: flex; justify-content: space-between; } .obs td { height: 40px; vertical-align: top; } .ln { display: inline-block; min-width: 60%; }
+      </style></head><body>${corpo}</body></html>`;
+  }
+  const tuImprime = (x, t) => printHTML(tuDocHTML(x, t));
+
+  /* ---------- ações ---------- */
+  async function tuGerar(x) {
+    const st = tuSit(x), cur = tuCur(x), pes = String(x.com || '').trim();
+    if (st === 'aguarda' || st === 'ok') { tuImprime(x, cur); return; }
+    if (!pes) { toast('Preencha “Com quem está” na ficha do instrumento (botão Editar) antes de gerar o termo.', true); return; }
+    const L = tuLista(x).map((t) => (t === cur ? Object.assign({}, t, { fimAt: Date.now(), fimPor: 'mudou' }) : t));
+    const t = { tp: 'TRU', num: tuNum('TRU'), pes, at: Date.now(), by: DB.me || null };
+    try { await tuGrava(x, L.concat(t)); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${t.num} gerado para ${pes}`, null); tuImprime(x, t); toast(`${t.num} gerado. Imprima, colha a assinatura e use “Anexar assinado”.`); tuRefaz(x.key); }
+    catch (e) { toast('Não foi possível gerar: ' + ((e && e.message) || e), true); }
+  }
+  function tuAnexar(x) {
+    if (!DRIVE_URL()) { openModal('Anexar termo assinado', `<p style="margin:0">O envio para o Google Drive ainda não foi configurado. Cole o endereço do script em <b>Configurações › Aparência, logo e Drive</b>.</p><div class="formfoot"><button class="btn" type="button" data-act="close">Fechar</button></div>`); return; }
+    const pend = tuLista(x).filter((t) => !t.ass).slice().reverse();
+    if (!pend.length) { toast('Não há termo esperando assinatura. Gere o termo primeiro.', true); return; }
+    openModal('Anexar termo assinado · ' + x.codigo, `<label class="field"><span>Termo</span><select class="inp" id="tu-qual">${pend.map((t, i) => `<option value="${esc(t.num)}"${i ? '' : ' selected'}>${esc(t.num)} · ${esc(TU_TIT[t.tp])} · ${esc(t.pes)}</option>`).join('')}</select></label>
+      <label class="field"><span>Arquivo assinado (PDF ou foto)</span><input type="file" id="tu-file" accept="application/pdf,image/*"></label><div id="tu-st" class="muted" style="font-size:12.5px">Vai para a pasta “Termos de uso” no Google Drive.</div>
+      <div class="formfoot"><button class="btn primary" type="button" id="tu-ok" disabled>Enviar termo assinado</button><button class="btn" type="button" data-act="close">Cancelar</button></div>`);
+    const inp = $('#tu-file'), ok = $('#tu-ok'), st = $('#tu-st');
+    inp.onchange = () => { ok.disabled = !(inp.files && inp.files[0]); };
+    ok.onclick = async () => {
+      const f = inp.files && inp.files[0], num = $('#tu-qual').value; if (!f) return;
+      ok.disabled = true; ok.textContent = 'Enviando…'; st.textContent = 'Enviando para o Google Drive… pode levar alguns segundos.';
+      try {
+        const j = await driveEnvia(f, { pasta: 'termos', arquivo: `${num} - ${x.codigo}` }).catch((er) => { throw /Faltou o código/.test((er && er.message) || '') ? new Error('o script do Google Drive ainda é o antigo. Atualize o script (versão 215) para os termos irem para a pasta Termos de uso.') : er; });   /* sem “codigo”: o script antigo recusa em vez de mexer nos certificados */
+        const L = tuLista(x).map((t) => (t.num === num ? Object.assign({}, t, { ass: { url: j.url, nome: j.nome, at: Date.now(), by: DB.me || null } }) : t));
+        await tuGrava(x, L); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${num} assinado enviado ao Drive`, null);
+        closeLayer(); toast(`${num} assinado salvo no Drive.`); tuRefaz(x.key);
+      } catch (e) { st.textContent = 'Não foi possível enviar: ' + ((e && e.message) || e); ok.disabled = false; ok.textContent = 'Enviar termo assinado'; }
+    };
+  }
+  function tuDevolucao(x) {
+    const cur = tuCur(x); if (!cur) { toast('Este instrumento não tem termo de uso em aberto.', true); return; }
+    const MOT = ['Calibração / verificação', 'Troca de função ou setor', 'Desligamento', 'Troca do instrumento', 'Dano / defeito', 'Outro'];
+    openModal('Devolução · ' + x.codigo, `<p style="margin:0">Gera o termo de devolução de <b>${esc(cur.pes)}</b>, referente ao ${esc(cur.num)}.</p>
+      <label class="field"><span>Motivo</span><select class="inp" id="td-mot">${MOT.map((o) => `<option>${o}</option>`).join('')}</select></label><label class="field" id="td-outro-l" hidden><span>Qual?</span><input class="inp" id="td-outro"></label>
+      <label class="chkl"><input type="checkbox" id="td-limpa" checked> Depois da devolução o instrumento volta para a Qualidade (limpa “Com quem está”)</label>
+      <div class="formfoot"><button class="btn primary" type="button" id="td-ok">Gerar termo de devolução</button><button class="btn" type="button" data-act="close">Cancelar</button></div>`);
+    $('#td-mot').onchange = () => { $('#td-outro-l').hidden = $('#td-mot').value !== 'Outro'; };
+    $('#td-ok').onclick = async () => {
+      const mo = $('#td-mot').value === 'Outro' ? ($('#td-outro').value.trim() || 'Outro') : $('#td-mot').value, limpa = $('#td-limpa').checked;
+      const t = { tp: 'TDI', num: tuNum('TDI'), pes: cur.pes, ref: cur.num, refAt: cur.at, motivo: mo, at: Date.now(), by: DB.me || null };
+      const L = tuLista(x).map((o) => (o === cur ? Object.assign({}, o, { fimAt: t.at, fimPor: t.num }) : o)).concat(t);
+      try { await tuGrava(x, L, limpa && E.key(x.com || '') === E.key(cur.pes) ? { com: '' } : null); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${t.num} devolução de ${cur.pes}`, null); closeLayer(); tuImprime(x, t); toast(`${t.num} gerado. Depois de assinado, use “Anexar assinado”.`); tuRefaz(x.key); }
+      catch (e) { toast('Não foi possível gravar: ' + ((e && e.message) || e), true); }
+    };
+  }
+  function tuEmprestar(x) {
+    if (tuEmp(x)) { toast('Este instrumento já está emprestado. Registre a volta antes.', true); return; }
+    const d = new Date(), fimH = d.getDay() === 5 ? 16 : 17, ate = new Date(d); ate.setHours(fimH, 0, 0, 0); if (ate <= d) { ate.setDate(ate.getDate() + 1); while (ate.getDay() === 0 || ate.getDay() === 6) ate.setDate(ate.getDate() + 1); ate.setHours(ate.getDay() === 5 ? 16 : 17, 0, 0, 0); }
+    const iso = (t) => `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`, hm = (t) => `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+    const PS = ((S.model && S.model.cfg.PESSOAS) || []).filter((p) => p.nome && !p.inativo).map((p) => p.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    openModal('Emprestar · ' + x.codigo, `<label class="field"><span>Quem retira <b>*</b></span><input class="inp" id="te-pes" list="te-dl" autocomplete="off"><datalist id="te-dl">${PS.map((n) => `<option value="${esc(n)}">`).join('')}</datalist></label>
+      <label class="field"><span>Finalidade / local de uso</span><input class="inp" id="te-fin" placeholder="ex.: medição de lote na expedição"></label>
+      <div class="fgrid"><label class="field"><span>Devolver até (dia) <b>*</b></span><input class="inp" type="date" id="te-dia" value="${iso(ate)}"></label><label class="field"><span>Hora <b>*</b></span><input class="inp" type="time" id="te-hora" value="${hm(ate)}"></label></div>
+      <div class="formfoot"><button class="btn primary" type="button" id="te-ok">Gerar termo de empréstimo</button><button class="btn" type="button" data-act="close">Cancelar</button></div>`);
+    $('#te-ok').onclick = async () => {
+      const pes = $('#te-pes').value.trim(), dia = $('#te-dia').value, hr = $('#te-hora').value;
+      if (!pes || !dia || !hr) { toast('Preencha quem retira e até quando devolve.', true); return; }
+      const lim = new Date(dia + 'T' + hr).getTime(); if (!(lim > Date.now())) { toast('O horário de devolução precisa ser depois de agora.', true); return; }
+      const t = { tp: 'TEI', num: tuNum('TEI'), pes, fin: $('#te-fin').value.trim(), at: Date.now(), ate: lim, by: DB.me || null };
+      try { await tuGrava(x, tuLista(x).concat(t)); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${t.num} emprestado a ${pes} até ${tuDH(lim)}`, null); closeLayer(); tuImprime(x, t); toast(`${t.num} gerado: emprestado a ${pes} até ${hhmm(lim)}.`); tuRefaz(x.key); }
+      catch (e) { toast('Não foi possível gravar: ' + ((e && e.message) || e), true); }
+    };
+  }
+  function tuVolta(x) {
+    const e = tuEmp(x); if (!e) { toast('Não há empréstimo em aberto.', true); return; }
+    openModal('Volta do empréstimo · ' + x.codigo, `<p style="margin:0">${esc(e.num)} · emprestado a <b>${esc(e.pes)}</b> em ${tuDH(e.at)}${tuEmpAtras(x) ? ` · <span style="color:var(--crit)">era para ${tuDH(e.ate)}</span>` : ''}.</p>
+      <label class="field"><span>Condição na volta</span><select class="inp" id="tv-cond">${['Em bom estado', 'Com avaria', 'Incompleto', 'Sem etiqueta de calibração'].map((o) => `<option>${o}</option>`).join('')}</select></label>
+      <label class="field"><span>Observação</span><input class="inp" id="tv-obs"></label>
+      <div class="formfoot"><button class="btn primary" type="button" id="tv-ok">Registrar volta</button><button class="btn" type="button" data-act="close">Cancelar</button></div>`);
+    $('#tv-ok').onclick = async () => {
+      const L = tuLista(x).map((o) => (o === e ? Object.assign({}, o, { volta: { at: Date.now(), cond: $('#tv-cond').value, obs: $('#tv-obs').value.trim(), by: DB.me || null } }) : o));
+      try { await tuGrava(x, L); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${e.num} devolvido por ${e.pes} (${$('#tv-cond').value})`, null); closeLayer(); toast('Volta registrada. Peça a assinatura no campo de devolução do termo.'); tuRefaz(x.key); }
+      catch (er) { toast('Não foi possível gravar: ' + ((er && er.message) || er), true); }
+    };
+  }
+  function tuAcao(a, key) {
+    const x = findRec('INS', key); if (!x) return true;
+    if (a === 'tu-abrir') { const t = tuLista(x).slice().reverse().find((o) => o.ass && (!$('#tu-box') || true)); if (t) window.open(t.ass.url, '_blank', 'noopener'); return true; }
+    if (a === 'tu-ver') { const b = $('#tu-box'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
+    if (!cw('ins')) { toast('Você não tem permissão para alterar a Calibração.', true); return true; }
+    ({ 'tu-gerar': tuGerar, 'tu-anexar': tuAnexar, 'tu-dev': tuDevolucao, 'tu-emp': tuEmprestar, 'tu-volta': tuVolta })[a](x);
+    return true;
+  }
+  const tuChip = (k, txt) => { const s = TU_SIT[k] || TU_SIT.sem; return `<span class="tst" style="--k:${s[1]}">${s[2]} ${esc(txt || s[0])}</span>`; };
+  function tuBotoes(x, w, compacto) {
+    if (!w) return tuLista(x).some((t) => t.ass) ? `<button class="btn" type="button" data-act="tu-abrir" data-key="${esc(x.key)}">Abrir assinado</button>` : '';
+    const st = tuSit(x), e = tuEmp(x), b = (a, l, p) => `<button class="btn${p ? ' primary' : ''}" type="button" data-act="${a}" data-key="${esc(x.key)}">${l}</button>`;
+    if (e) return (e.ass ? b('tu-abrir', 'Abrir assinado') : b('tu-anexar', 'Anexar assinado')) + b('tu-volta', 'Registrar volta', 1);
+    if (st === 'ok') return b('tu-abrir', 'Abrir assinado') + b('tu-dev', 'Devolução');
+    if (st === 'aguarda') return b('tu-gerar', compacto ? 'Imprimir' : 'Imprimir de novo') + b('tu-anexar', 'Anexar assinado', 1);
+    if (st === 'mudou') return b('tu-gerar', 'Gerar novo termo', 1) + b('tu-anexar', 'Anexar assinado');
+    if (st === 'falta') return b('tu-gerar', 'Gerar termo', 1);
+    return '';
+  }
+  function tuLinhaSit(x) {
+    const e = tuEmp(x);
+    if (e) return `<span class="tst" style="--k:${tuEmpAtras(x) ? 'var(--crit)' : 'var(--n-cal)'}">⇄ ${tuEmpAtras(x) ? 'Empréstimo atrasado' : 'Emprestado até ' + (dmy(e.ate) === dmy(Date.now()) ? hhmm(e.ate) : tuDH(e.ate))}</span>`;
+    return tuChip(tuSit(x));
+  }
+  /* ---------- aba "Termos de uso" ---------- */
+  function calTermosHTML(M) {
+    const w = cw('ins'), L = M.ins.filter(tuVivo).sort((a, b) => String(a.codigo).localeCompare(String(b.codigo), 'pt-BR', { numeric: true }));
+    const n = (k) => L.filter((x) => tuSit(x) === k).length, emp = L.filter(tuEmp), f = S.tuF || '';
+    const cards = [['ok', n('ok'), 'assinados', 'var(--ok)'], ['falta', n('falta') + n('aguarda'), 'falta assinar', 'var(--crit)'], ['mudou', n('mudou'), 'mudou de mãos depois do termo', 'var(--warn)'], ['emp', emp.length, emp.some(tuEmpAtras) ? `emprestado${emp.length > 1 ? 's' : ''} · ${emp.filter(tuEmpAtras).length} atrasado` : `emprestado${emp.length > 1 ? 's' : ''} agora`, 'var(--n-cal)']];
+    const R = L.filter((x) => !f || (f === 'emp' ? tuEmp(x) : f === 'falta' ? ['falta', 'aguarda'].includes(tuSit(x)) : tuSit(x) === f));
+    const cur = (x) => tuEmp(x) || tuCur(x);
+    return `<div class="tmsum">${cards.map(([k, v, l, c]) => `<button type="button" class="${f === k ? 'on' : ''}" data-act="tu-f" data-key="${f === k ? '' : k}" style="--k:${c}"><b>${NF.format(v)}</b><span>${esc(l)}</span></button>`).join('')}</div>
+      ${!DRIVE_URL() ? '<div class="warnbox">Para o termo assinado ir para o Google Drive, configure o script em Configurações › Aparência, logo e Drive.</div>' : ''}
+      ${R.length ? `<div class="twrap"><table class="tmt"><thead><tr><th>Instrumento</th><th>Com quem está</th><th>Termo</th><th>Assinado em</th><th>Situação</th><th></th></tr></thead><tbody>${R.map((x) => { const t = cur(x), e = tuEmp(x);
+        return `<tr><td><button type="button" class="tmlk" data-open="INS:${esc(x.key)}"><b class="mono">${esc(x.codigo || '—')}</b><span>${esc(x.desc || '')}</span></button></td><td>${esc(x.com || '—')}${e ? `<small>emprestado a <b>${esc(e.pes)}</b></small>` : ''}</td><td class="mono">${t ? esc(t.num) : '—'}</td><td class="mono">${t && t.ass ? dmy(t.ass.at) : '—'}</td><td>${tuLinhaSit(x)}</td><td><div class="tmb">${tuBotoes(x, w, 1)}</div></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">Nenhum instrumento nesta situação.</p>'}`;
+  }
+  /* ---------- quadro na ficha do instrumento ---------- */
+  function tuFichaHTML(x) {
+    const w = cw('ins'), t = tuCur(x), e = tuEmp(x), L = tuLista(x).slice().reverse(), b = (a, l) => `<button class="btn" type="button" data-act="${a}" data-key="${esc(x.key)}">${l}</button>`;
+    const hist = L.map((o) => `<div><em>${dmy(o.at)}</em><span>${esc(o.num)} · ${o.tp === 'TRU' ? 'entregue a' : o.tp === 'TDI' ? 'devolvido por' : 'emprestado a'} <b>${esc(o.pes)}</b>${o.tp === 'TEI' ? ` · até ${tuDH(o.ate)}${o.volta ? ` · voltou ${tuDH(o.volta.at)}` : ''}` : o.tp === 'TDI' && o.motivo ? ` (${esc(o.motivo)})` : ''}</span>${o.ass ? `<a href="${esc(o.ass.url)}" target="_blank" rel="noopener">assinado ✓</a>` : '<span class="muted">sem o assinado</span>'}</div>`).join('');
+    return `<div class="tmbox" id="tu-box"><h4>Termo de uso</h4><div class="tuinfo"><span>Com quem está</span><b>${esc(x.com || '—')}${x.com && tuPes(x.com).setor ? ' · ' + esc(tuPes(x.com).setor) : ''}</b><span>Termo</span><b class="mono">${t ? esc(t.num) : '—'}</b><span>Situação</span><span>${tuChip(tuSit(x), tuSit(x) === 'ok' && t && t.ass ? 'Assinado em ' + dmy(t.ass.at) : '')}</span></div>
+      ${w || tuLista(x).some((o) => o.ass) ? `<div class="formfoot" style="margin:0">${tuBotoes(x, w)}${w && tuSit(x) === 'ok' ? b('tu-gerar', 'Imprimir de novo') : ''}</div>` : ''}
+      <div class="tmemp"><span class="tst" style="--k:${e && tuEmpAtras(x) ? 'var(--crit)' : 'var(--n-cal)'}">⇄ Empréstimo</span><span>${e ? `${esc(e.num)} · emprestado a <b>${esc(e.pes)}</b> até ${tuDH(e.ate)}${tuEmpAtras(x) ? ' · <b style="color:var(--crit)">atrasado</b>' : ''}` : 'Nenhum empréstimo em aberto'}</span>${w ? (e ? b('tu-volta', 'Registrar volta') : b('tu-emp', 'Emprestar')) : ''}</div>
+      ${hist ? `<div class="tmhist">${hist}</div>` : ''}</div>`;
+  }
   VIEWS.cal = (main) => {
     const M = S.model, f = S.f.cal || (S.f.cal = {}), sub = S.calSub || 'lista';
-    const subBar = `<div class="seg calsub" role="group" aria-label="Ver">${[['lista', 'Instrumentos'], ['crono', 'Cronograma 12 meses'], ['custos', 'Custos e indicadores']].map(([k, l]) => `<button type="button" data-act="cal-sub" data-key="${k}" aria-pressed="${sub === k}">${l}</button>`).join('')}</div>`;
+    const subBar = `<div class="seg calsub" role="group" aria-label="Ver">${[['lista', 'Instrumentos'], ['crono', 'Cronograma 12 meses'], ['custos', 'Custos e indicadores'], ['termos', 'Termos de uso']].map(([k, l]) => `<button type="button" data-act="cal-sub" data-key="${k}" aria-pressed="${sub === k}">${l}</button>`).join('')}</div>`;
     const acts = (cw('ins') ? '<button class="btn" type="button" data-act="cal-imp">Importar planilha</button>' : '') + newBtn('ins', 'Novo instrumento') + newBtn('cal', 'Registrar calibração', 1);
     const desc = 'Instrumentos de medição. Validade = data da calibração + frequência. Aprovado quando |maior erro| + incerteza ≤ EMA (Erro Máximo Admissível).';
     if (sub === 'crono') { main.innerHTML = `<div class="view">${head('Calibração', desc, acts)}${subBar}${calCronoHTML(M)}</div>`; return; }
+    if (sub === 'termos') { main.innerHTML = `<div class="view">${head('Calibração', desc, acts)}${subBar}${calTermosHTML(M)}</div>`; return; }   /* v215 */
     if (sub === 'custos') { main.innerHTML = `<div class="view">${head('Calibração', desc, acts)}${subBar}${calCustoHTML(M)}</div>`; return; }
     main.innerHTML = `<div class="view">${head('Calibração', desc, acts)}${subBar}
       <div id="cal-avisos" class="calav"></div>
@@ -26127,6 +26354,8 @@ ${trGuil(W, H, M, B)}
       if (a === 'rnc-ret') { const x = findRec('RNC', key); if (x) rncRetDialog(x); return; }
       if (a === 'rnc-resumo') { rncResumoDialog(); return; }
       if (a === 'csv-zero') { csvZero(key); return; }
+      if (a === 'tu-f') { S.tuF = key || ''; render(); return; }
+      if (/^tu-(gerar|anexar|dev|emp|volta|abrir|ver)$/.test(a)) { tuAcao(a, key); return; }   /* v215 */
       if (a === 'ins-cert') { const x = findRec('INS', key); if (x) certUploadDialog(x); return; }
       if (a === 'iq-cfg') { iqCfgDialog(); return; }
       if (a === 'iq-fechar') { iqFecharDialog(); return; }
