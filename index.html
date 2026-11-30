@@ -783,6 +783,7 @@ body.cq-wp .vhead h1 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0
 .orgset.vert .l1 { flex-direction: column; flex-wrap: nowrap; align-items: stretch; } .orgset.vert .osc { width: 100%; justify-content: flex-start; border-radius: 8px; } .orgset.vert .osc small { margin-left: auto; } .orgset.vert .osc.all { justify-content: center; border-style: solid; margin: 0 0 4px; }
 .osmin { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 6px; width: 26px; height: 26px; cursor: pointer; font-size: 14px; line-height: 1; } .orgwrap.min .orgset { padding: 8px 6px; justify-items: center; }
 @media (max-width: 760px) { .orgwrap { grid-template-columns: minmax(0, 1fr); } .orgset.vert { position: static; } }
+.tuzera { display: flex; justify-content: flex-end; margin: -4px 0 10px; }   /* v223 */
 .tuform { display: grid; gap: 10px; } .tuh { margin: 6px 0 0; font: 600 11px var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--line); padding-bottom: 5px; }   /* v222: termos preenchidos na Central */ .modal .tuform textarea { min-height: 70px; font: inherit; background: var(--surface); }
 .turo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; } .turo > div { border: 1px dashed var(--line); border-radius: 6px; padding: 6px 9px; background: var(--sunken); font-size: 13px; min-width: 0; overflow-wrap: anywhere; } .turo small { display: block; font-size: 10.5px; color: var(--ink-3); } .turo .s2 { grid-column: span 2; }
 .tul { display: grid; gap: 6px; } .tul > span { font-size: 12px; color: var(--ink-2); } .tuck { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -6421,7 +6422,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 222; window.CQ_V = APP_V;
+    const APP_V = 223; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -13177,7 +13178,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   const tuEmpAtras = (x) => { const e = tuEmp(x); return !!(e && e.ate && Date.now() > e.ate); };
   const tuVivo = (x) => x.status !== 'DESCARTADO' && !/fora de uso/i.test(String(x.situacao || ''));
   function tuSit(x) {   /* ok · aguarda (gerado, sem o assinado) · mudou (com outra pessoa) · falta · sem (sem "com quem está") */
-    const c = tuCur(x), pes = String(x.com || '').trim();
+    const c = tuCur(x), pes = insComum(x) ? '' : String(x.com || '').trim();   /* v223: Uso comum não é pessoa: não tem termo de uso (só empréstimo) */
     if (!pes) return c ? (c.ass ? 'ok' : 'aguarda') : 'sem';
     if (c && E.key(c.pes) === E.key(pes)) return c.ass ? 'ok' : 'aguarda';
     return c ? 'mudou' : 'falta';
@@ -13273,6 +13274,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   async function tuGerar(x) {
     const st = tuSit(x), cur = tuCur(x), pes = String(x.com || '').trim();
     if (st === 'aguarda' || st === 'ok') { tuImprime(x, cur); return; }
+    if (insComum(x)) { toast('Uso comum não tem termo de uso (não há uma pessoa para assinar). Para alguém levar, use Emprestar.', true); return; }
     if (!pes) { toast('Preencha “Com quem está” na ficha do instrumento (botão Editar) antes de gerar o termo.', true); return; }
     const num = tuNum('TRU');
     openModal(`Termo de uso · ${x.codigo} · ${num}`, `<div class="tuform">${tuPesBox(pes, '1. Colaborador (do cadastro)')}${tuInsBox(x)}
@@ -13372,6 +13374,18 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       catch (er) { toast('Não foi possível gravar: ' + ((er && er.message) || er), true); }
     };
   }
+  /* v223: apagar todos os termos (TRU, TDI, TEI) e recomeçar a numeração em 0001 · só o dono */
+  function tuZerar() {
+    if (!DB.owner) { toast('Só a conta dona pode fazer isso.', true); return; }
+    const I = S.model.ins.filter((x) => tuLista(x).length), n = I.reduce((k, x) => k + tuLista(x).length, 0), na = I.reduce((k, x) => k + tuLista(x).filter((t) => t.ass).length, 0);
+    if (!n) { toast('Não há termos para apagar.'); return; }
+    confirmBox('Apagar todos os termos', `Apaga ${n} ${n === 1 ? 'termo' : 'termos'} de ${I.length} ${I.length === 1 ? 'instrumento' : 'instrumentos'} e a numeração volta para 0001.${na ? ` ${na} já ${na === 1 ? 'tinha' : 'tinham'} o assinado anexado: o arquivo continua no Google Drive, só sai da Central.` : ''} “Com quem está” não muda. Não dá para desfazer.`, 'Apagar e zerar', async () => {
+      let ok = 0;
+      for (const x of I) { try { await tuGrava(x, []); ok++; } catch (e) { toast('Parou com erro: ' + ((e && e.message) || e), true); break; } }
+      logEntry('INS', '', 'alterado', `Termos de uso apagados e numeração zerada (${n} termos, ${ok} instrumentos)`, null);
+      toast(`${n} ${n === 1 ? 'termo apagado' : 'termos apagados'}. A numeração recomeça em 0001.`); setTimeout(render, 700);
+    }, 1);
+  }
   function tuAcao(a, key) {
     const x = findRec('INS', key); if (!x) return true;
     if (a === 'tu-abrir') { const t = tuLista(x).slice().reverse().find((o) => o.ass && (!$('#tu-box') || true)); if (t) window.open(t.ass.url, '_blank', 'noopener'); return true; }
@@ -13395,7 +13409,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function tuLinhaSit(x) {
     const e = tuEmp(x);
     if (e) return `<span class="tst" style="--k:${tuEmpAtras(x) ? 'var(--crit)' : 'var(--n-cal)'}">⇄ ${tuEmpAtras(x) ? 'Empréstimo atrasado' : 'Emprestado até ' + (dmy(e.ate) === dmy(Date.now()) ? hhmm(e.ate) : tuDH(e.ate))}</span>`;
-    return tuChip(tuSit(x));
+    return tuChip(tuSit(x), insComum(x) && tuSit(x) === 'sem' ? 'Uso comum · só empréstimo' : '');   /* v223 */
   }
   /* ---------- aba "Termos de uso" ---------- */
   function calTermosHTML(M) {
@@ -13403,8 +13417,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const n = (k) => L.filter((x) => tuSit(x) === k).length, emp = L.filter(tuEmp), f = S.tuF || '';
     const cards = [['ok', n('ok'), 'assinados', 'var(--ok)'], ['falta', n('falta') + n('aguarda'), 'falta assinar', 'var(--crit)'], ['mudou', n('mudou'), 'mudou de mãos depois do termo', 'var(--warn)'], ['emp', emp.length, emp.some(tuEmpAtras) ? `emprestado${emp.length > 1 ? 's' : ''} · ${emp.filter(tuEmpAtras).length} atrasado` : `emprestado${emp.length > 1 ? 's' : ''} agora`, 'var(--n-cal)']];
     const R = L.filter((x) => !f || (f === 'emp' ? tuEmp(x) : f === 'falta' ? ['falta', 'aguarda'].includes(tuSit(x)) : tuSit(x) === f));
-    const cur = (x) => tuEmp(x) || tuCur(x);
+    const cur = (x) => tuEmp(x) || tuCur(x), tot = M.ins.reduce((n, x) => n + tuLista(x).length, 0);
     return `<div class="tmsum">${cards.map(([k, v, l, c]) => `<button type="button" class="${f === k ? 'on' : ''}" data-act="tu-f" data-key="${f === k ? '' : k}" style="--k:${c}"><b>${NF.format(v)}</b><span>${esc(l)}</span></button>`).join('')}</div>
+      ${DB.owner && tot ? `<div class="tuzera"><button class="btn small" type="button" data-act="tu-zerar">Apagar todos os termos e zerar a numeração</button></div>` : ''}
       ${!DRIVE_URL() ? '<div class="warnbox">Para o termo assinado ir para o Google Drive, configure o script em Configurações › Aparência, logo e Drive.</div>' : ''}
       ${R.length ? `<div class="twrap"><table class="tmt"><thead><tr><th>Instrumento</th><th>Com quem está</th><th>Termo</th><th>Assinado em</th><th>Situação</th><th></th></tr></thead><tbody>${R.map((x) => { const t = cur(x), e = tuEmp(x);
         return `<tr><td><button type="button" class="tmlk" data-open="INS:${esc(x.key)}"><b class="mono">${esc(x.codigo || '—')}</b><span>${esc(x.desc || '')}</span></button></td><td>${esc(x.com || '—')}${e ? `<small>emprestado a <b>${esc(e.pes)}</b></small>` : ''}</td><td class="mono">${t ? esc(t.num) : '—'}</td><td class="mono">${t && t.ass ? dmy(t.ass.at) : '—'}</td><td>${tuLinhaSit(x)}</td><td><div class="tmb">${tuBotoes(x, w, 1)}</div></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">Nenhum instrumento nesta situação.</p>'}`;
@@ -26621,6 +26636,7 @@ ${trGuil(W, H, M, B)}
       if (a === 'rnc-resumo') { rncResumoDialog(); return; }
       if (a === 'csv-zero') { csvZero(key); return; }
       if (a === 'tu-f') { S.tuF = key || ''; render(); return; }
+      if (a === 'tu-zerar') { tuZerar(); return; }   /* v223 */
       if (/^tu-(gerar|anexar|dev|emp|volta|abrir|ver)$/.test(a)) { tuAcao(a, key); return; }   /* v215 */
       if (a === 'ins-cert') { const x = findRec('INS', key); if (x) certUploadDialog(x); return; }
       if (a === 'iq-cfg') { iqCfgDialog(); return; }
