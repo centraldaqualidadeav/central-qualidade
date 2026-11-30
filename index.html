@@ -3156,6 +3156,32 @@ html[data-theme] body .rail .railtg { color: #eef1f7; border-color: rgba(255, 25
 html[data-theme] body .rail .nav a .sw { background: rgba(255, 255, 255, .08); color: #d3d9e8; }
 html[data-theme] body .rail .nav a[aria-current="page"] .sw { background: var(--av-lar); color: #fff; }
 html[data-theme] body .rail .nav a .ct.mod { color: #e9edf5; }
+/* v228: menu e faixa de cima viram uma moldura só (mesmo fundo, contínuo); a área de trabalho fica por dentro, com o canto arredondado.
+   Nada fica "um bloco em cima do outro": sem linha embaixo da faixa e sem faixa larga atrás dos ícones no menu recolhido. */
+:root { --av-moldura: linear-gradient(180deg, rgba(20, 28, 53, 0) 0%, rgba(13, 19, 37, .55) 100%), var(--av-colmeia) 0 0 / 24.25px 42px, radial-gradient(70% 45% at 8% 30%, rgba(61, 110, 200, .26), transparent 70%), linear-gradient(180deg, #141c35, #0d1325); }
+@media (min-width: 861px) {
+  body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba):not(.cq-wp) .app { background: var(--av-moldura); background-attachment: fixed; }
+  body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba):not(.cq-wp) .rail,
+  body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba):not(.cq-wp) .avtopo { background: var(--av-moldura); background-attachment: fixed; border: 0; }
+  body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba) .avtopo { padding-block: 10px; }
+  body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba):not(.cq-wp) .app > .main { background: var(--bg); border-top-left-radius: 18px; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .07); min-height: calc(100dvh - 50px); }
+  :root[data-theme="light"] body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba):not(.cq-wp) .app > .main { box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .6), -1px -1px 0 rgba(0, 0, 0, .25); }
+  /* menu recolhido: só o quadradinho do ícone muda; o número fica no canto, com um anel na cor do menu */
+  html[data-theme] body.railmini .rail .nav a, html[data-theme] body.railmini .rail .nav a:hover, html[data-theme] body.railmini .rail .nav a:not([aria-current]):hover, html[data-theme] body.railmini .rail .nav a[aria-current="page"] { background: transparent; box-shadow: none; }
+  html[data-theme] body.railmini .rail .nav a .sw { transition: background .15s, box-shadow .15s; }
+  html[data-theme] body.railmini .rail .nav a:hover .sw { background: rgba(231, 69, 22, .28); color: #fff; }
+  html[data-theme] body.railmini .rail .nav a[aria-current="page"] .sw { background: var(--av-lar); color: #fff; box-shadow: 0 0 0 3px rgba(231, 69, 22, .22); }
+  html[data-theme] body.railmini .rail .nav a .ct { top: 1px; right: 9px; min-width: 18px; text-align: center; padding: 2px 5px; border-radius: 9px; background: #2b3656; color: #fff; box-shadow: 0 0 0 2px #121a31; }
+  html[data-theme] body.railmini .rail .nav a .ct.hot { background: var(--av-lar); }
+  html[data-theme] body.railmini .rail .nav .grp { background: rgba(255, 255, 255, .12); }
+}
+/* v228: Equipe hoje — contorno laranja no mouse, bolinha de online/última ação laranja, bolinhas das movimentações laranja (a linha continua igual) */
+button.ehpc:hover, button.ehpc:focus-visible { border-color: var(--av-lar); }
+.ehst i, .ehpc.on .ehst i { background: var(--av-lar); }
+.ehpc.on .ehst i { box-shadow: 0 0 0 3px rgba(231, 69, 22, .25); }
+.ehmv li > i::before { background: var(--av-lar); box-shadow: 0 0 6px rgba(231, 69, 22, .7); }
+@media (min-width: 861px) {
+}
 @media (max-width: 860px) { html[data-theme] body .rail .nav a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--av-lar); } }
 /* faixa de cima */
 .avtopo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px clamp(16px, 3vw, 36px); color: #e9edf5; border-bottom: 1px solid #26304e;
@@ -6475,7 +6501,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 227; window.CQ_V = APP_V;
+    const APP_V = 228; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -7846,7 +7872,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
   })();
   function navIcons() { $$('#nav a').forEach((a) => { const sw = a.querySelector('.sw'); if (sw && !sw.firstChild && NAV_ICO[a.dataset.v]) sw.innerHTML = NAV_ICO[a.dataset.v]; const col = VIEW_COL[a.dataset.v] || (a.dataset.v === 'trein' || a.dataset.v === 'ramos' ? a.dataset.v : null); a.classList.toggle('emteste', !!(DB.owner && col && emTeste(col))); }); }
   /* ---------- v226: todo mundo usa o tema azul (escuro); só a conta dona escolhe o azul e branco (claro) ---------- */
-  const canTheme = () => !!DB.owner;
+  const canTheme = () => false;   /* v228: só o tema azul, para todo mundo (inclusive a conta dona) */
   function applyTheme() {
     const dark = document.body.classList.contains('tabmode') ? tabTema() === 'escuro' : !canTheme() || (DB.tema || lsGet('cq-tema', 'claro')) === 'escuro';
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
