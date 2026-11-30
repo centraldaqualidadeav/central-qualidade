@@ -6422,7 +6422,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 223; window.CQ_V = APP_V;
+    const APP_V = 225; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -19136,7 +19136,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         await lock('RIR');
         const ano = new Date().getFullYear(), nref = DB.db.doc('rir/n-' + ano), ns = await nref.get(), seq = (ns.exists ? +(ns.data().ultimo || 0) : 0) + 1;
         const numero = 'RIR-' + ano + '-' + E.pad(seq, 5), at = Date.now();
-        const lotRes = {}, rtNums = []; rel.lotes.forEach((k) => { const r = riRes(rel, k), o = (rel.lotRes || {})[k] || {}; lotRes[k] = clean({ res: r, mot: r === 'Reprovado' ? String(o.mot || riMotSug(rel, k)).trim() : null, man: o.man || null, rt: riRet(rel, k) === 'Sim' && o.rt ? Object.assign({}, o.rt, { num: (() => { const n = retNum(rtNums); rtNums.push(n); return n; })() }) : undefined }); });
+        const rtDocs = rel.lotes.some((k) => riRet(rel, k) === 'Sim') ? await retDocsFresh() : null;   /* v225 */
+        const lotRes = {}, rtNums = []; rel.lotes.forEach((k) => { const r = riRes(rel, k), o = (rel.lotRes || {})[k] || {}; lotRes[k] = clean({ res: r, mot: r === 'Reprovado' ? String(o.mot || riMotSug(rel, k)).trim() : null, man: o.man || null, rt: riRet(rel, k) === 'Sim' && o.rt ? Object.assign({}, o.rt, { num: (() => { const n = retNum(rtNums, rtDocs); rtNums.push(n); return n; })() }) : undefined }); });
         const fin = Object.assign(JSON.parse(JSON.stringify(rel)), { status: 'finalizado', numero, ano, seq, lotRes, fin: at, inspetor: myPessoa() || DB.meName || '', assin: meSig(S.view === 'rirtab' ? 'tablet' : 'central') });
         { let outro = null; try { await DB.db.doc('rird/' + rel.id).setIf(fin, (cur) => { if (!cur) return true; if (cur.status === 'finalizado') return false; if ((cur.rev || 0) !== (rel.rev || 0)) { outro = cur.ed || {}; return false; } return true; }); }
           catch (e2) { if (e2 && e2.code === 'failed-precondition' && outro) { relConflito('RIR', { outro }, () => { RI.ed = null; riAbrir(rel.id); }); throw new Error('alterado em outro aparelho: abra a versão mais nova'); } throw e2; } }   /* v69 */
@@ -19147,7 +19148,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         await addDecisions(rel.lotes.map((k) => ({ k, ev: clean({ t: 'insp', res: lotRes[k].res, mot: lotRes[k].mot, ret: riRet(rel, k) || undefined, cor: riCorPeca(rel, k) || undefined, rir: numero, rid: rel.id }) })));
         /* v161: ordens de retrabalho dos lotes que o inspetor mandou (o lote fica bloqueado até a reinspeção) */
         { const usados = []; for (const k of rel.lotes) { const lr = lotRes[k]; if (!lr.rt) continue; const x = findRec('AV', k) || {};
-          try { const r0 = await retCriar({ tipo: lr.res === 'Reprovado' ? 'def' : 'prev', orig: 'RIR', ref: numero, loteK: k, lote: x.id || k, desc: x.desc || null, forn: x.forn || rel.forn || null, nf: rel.nf != null ? String(rel.nf) : null, qtd: x.quant != null && x.quant !== '' ? String(x.quant) + (x.und ? ' ' + x.und : '') : null, motivo: lr.mot || null, oque: lr.rt.oque, setor: null, instr: lr.rt.instr || null }, usados); usados.push(r0.num); }
+          try { const r0 = await retCriar({ num: lr.rt.num || null, tipo: lr.res === 'Reprovado' ? 'def' : 'prev', orig: 'RIR', ref: numero, loteK: k, lote: x.id || k, desc: x.desc || null, forn: x.forn || rel.forn || null, nf: rel.nf != null ? String(rel.nf) : null, qtd: x.quant != null && x.quant !== '' ? String(x.quant) + (x.und ? ' ' + x.und : '') : null, motivo: lr.mot || null, oque: lr.rt.oque, setor: null, instr: lr.rt.instr || null }, usados); usados.push(r0.num); }
           catch (e) { toast('O RIR foi concluído, mas a ordem de retrabalho do lote ' + (x.id || k) + ' não foi gravada: abra pelo módulo Retrabalho.', true); } } }
         /* uso dos instrumentos: aparece no histórico do instrumento e na análise de impacto se ele reprovar depois */
         for (const i of rel.ins || []) { try { await addInsEvent(i.id, { t: 'uso', d: S.today, tipo: 'RIR', doc: numero, rid: rel.id, ref: `NF ${rel.nf || '—'} · ${rel.forn || ''}`, lotes: rel.ids }); } catch (e) { /* histórico do instrumento é complementar */ } }
@@ -23653,19 +23654,40 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (ev) p.h = { [hid]: clean(Object.assign({ at, by: DB.me || null, nome: myPessoa() || DB.meName || null }, ev)) };
     await soldWrite('ret/m-' + o.mes, { items: { [o.key]: clean(p) } });
   }
-  function retNum(extra) {
+  /* v225: o número sai do banco lido na hora (no tablet/aba leve o Retrabalho não fica carregado e todas saíam RT-…-0001) */
+  async function retDocsFresh() { try { const q = await DB.db.collection('ret').get(), o = {}; (q.docs || []).forEach((d) => { o[d.id] = d.data(); }); return o; } catch (e) { return null; } }
+  function retNum(extra, docs) {
     const y = E.ymd(S.today).y; let mx = 0;
-    retAll().map((o) => o.num).concat(extra || []).forEach((n) => { const m = /^RT-(\d{4})-(\d+)$/.exec(n || ''); if (m && +m[1] === y) mx = Math.max(mx, +m[2]); });
+    const todos = docs ? [].concat(...Object.values(docs).map((d) => Object.values((d && d.items) || {}).map((r) => r && r.num))) : retAll().map((o) => o.num);
+    todos.concat(Object.values(RTR.docs).flatMap((d) => Object.values((d && d.items) || {}).map((r) => r && r.num))).concat(extra || []).forEach((n) => { const m = /^RT-(\d{4})-(\d+)$/.exec(n || ''); if (m && +m[1] === y) mx = Math.max(mx, +m[2]); });
     return `RT-${y}-${String(mx + 1).padStart(4, '0')}`;
   }
   /* cria a ordem (de qualquer origem) e bloqueia o lote; d = { tipo, orig, ref, loteK, lote, desc, forn, nf, qtd, motivo, oque, setor, resp, prazo, instr } */
-  async function retCriar(d, usados) {
-    const at = Date.now(), id = 'R' + at.toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), mes = mesId(at), num = retNum(usados), nome = myPessoa() || DB.meName || null;
+  async function retCriar(d, usados, docs) {
+    if (!d.num && !docs) docs = await retDocsFresh();
+    const at = Date.now(), id = 'R' + at.toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), mes = mesId(at), num = d.num || retNum(usados, docs), nome = myPessoa() || DB.meName || null;
     const nova = clean(Object.assign({}, d, { num, st: 'em', tent: 1, at, envAt: at, by: DB.me || null, criNome: nome, h: { [at.toString(36)]: { t: 'cria', at, by: DB.me || null, nome, txt: `${RET_TIPO[d.tipo]} · ${d.oque} · ${d.setor}${d.ref ? ' · ' + d.ref : ''}` } } }));
     await soldWrite('ret/m-' + mes, { items: { [id]: nova } });
     if (d.loteK) await addDecisions([{ k: d.loteK, ev: { t: 'rtb', ord: num, oid: id } }]);
     logEntry('RET', id, 'novo', `${num} · ${d.oque}${d.lote ? ' · ' + d.lote : ''}`, null);
     return { id, num };
+  }
+  /* v225: ordens com o mesmo número: a mais antiga fica com ele, as outras recebem os próximos números livres (pela data de envio) */
+  function retDup(A) { const c = {}; A.forEach((o) => { if (o.num) (c[o.num] = c[o.num] || []).push(o); }); return [].concat(...Object.values(c).filter((g) => g.length > 1).map((g) => g.sort((a, b) => (a.envAt || a.at || 0) - (b.envAt || b.at || 0) || (a.at || 0) - (b.at || 0)).slice(1))); }
+  async function retRenum() {
+    if (!retW()) { toast('Você não tem permissão para alterar o Retrabalho.', true); return; }
+    const docs = await retDocsFresh(), A = retAll(), mud = retDup(A).sort((a, b) => (a.envAt || a.at || 0) - (b.envAt || b.at || 0)), usados = [];
+    if (!mud.length) { toast('Nenhum número repetido.'); return; }
+    const L = mud.map((o) => { const n = retNum(usados, docs); usados.push(n); return [o, n]; });
+    openModal('Corrigir números repetidos', `<p style="margin:0">A ordem mais antiga fica com o número; as outras recebem os próximos, pela data de envio. Fica anotado no histórico de cada ordem.</p>
+      <div class="twrap"><table class="tmt"><thead><tr><th>Lote</th><th>Enviado em</th><th>Número</th></tr></thead><tbody>${L.map(([o, n]) => `<tr><td class="mono">${esc(o.lote || '—')}</td><td class="mono">${retEnvTxt(o)}</td><td class="mono"><s class="muted">${esc(o.num)}</s> → <b>${esc(n)}</b></td></tr>`).join('')}</tbody></table></div>
+      <div class="formfoot"><button class="btn primary" type="button" id="rn-ok">Corrigir</button><button class="btn" type="button" data-act="close">Cancelar</button></div>`);
+    $('#rn-ok').onclick = async () => {
+      $('#rn-ok').disabled = true;
+      try { for (const [o, n] of L) { await retWrite(o, { num: n }, { t: 'dados', txt: `número corrigido: ${o.num} → ${n} (estava repetido)` }); logEntry('RET', o.key, 'alterado', `${o.num} → ${n} · número repetido corrigido`, null); }
+        closeLayer(); toast(`${L.length} ${L.length === 1 ? 'número corrigido' : 'números corrigidos'}.`); }
+      catch (e) { toast('Não foi possível corrigir: ' + ((e && e.message) || e), true); $('#rn-ok').disabled = false; }
+    };
   }
   VIEWS.ret = (main) => {
     const A = retAll(), sub = ['enc', 'rec'].includes(S.retSub) ? S.retSub : 'em', w = retW(), f = S.f.ret || (S.f.ret = {});
@@ -23686,7 +23708,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const semFL = A.filter((o) => o.aberta && !o.setor).sort((a, b) => b.fora - a.fora);
     const nag = w && semFL.length ? `<div class="rtnagb" role="alert"><span class="ic">⚠</span><div><b>${NF.format(semFL.length)} ${semFL.length === 1 ? 'ordem sem filial' : 'ordens sem filial'}</b><span>Para onde foi o retrabalho? ${semFL.slice(0, 4).map((o) => esc(o.num)).join(', ')}${semFL.length > 4 ? ' …' : ''}</span></div><button class="btn" type="button" data-act="ret-ed" data-key="${esc(semFL[0].key)}">Definir agora</button></div>` : '';   /* v184: aviso insistente, sem travar */
     if (nag && S.retNagV !== semFL.length) { S.retNagV = semFL.length; setTimeout(() => toast(`Atenção: ${semFL.length === 1 ? '1 ordem de retrabalho está' : semFL.length + ' ordens de retrabalho estão'} sem filial.`, true), 400); }
-    main.innerHTML = `<div class="view">${head('Retrabalho', desc, acts)}${nag}${kpis}${tabs}<div class="filters">${ftext('rtf-q', 'Buscar', f.q, 'ordem, lote, RIR, fornecedor, filial…', 1)}${fsel('rtf-tipo', 'Tipo', ['Previsto', 'Por defeito'], f.tipo)}${fsel('rtf-setor', 'Filial', uniq(cfgL('GER_FILIAIS').concat(A.map((o) => o.setor).filter(Boolean))), f.setor)}</div><div id="rt-tbl"></div></div>`;
+    const dupN = retDup(A).length, dup = w && dupN ? `<div class="warnbox">${NF.format(dupN)} ordens estão com número repetido (saíram todas com o mesmo número). <button class="btn small" type="button" data-act="ret-renum">Corrigir os números</button></div>` : '';   /* v225 */
+    main.innerHTML = `<div class="view">${head('Retrabalho', desc, acts)}${nag}${dup}${kpis}${tabs}<div class="filters">${ftext('rtf-q', 'Buscar', f.q, 'ordem, lote, RIR, fornecedor, filial…', 1)}${fsel('rtf-tipo', 'Tipo', ['Previsto', 'Por defeito'], f.tipo)}${fsel('rtf-setor', 'Filial', uniq(cfgL('GER_FILIAIS').concat(A.map((o) => o.setor).filter(Boolean))), f.setor)}</div><div id="rt-tbl"></div></div>`;
     const draw = () => {
       const rows = A.filter((o) => (sub === 'enc' ? !o.aberta : o.st === sub) && (!f.tipo || RET_TIPO[o.tipo] === f.tipo) && eqL(o.setor, f.setor)
         && txtMatch(f.q, [o.num, o.lote, o.ref, o.forn, o.resp, o.setor, o.oque, o.desc, o.nf]));
@@ -24194,6 +24217,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     } finally { URL.revokeObjectURL(url); }
   }
   const meSig = (via) => ({ nome: myPessoa() || DB.meName || DB.meEmail || 'usuário', email: DB.meEmail || null, uid: DB.me || null, at: Date.now(), via });
+  const abPorOutro = (x, m) => !!(m.abAss && E.filled(x.emissor) && E.key(m.abAss.nome || '') !== E.key(x.emissor));   /* v224: a abertura foi lançada por quem não é o inspetor */
   const sigLine = (a) => (a ? `${esc(a.nome)} — assinado eletronicamente em ${dmy(a.at)} às ${hhmm(a.at)}` : '');
   /* reincidência: NCFs do mesmo fornecedor e motivo nos últimos 6 meses */
   function rncReincList(forn, motivo, exceptKey) {
@@ -24224,7 +24248,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if ((m.abAss && RRC.key !== key) || !w || fechada) {
       ab = kv([['Lote(s) · Fornecedor', (lots || '<span class="muted">sem lote</span>') + ' · ' + t(x.forn)], ['NF · Pedido · PV', `<span class="mono">${t(x.nf)} · ${t(x.oc)} · ${t(x.pv)}</span>`], ['Material', a0.desc ? esc(lotTxt(a0)) + (E.filled(a0.corrida) ? ` · corrida <span class="mono">${esc(a0.corrida)}</span>` : '') : '<span class="muted">—</span>'],
         ['Origem · Setor', [m.origem, x.depto].filter(Boolean).map(esc).join(' · ') || '<span class="muted">—</span>'], ['Motivo', (x.motivo ? `<span class="chip crit">${esc(x.motivo)} · principal</span> ` : '') + motOut.map((v) => `<span class="chip off">${esc(v)} · outro</span>`).join(' ')],
-        ['Não conformidade', `<span style="white-space:pre-wrap">${t(m.descNc)}</span>`], ['Quantidade', qtd], ['Fotos', fotosHTML], ['Inspetor', m.abAss ? `<span class="rrsig"><i>✓</i>${sigLine(m.abAss)}</span>${corrLines(m).map((l) => `<div class="muted" style="font-size:12.5px;margin-top:4px">✎ ${l}</div>`).join('')}` : `${t(x.emissor)} <span class="muted">(NCF anterior ao relatório)</span>`]]);
+        ['Não conformidade', `<span style="white-space:pre-wrap">${t(m.descNc)}</span>`], ['Quantidade', qtd], ['Fotos', fotosHTML], ['Inspetor', abPorOutro(x, m) ? `${esc(x.emissor)} <span class="muted">· registrado por ${esc(m.abAss.nome)} em ${dmy(m.abAss.at)} às ${hhmm(m.abAss.at)}</span>` : m.abAss ? `<span class="rrsig"><i>✓</i>${sigLine(m.abAss)}</span>${corrLines(m).map((l) => `<div class="muted" style="font-size:12.5px;margin-top:4px">✎ ${l}</div>`).join('')}` : `${t(x.emissor)} <span class="muted">(NCF anterior ao relatório)</span>`]]);
       if (m.abAss && w && !fechada) ab += `<div class="rrfoot"><button class="btn ghost" type="button" data-act="rr-corr" data-key="${esc(key)}">Corrigir abertura</button></div>`;
     } else {
       const mots = cfgL('RNC_MOTIVOS');
@@ -24388,7 +24412,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const linha = (o) => {
       const sg = o.sig, at = sg ? sg.at || sg.em : o.quando, nome = sg ? sg.nome : o.nome;
       const cg = o.cargo != null ? o.cargo : cargoDe(sg || (nome ? { nome } : null));
-      const st = o.branco || o.linha ? '<span class="ass"></span>' : sg ? B('assinado eletronicamente') : o.nota ? B(o.nota) : (nome ? '' : `<span style="color:#888">${B('pendente')}</span>`);
+      const st = o.branco || o.linha ? '<span class="ass"></span>' : sg ? B('assinado eletronicamente') : o.notaHtml ? o.notaHtml : o.nota ? B(o.nota) : (nome ? '' : `<span style="color:#888">${B('pendente')}</span>`);
       return `<tr><td class="k">${B(o.papel)}</td><td><b>${nome ? esc(nome) : o.branco ? '' : '—'}</b></td><td>${esc(cg || (o.branco ? '' : '—'))}</td><td class="nw">${at ? esc(dmy(at) + ' ' + hhmm(at)) : o.dia != null ? esc(fD(o.dia)) : o.branco ? '' : '—'}</td><td>${st}</td></tr>`;
     };
     const tt = titulo || 'Aprovação', ti = tt.indexOf(' · ');
@@ -24973,7 +24997,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         <tr><td class="k">${L('Resultado')}</td><td>${efics.map((v) => chk(v === x.analise, v)).join('')}</td><td class="k">${L('Data / lote')}</td><td>${fD(m.eficData) || '—'}${m.eficLote ? ' · ' + esc(m.eficLote) : ''}</td></tr>
         <tr><td class="k">${L('Observação')}</td><td colspan="3" class="pre">${t(m.eficObs)}</td></tr></table></div>
 `,
-      aprov: apvHTML([{ papel: 'Inspetor (abertura)', sig: m.abAss, nome: m.abAss ? null : x.emissor },
+      aprov: apvHTML([abPorOutro(x, m) ? { papel: 'Inspetor (abertura)', nome: x.emissor, quando: m.abAss.at, notaHtml: biT(`registrado por ${esc(m.abAss.nome)}`, `recorded by ${m.abAss.nome}`) } : { papel: 'Inspetor (abertura)', sig: m.abAss, nome: m.abAss ? null : x.emissor },
         { papel: 'Aprovação da Qualidade', sig: m.aprAss, dia: !m.aprAss && x.status === 'Concluida' ? x.conclusao : null, nota: !m.aprAss && x.status === 'Concluida' ? 'NCF concluída' : '' }], '5 · Aprovação', true),
       form: 'NCF', rodape: 'Aços Vital · Qualidade · Registro de Não Conformidade de Fornecedor', rodNum: esc(x.num) }));
   }
@@ -26646,6 +26670,7 @@ ${trGuil(W, H, M, B)}
       if (a === 'iq-cad') { closeLayer(); S.cfgFocus = 'forn:' + key; go('config'); return; }
       if (a === 'ret-sub') { S.retSub = key; render(); return; }
       if (a === 'ret-nova') { retDialog(null); return; }
+      if (a === 'ret-renum') { retRenum(); return; }   /* v225 */
       if (a === 'ret-ed') { retDialog(key); return; }
       if (a === 'ret-reins') { retReins(key); return; }
       if (a === 'ret-rec') { retRecebido(key); return; }
