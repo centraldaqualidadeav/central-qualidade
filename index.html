@@ -1268,6 +1268,7 @@ table.ptab .p-setor { min-width: 150px; } table.ptab .p-filial { min-width: 175p
 .seg.mini button { padding: 3px 9px; font-size: 12px; }
 .lbprev { display: grid; place-items: center; padding: 14px; background: var(--sunken); border-radius: var(--r); overflow: auto; }
 .lbprev .lbsheet { background: #fff; color: #000; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
+.lbprev.chp .lbsheet { zoom: .6; }   /* v252: a etiqueta de chapa (21 cm) aparece menor na prévia */
 .lbprev .lab { display: flex; gap: 2mm; align-items: center; overflow: hidden; line-height: 1.15; font-family: "Arial Narrow", Arial, Helvetica, sans-serif; }
 .cfg-logo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .cfg-logo .lp { width: 220px; height: 90px; border: 1px dashed var(--line-2); border-radius: var(--r); display: grid; place-items: center; background: #fff; }
@@ -6552,7 +6553,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 250; window.CQ_V = APP_V;
+    const APP_V = 253; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -12780,7 +12781,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     return evs.map((e) => `${dmy(e.at)} ${hhmm(e.at)} · ${e.t === 'conc' ? 'Liberado sob concessão' : 'Desbloqueado (erro de lançamento) → ' + esc(e.novo || '')} por ${esc(who(e.by))}${e.t === 'lib' && e.just ? `<br><span class="muted" style="white-space:pre-wrap">${esc(e.just)}</span>` : ''}`).join('<br>');
   }
   /* ---------- etiqueta do lote (impressora térmica) ---------- */
-  const LABEL_SIZES = [['100x50', '100 × 50 mm'], ['100x75', '100 × 75 mm'], ['60x40', '60 × 40 mm'], ['50x30', '50 × 30 mm'], ['50x25', '50 × 25 mm'], ['40x30', '40 × 30 mm'], ['100x35', '100 × 35 mm (3,5 × 10 cm)'], ['custom', 'Personalizado']];
+  const LABEL_SIZES = [['100x50', '100 × 50 mm'], ['100x75', '100 × 75 mm'], ['60x40', '60 × 40 mm'], ['50x30', '50 × 30 mm'], ['50x25', '50 × 25 mm'], ['40x30', '40 × 30 mm'], ['100x35', '100 × 35 mm (3,5 × 10 cm)'], ['chapa', 'Chapa · 74 × 210 mm (20 mm de cola)'], ['custom', 'Personalizado']];   /* v252: etiqueta de chapa */
   const LABEL_MODS = [['compacta', 'Compacta (AV + QR code)']];   /* v227: etiqueta única */
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento */ } };
@@ -12858,7 +12859,24 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const fs = Math.min(H * 0.15, (W - pad * 2) / (n * 0.56)), bh = bd ? Math.min(H * 0.1, (W - pad * 2) / (bd.length * 0.62)) * 1.5 : 0, qr = Math.min(W - pad * 2, H - pad * 2 - fs * 1.35 - bh);
     return `<div class="lab cmp v" style="width:${W}mm;height:${H}mm;padding:${pad}mm"><div class="qr">${qrSvg(lotUrl(x, tok), qr, 'L')}</div><div class="id" style="font-size:${fs}mm">${id}</div>${bandHTML(bd, W - pad * 2, H * 0.1)}</div>`;
   }
-  function labelHTML(x, W, H, tok, mod) {
+  /* v252: etiqueta de CHAPA 74 × 210 mm — 20 mm sem impressão para colar na chapa; o resto fica para fora (a “língua”).
+     Lida de lado: a corrida sozinha e bem grande; volume, lote, pedido de compra e de venda em 4 quadros; a descrição; o QR na ponta. */
+  const CHAPA_W = 74, CHAPA_H = 210, CHAPA_COLA = 20;
+  const ehChapa = (x) => /\bchapas?\b/i.test(String((x && x.desc) || ''));
+  function labelHTMLchapa(x, tok, colaBaixo, prev) {
+    const s = (v) => (v == null || v === '' || E.isStar(v) ? '' : String(v).trim()), bd = labelBand(x);
+    const cor = s(x.corrida), fsC = Math.min(21, 128 / (Math.max(4, cor.length || 1) * 0.6));
+    const cel = (l, v) => { const t = s(v); return `<div class="f"><span>${l}</span><b style="font-size:${Math.min(5.6, 60 / (Math.max(6, t.length) * 0.6)).toFixed(2)}mm"${t ? '' : ' class="vz"'}>${t ? esc(t) : '—'}</b></div>`; };
+    const ds = []; [x.desc, x.esp, x.norma || x.liga].forEach((v) => { const t = s(v); if (t && !ds.some((d) => E.key(d).includes(E.key(t)))) ds.push(t); });
+    const cola = `<div class="cola${prev ? ' pv' : ''}" style="${colaBaixo ? 'bottom' : 'top'}:0">${prev ? 'área de colar · 20 mm · sem impressão' : ''}</div>`;
+    return `<div class="lab chp" style="width:${CHAPA_W}mm;height:${CHAPA_H}mm">${cola}<div class="ar" style="${colaBaixo ? 'top:4mm;bottom:23mm' : 'top:23mm;bottom:4mm'}"><div class="ld" style="transform:translate(-50%,-50%) rotate(${colaBaixo ? 90 : -90}deg)">
+      <div class="q"><div class="qr">${qrSvg(lotUrl(x, tok), bd ? 36 : 40, 'L')}</div>${bd ? `<div class="bnd" style="font-size:5mm;width:40mm;padding:.8mm 0">${bd}</div>` : ''}</div>
+      <div class="i"><div class="top"><div class="f"><span>CORRIDA</span><b style="font-size:${fsC.toFixed(2)}mm"${cor ? '' : ' class="vz"'}>${cor ? esc(cor) : '—'}</b></div></div>
+        <div class="mid">${cel('VOLUME', x.volume)}${cel('LOTE', x.id)}${cel('PED. COMPRA', x.pc)}${cel('PED. VENDA', x.pv)}</div>
+        <div class="ds">${esc(ds.join(' · '))}</div></div></div></div></div>`;
+  }
+  function labelHTML(x, W, H, tok, mod, op) {
+    if (mod === 'chapa') return labelHTMLchapa(x, tok, op && op.colaBaixo, op && op.prev);
     if (mod === 'compacta') return labelHTMLc(x, W, H, tok);
     const pad = Math.max(1.5, H * 0.05), qr = Math.min(H - pad * 2, W * 0.4), fs = H * 0.075, small = (v) => esc(String(v == null ? '' : v));
     const line = (l, v) => (E.filled(v) && !E.isStar(v) ? `<div class="ln"><span>${l}</span> ${small(v)}</div>` : '');
@@ -12870,7 +12888,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     .tx{flex:1;min-width:0;display:grid;gap:.6mm}.id{font-weight:800;letter-spacing:.02em;line-height:1}.ds{font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
     .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ln span{font-weight:700}.ft{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}.qr{flex:none;line-height:0}
     .lab.cmp{justify-content:center}.lab.cmp .id{white-space:nowrap}.lab.cmp.v{flex-direction:column;gap:.6mm}.lab.cmp .cl{display:grid;gap:1mm;justify-items:center}
-    .bnd{background:#000;color:#fff;font-weight:800;text-align:center;letter-spacing:.05em;border-radius:.5mm;padding:.3mm 1.2mm;line-height:1.15;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact;justify-self:stretch}`;
+    .bnd{background:#000;color:#fff;font-weight:800;text-align:center;letter-spacing:.05em;border-radius:.5mm;padding:.3mm 1.2mm;line-height:1.15;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact;justify-self:stretch}
+    .lab.chp{position:relative;display:block;padding:0;font-family:Arial,Helvetica,sans-serif}.chp .cola{position:absolute;left:0;right:0;height:${CHAPA_COLA}mm}.chp .cola.pv{background:repeating-linear-gradient(135deg,#f3e7d6 0 3mm,#fbf5ec 3mm 6mm);border:0 dashed #c58a3a;display:grid;place-items:center;font:700 2.6mm Arial;color:#a86a1f;letter-spacing:.06em;text-transform:uppercase}.chp .cola.pv[style*="top"]{border-bottom-width:.3mm}.chp .cola.pv[style*="bottom"]{border-top-width:.3mm}
+    .chp .ar{position:absolute;left:4mm;right:4mm}.chp .ld{position:absolute;left:50%;top:50%;width:183mm;height:66mm;display:grid;grid-template-columns:44mm minmax(0,1fr)}
+    .chp .q{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5mm;border-right:.4mm solid #000;padding-right:3mm}.chp .i{display:grid;grid-template-rows:auto auto 1fr;padding-left:4mm;min-width:0}
+    .chp .top{border-bottom:.4mm solid #000;padding-bottom:1.5mm}.chp .f{min-width:0}.chp .f span{display:block;font:700 2.9mm Arial;letter-spacing:.12em;color:#333}.chp .f b{display:block;font-weight:800;line-height:1;white-space:nowrap;overflow:hidden}.chp .f b.vz{color:#999}
+    .chp .mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:.3mm solid #000}.chp .mid>div{padding:1.4mm 0}.chp .mid>div:nth-child(2n){border-left:.3mm solid #000;padding-left:3mm}.chp .mid>div:nth-child(n+3){border-top:.3mm solid #000}
+    .chp .ds{align-self:center;font:800 6.2mm Arial;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}`;
   /* nome do arquivo ao "Salvar como PDF": Chrome e Edge usam o título da página principal (não o do relatório),
      então o título da Central vira o nome do documento enquanto a janela de impressão está aberta */
   const nomeArq = (t) => String(t || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
@@ -12908,25 +12932,26 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   function labelDialog(lots) {
     if (!lots.length) return;
-    const cur = lsGet('cq-etq', '100x50'), curM = 'compacta';
-    const dims = () => { const v = $('#lb-size').value; if (v === 'custom') return [Math.max(20, +$('#lb-w').value || 100), Math.max(15, +$('#lb-h').value || 50)]; const [w, h] = v.split('x').map(Number); return [w, h]; };
+    const todasChapa = lots.every(ehChapa), cur = todasChapa ? 'chapa' : (lsGet('cq-etq', '100x50') === 'chapa' ? '100x50' : lsGet('cq-etq', '100x50')), curM = 'compacta';   /* v252: lote de chapa já abre na etiqueta de chapa */
+    const dims = () => { const v = $('#lb-size').value; if (v === 'chapa') return [CHAPA_W, CHAPA_H]; if (v === 'custom') return [Math.max(20, +$('#lb-w').value || 100), Math.max(15, +$('#lb-h').value || 50)]; const [w, h] = v.split('x').map(Number); return [w, h]; };
     openModal(lots.length > 1 ? `Etiquetas (${lots.length} lotes)` : `Etiqueta · ${lots[0].id}`, `
       <div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><label class="field" hidden><span>Modelo</span><select id="lb-mod">${LABEL_MODS.map(([v, l]) => `<option value="${v}" ${v === curM ? 'selected' : ''}>${l}</option>`).join('')}</select></label><label class="field"><span>Tamanho da etiqueta</span><select id="lb-size">${LABEL_SIZES.map(([v, l]) => `<option value="${v}" ${v === (LABEL_SIZES.some((s2) => s2[0] === cur) ? cur : 'custom') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-        <label class="field" id="lb-wf"><span>Largura (mm)</span><input id="lb-w" type="number" min="20" max="200" value="${esc(lsGet('cq-etq-w', '100'))}"></label><label class="field" id="lb-hf"><span>Altura (mm)</span><input id="lb-h" type="number" min="15" max="200" value="${esc(lsGet('cq-etq-h', '50'))}"></label></div>
+        <label class="field" id="lb-wf"><span>Largura (mm)</span><input id="lb-w" type="number" min="20" max="200" value="${esc(lsGet('cq-etq-w', '100'))}"></label><label class="field" id="lb-hf"><span>Altura (mm)</span><input id="lb-h" type="number" min="15" max="200" value="${esc(lsGet('cq-etq-h', '50'))}"></label><label class="field" id="lb-colaf"><span>Parte de colar (20 mm)</span><select id="lb-cola"><option value="topo"${lsGet('cq-etq-cola', 'topo') === 'topo' ? ' selected' : ''}>Sai primeiro da impressora</option><option value="baixo"${lsGet('cq-etq-cola', 'topo') === 'baixo' ? ' selected' : ''}>Sai por último</option></select></label></div>
       <div class="lbprev" id="lb-prev"></div>
       <p id="lb-warn" class="muted" style="margin:0;font-size:12.5px;color:var(--warn)" hidden>Etiqueta pequena: abaixo de 40 × 25 mm o QR code pode não ser lido pelo celular.</p>
       <p class="muted" style="margin:0;font-size:12.5px">Na janela de impressão, escolha a impressora de etiquetas e, se ela pedir, o mesmo tamanho de papel. O QR code abre uma página só de consulta com os dados do lote, sem acesso à Central.</p>
       <div class="formfoot"><button class="btn primary" type="button" id="lb-print">Imprimir ${lots.length > 1 ? lots.length + ' etiquetas' : 'etiqueta'}</button><button class="btn" type="button" data-act="close">Fechar</button></div>`);
-    const draw = () => { const custom = $('#lb-size').value === 'custom'; $('#lb-wf').hidden = $('#lb-hf').hidden = !custom; const [W, H] = dims(); $('#lb-prev').innerHTML = `<style>${LABEL_CSS(W, H).replace(/@page[^}]*}/, '').replace(/html,body\{[^}]*\}/, '').replace(/body\{[^}]*\}/, '')}</style><div class="lbsheet">${labelHTML(lots[0], W, H, null, $('#lb-mod').value)}</div>`; const sm = Math.min(W, H) < 25 && $('#lb-mod').value === 'compacta'; $('#lb-warn').hidden = !sm; };
-    ['lb-mod', 'lb-size', 'lb-w', 'lb-h'].forEach((id) => $('#' + id).addEventListener('input', draw));
+    const modo = () => ($('#lb-size').value === 'chapa' ? 'chapa' : $('#lb-mod').value), colaOp = (prev) => ({ colaBaixo: $('#lb-cola').value === 'baixo', prev });
+    const draw = () => { const custom = $('#lb-size').value === 'custom', ch = modo() === 'chapa'; $('#lb-wf').hidden = $('#lb-hf').hidden = !custom; $('#lb-colaf').hidden = !ch; const [W, H] = dims(); $('#lb-prev').classList.toggle('chp', ch); $('#lb-prev').innerHTML = `<style>${LABEL_CSS(W, H).replace(/@page[^}]*}/, '').replace(/html,body\{[^}]*\}/, '').replace(/body\{[^}]*\}/, '')}</style><div class="lbsheet">${labelHTML(lots[0], W, H, null, modo(), colaOp(true))}</div>`; const sm = Math.min(W, H) < 25 && $('#lb-mod').value === 'compacta'; $('#lb-warn').hidden = !sm; };
+    ['lb-mod', 'lb-size', 'lb-w', 'lb-h', 'lb-cola'].forEach((id) => $('#' + id).addEventListener('input', draw));
     draw();
     $('#lb-print').onclick = async () => {
-      const [W, H] = dims(), mod = $('#lb-mod').value; lsSet('cq-etq', $('#lb-size').value); lsSet('cq-etq-w', String(W)); lsSet('cq-etq-h', String(H)); lsSet('cq-etq-mod', mod);
+      const [W, H] = dims(), mod = modo(); if ($('#lb-size').value !== 'chapa') lsSet('cq-etq', $('#lb-size').value); lsSet('cq-etq-cola', $('#lb-cola').value); lsSet('cq-etq-w', String(W)); lsSet('cq-etq-h', String(H)); lsSet('cq-etq-mod', mod);
       const bt = $('#lb-print'), lbl = bt.textContent; bt.disabled = true; bt.textContent = 'Preparando…';
       const toks = await ensurePub(lots);
       bt.disabled = false; bt.textContent = lbl;
       if (PUB() && lots.some((x) => !toks[x.key])) toast('Sem permissão para criar a página do lote: o QR code sai só com o código do lote.', true);
-      printHTML(`<!doctype html><html><head><meta charset="utf-8"><title>Etiquetas</title><style>${LABEL_CSS(W, H)}</style></head><body>${lots.map((x) => labelHTML(x, W, H, toks[x.key], mod)).join('')}</body></html>`);
+      printHTML(`<!doctype html><html><head><meta charset="utf-8"><title>Etiquetas</title><style>${LABEL_CSS(W, H)}</style></head><body>${lots.map((x) => labelHTML(x, W, H, toks[x.key], mod, colaOp(false))).join('')}</body></html>`);
     };
   }
   VIEWS.alertas = (main) => {
@@ -25253,7 +25278,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const agora = Date.now(), cod = formTxt(o.form);
     return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${o.titulo}</title><style>@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font:9.4pt/1.35 Arial,Helvetica,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       ${PG_CSS(mT, mX)}#src{padding:${mT} ${mX} ${mB}}
-      .hd{display:grid;grid-template-columns:52mm 1fr 50mm;border:1.4px solid #111;flex:none}.hd>div{padding:3mm;display:flex;flex-direction:column;justify-content:center}.hd .lg{height:26mm;padding:2mm;align-items:center;justify-content:center}.hd .lg img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center}
+      .hd{display:grid;grid-template-columns:52mm 1fr 50mm;border:1.4px solid #111;flex:none}.hd>div{padding:3mm;display:flex;flex-direction:column;justify-content:center}.hd .lg{position:relative;min-height:26mm;padding:2mm;align-items:center;justify-content:center}.hd .lg img{position:absolute;left:2mm;top:2mm;width:calc(100% - 4mm);height:calc(100% - 4mm);max-height:none;object-fit:contain;object-position:center}
       .hd .t{border-left:1.4px solid #111;border-right:1.4px solid #111;text-align:center}.hd .t b{font-size:13.5pt;letter-spacing:.03em}.hd .t span{font-size:8.5pt;color:#444;margin-top:1mm}
       .hd .n{gap:1.1mm}.hd .n div{display:flex;justify-content:space-between;gap:2mm;font-size:8.3pt}.hd .n b{text-align:right}.hd .rn{font:700 11pt Arial;color:${o.cor};justify-content:flex-end!important}.hd .n .fc{color:#555;font-size:7.6pt}.hd .n .fc b{font-weight:700;color:#333}
       .hd .co{grid-column:1/-1;border-top:1px solid #111;padding:1.2mm 3mm;font-size:7.6pt;color:#444;display:block;text-align:center}
