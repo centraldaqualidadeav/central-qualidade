@@ -6543,7 +6543,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 248; window.CQ_V = APP_V;
+    const APP_V = 249; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -6947,8 +6947,8 @@ var ENGINE = (function () {
         x.resultado = erro == null ? 'AGUARDANDO ANÁLISE' : x.ema == null ? 'SEM CRITÉRIO' : (Math.abs(erro) + Math.abs(x.incert || 0) <= x.ema + 1e-9 ? 'APROVADO' : 'REPROVADO');
       } else { x.validade = null; x.dias = null; x.resultado = ''; }
       x.verifProx = (x.verifFreq && (x.verifData != null || x.dataCal != null)) ? edate(x.verifData != null && (x.dataCal == null || x.verifData > x.dataCal) ? x.verifData : x.dataCal, x.verifFreq) : null;
-      var s = low(o.S);
-      x.status = s === 'descartado' ? 'DESCARTADO' : s === 'fora de uso' ? 'FORA DE USO' : s === 'manutenção' ? 'MANUTENÇÃO' : s === 'enviado para calibração' ? 'NO LABORATÓRIO'
+      var s = low(o.S).replace(/\s+/g, ' ');
+      x.status = s === 'descartado' ? 'DESCARTADO' : /^fora (de )?uso\b/.test(s) ? 'FORA DE USO' : s === 'manutenção' ? 'MANUTENÇÃO' : s === 'enviado para calibração' ? 'NO LABORATÓRIO'
         : (s === 'bloqueado' || x.resultado === 'REPROVADO') ? 'BLOQUEADO' : x.dataCal == null ? '' :
         x.dias > 30 ? 'CONFORME' : x.dias >= 1 ? 'VENCE EM BREVE' : x.dias === 0 ? 'VENCE HOJE' : 'VENCIDO';
       x.emUso = ['CONFORME', 'VENCE EM BREVE', 'VENCE HOJE', 'VENCIDO'].indexOf(x.status) >= 0;
@@ -19264,7 +19264,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function riInsBusca(q, sel) {
     const k = E.key(q || ''); if (!k) return '';
     const L = rfInstr().filter((x) => !sel.has(x.id) && E.key(x.codigo + ' ' + x.desc).includes(k)).sort((a, b) => (E.key(b.codigo).startsWith(k) ? 1 : 0) - (E.key(a.codigo).startsWith(k) ? 1 : 0));
-    return L.length ? L.slice(0, 10).map(riInsChip).join('') + (L.length > 10 ? `<span class="tbnote">+ ${L.length - 10} · continue digitando</span>` : '') : '<span class="tbnote">Nenhum instrumento em uso com esse código ou nome.</span>';
+    const F = rfInsFora().filter((x) => !sel.has(x.id) && E.key(x.codigo + ' ' + x.desc).includes(k)).slice(0, 4);   /* v249: aparecem travados, com o motivo */
+    const fH = F.map((x) => `<button type="button" class="chip2 venc insfora" disabled title="Não pode ser usado: ${esc(x.mot)}"><span>${esc(x.codigo)} · ${esc(x.desc)} · <b>${esc(x.mot)}</b></span></button>`).join('');
+    return L.length || F.length ? L.slice(0, 10).map(riInsChip).join('') + (L.length > 10 ? `<span class="tbnote">+ ${L.length - 10} · continue digitando</span>` : '') + fH : '<span class="tbnote">Nenhum instrumento em uso com esse código ou nome.</span>';
   }
   function riInsRecHTML(sel) {
     const I = rfInstr(), rec = rtInsRec().map((id) => I.find((x) => x.id === id)).filter((x) => x && !sel.has(x.id)).slice(0, 6);
@@ -19751,6 +19753,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const riObrHTML = (it, cols) => { if (riTipo(it) !== 'corrida' || ro) return ''; const fl = cols.filter((k) => k !== 'nf' && riPedeCorrida(rel, k)); if (!fl.length) return ''; const lg = rel.itens.find((o) => riTipo(o) === 'legivel'); const falta = fl.filter((k) => !(lg && riAns(rel, lg, k).r === 'NC') && !String(riAns(rel, it, k).v || '').trim()); const sem = fl.some(riSemCert);
       return falta.length ? `<div class="riobrig"><b>⛔ Obrigatório</b><span>${sem ? 'Lote sem certificado' : 'Lote sem corrida no lançamento'}: digite a corrida gravada na peça.</span><small>Sem a corrida, este RIR não pode ser concluído. Ela vai para o lote. Se a peça não tem corrida legível, marque RP em “${esc((lg || {}).t || 'Corrida / marcação legível no material')}”.</small></div>` : '<div class="riobrok">✓ Corrida da peça anotada · vai para o lote ao concluir</div>'; };
     const item = (it) => `<div class="riit">${riObrHTML(it, riEscopos(rel, it))}<div class="rit"><span>${esc(it.t)}</span>${it.med ? '<small>medida</small>' : ''}${it.extra && !ro ? `<button class="btn small ghost" type="button" data-act="ri-mdel" data-key="${esc(it.id)}">Remover medida</button>` : ''}${!ro && it.esc !== 'nf' && rel.lotes.length > 1 && riTipo(it) !== 'cert' ? `<button class="btn small ghost" type="button" data-act="ri-todos" data-key="${esc(it.id)}">todos AP</button>` : ''}</div>${riEscopos(rel, it).map((sc) => linha(it, sc)).join('')}</div>`;
+    if (!ro && (rel.ins || []).length) {   /* v249: instrumento do rascunho que ficou fora de uso (ou bloqueado, manutenção…) sai sozinho */
+      const fm = new Map(rfInsFora().map((x) => [x.id, x])), sai = rel.ins.filter((i) => fm.has(i.id));
+      if (sai.length) { rel.ins = rel.ins.filter((i) => !fm.has(i.id)); riAgendar(); setTimeout(() => toast(`${sai.map((i) => i.codigo + ' (' + fm.get(i.id).mot + ')').join(', ')} ${sai.length === 1 ? 'saiu' : 'saíram'} do relatório: não pode ser usado. Escolha outro instrumento.`, true), 300); }
+    }
     const insSel = new Set((rel.ins || []).map((i) => i.id)), insL = rfInstr();
     const insHTML = `<div class="riinsl">${(rel.ins || []).map((i) => { const x = insL.find((y) => y.id === i.id); return `<span class="lchip sel">${esc(i.codigo)} <small>${esc(i.desc || '')}${x && x.tag ? ' · ' + esc(x.tag) : ''}${!x ? ' · <b style="color:var(--crit)">bloqueado/sem uso</b>' : x.venc ? ' · <b style="color:var(--crit)">vencido</b>' : ' · val. ' + esc(fD(E.fromIso(x.val)))}</small>${ro ? '' : `<button type="button" class="x" data-act="ri-ins" data-key="${esc(i.id)}" aria-label="Tirar">×</button>`}</span>`; }).join('') || '<span class="muted">Nenhum instrumento informado.</span>'}</div>
       ${ro ? '' : `<div class="riinsadd">${riInsRecHTML(insSel)}<label class="field"><span>Adicionar instrumento</span><input id="ri-insq" class="inp" placeholder="⌕  digite o código ou o nome (ex.: PAQ-002, paquímetro)" value="${esc(RI.insQ || '')}" autocomplete="off"></label><div class="rtins" id="ri-insr">${riInsBusca(RI.insQ, insSel)}</div></div>`}`;
@@ -20221,6 +20227,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     box.addEventListener('click', (e) => { const b = e.target.closest('[data-fxi]'); if (b && !b.disabled) poe(b.dataset.fxi); });
     $('#fx-q').oninput = (e) => { $('#fx-r').innerHTML = busca(e.target.value); };
     $('#fx-nao').onclick = () => fim(false);
+  }
+  /* v249: instrumentos que NÃO podem ser usados (fora de uso, manutenção, laboratório, bloqueado, sem calibração) — aparecem travados na busca do RIR */
+  function rfInsFora() {
+    const mot = { 'FORA DE USO': 'fora de uso', 'MANUTENÇÃO': 'em manutenção', 'NO LABORATÓRIO': 'no laboratório', BLOQUEADO: 'bloqueado', '': 'sem calibração' };
+    return ((S.model && S.model.ins) || []).filter((x) => x.codigo && insVivo(x) && (!x.emUso || x.status === 'BLOQUEADO'))
+      .map((x) => ({ id: x.key, codigo: x.codigo, desc: x.desc || '', mot: mot[x.status] || E.low(x.situacao || 'fora de uso') }));
   }
   function rfInstr() {
     const hoje = E.isoDate(S.today);
