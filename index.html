@@ -3164,6 +3164,10 @@ html[data-theme] body .rail .nav a .ct.mod { color: #e9edf5; }
   body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba):not(.cq-wp) .rail,
   body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba):not(.cq-wp) .avtopo { background: var(--av-moldura); background-attachment: fixed; border: 0; }
   body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba) .avtopo { padding-block: 10px; }
+  /* v229: o canto arredondado da área de trabalho fica sempre no lugar, mesmo rolando a página (peça fixa embaixo da faixa) */
+  body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba):not(.cq-wp) .app > .avtopo::after { content: ''; position: absolute; left: 0; top: 100%; width: 18px; height: 18px; pointer-events: none;
+    background: var(--av-moldura); background-attachment: fixed;
+    -webkit-mask: radial-gradient(circle at 100% 100%, transparent 17.5px, #000 18px); mask: radial-gradient(circle at 100% 100%, transparent 17.5px, #000 18px); }
   body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba):not(.cq-wp) .app > .main { background: var(--bg); border-top-left-radius: 18px; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .07); min-height: calc(100dvh - 50px); }
   :root[data-theme="light"] body:not(.tabmode):not(.tvmode):not(.qcmini):not(.cqaba):not(.cq-wp) .app > .main { box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .6), -1px -1px 0 rgba(0, 0, 0, .25); }
   /* menu recolhido: só o quadradinho do ícone muda; o número fica no canto, com um anel na cor do menu */
@@ -3175,6 +3179,8 @@ html[data-theme] body .rail .nav a .ct.mod { color: #e9edf5; }
   html[data-theme] body.railmini .rail .nav a .ct.hot { background: var(--av-lar); }
   html[data-theme] body.railmini .rail .nav .grp { background: rgba(255, 255, 255, .12); }
 }
+/* v230: gráficos de linha dos indicadores (6 meses e tendência por fornecedor) em laranja */
+.nxsp, .tsp, .nxpp { --c: var(--av-lar); }   /* v230: e a barra da coluna Parte */
 /* v228: Equipe hoje — contorno laranja no mouse, bolinha de online/última ação laranja, bolinhas das movimentações laranja (a linha continua igual) */
 button.ehpc:hover, button.ehpc:focus-visible { border-color: var(--av-lar); }
 .ehst i, .ehpc.on .ehst i { background: var(--av-lar); }
@@ -6501,7 +6507,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 228; window.CQ_V = APP_V;
+    const APP_V = 230; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
