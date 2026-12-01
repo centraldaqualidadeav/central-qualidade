@@ -1,7 +1,7 @@
 /* Central da Qualidade · service worker
    Sempre busca a versão mais nova da página na internet; a cópia guardada só é usada se estiver sem conexão. */
-const CACHE = 'central-cq-v243'; /* v222: termos preenchidos na Central puxando o cadastro */
-const SHELL = ['./', './index.html', './manifest.webmanifest', './xlsx.full.min.js', './favicon.ico?v=39', './icon-192.png?v=39', './icon-512.png?v=39', './icon-maskable-512.png?v=39', './apple-touch-icon.png?v=39'];
+const CACHE = 'central-cq-v245'; /* v222: termos preenchidos na Central puxando o cadastro */
+const SHELL = ['./', './index.html', './logo-branco.svg', './manifest.webmanifest', './xlsx.full.min.js', './favicon.ico?v=39', './icon-192.png?v=39', './icon-512.png?v=39', './icon-maskable-512.png?v=39', './apple-touch-icon.png?v=39'];
 /* cada arquivo entra sozinho: um que falte não impede os outros de ficarem guardados */
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {})))).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

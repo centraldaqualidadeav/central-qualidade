@@ -3217,6 +3217,7 @@ button.ehpc:hover, button.ehpc:focus-visible { border-color: var(--av-lar); }
   background: linear-gradient(rgba(13, 19, 37, .62), rgba(13, 19, 37, .62)), var(--av-colmeia) 0 0 / 24.25px 42px, linear-gradient(90deg, #10192a, #151c34 60%, #1d3056); }
 .avtopo[hidden] { display: none; }
 .avtopo .lema { flex: 1 1 auto; min-width: 0; color: #fff; font-weight: 700; font-size: 15px; }
+.avtopo .lgav { display: block; height: 30px; width: auto; max-width: 180px; object-fit: contain; flex: none; margin-right: 6px; padding-right: 14px; border-right: 1px solid rgba(255, 255, 255, .16); }   /* v245 */
 .avtopo .grpi { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .avtopo .ic { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .22); background: transparent; display: grid; place-items: center; color: #e9edf5; position: relative; cursor: pointer; text-decoration: none; font: 700 12px/1 var(--f-body); }
 .avtopo .ic:hover, .avtopo .ic:focus-visible { border-color: var(--av-lar); color: #fff; background: rgba(231, 69, 22, .18); }
@@ -6530,7 +6531,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 243; window.CQ_V = APP_V;
+    const APP_V = 245; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -7643,7 +7644,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
   /* acesso por módulo (versão hospedada): 'nao' = não vê, 'ver' = só consulta, 'lanca' = lança */
   /* módulos em teste: a conta dona esconde de todo mundo (inclusive administradores) até liberar.
      Sem escolha gravada, os módulos novos ou reformulados começam escondidos. */
-  const TESTE_MODS = [['rir', 'RIR · Relatório de Inspeção de Recebimento', 'módulo novo: checklist da nota recebida no tablet ou no computador, resultado por lote; reprovado vai para a fila da NCF'], ['ret', 'Retrabalho', 'módulo novo: ordens de retrabalho interno (previsto e por defeito) com reinspeção'], ['ins', 'Calibração', 'reformulada: EMA, histórico, envio ao laboratório, etiqueta QR, cronograma e custos'], ['sold', 'Soldagem', 'módulo novo'], ['iqf', 'Avaliação de fornecedores', 'módulo novo'], ['certq', 'Certificados', 'módulo novo: fila de pedidos do Omie e emissão do certificado de qualidade'], ['rif', 'RIF · Relatório de Inspeção Final (Usinagem)', 'módulo novo: quadro da usinagem e relatório de inspeção final'], ['trein', 'Treinamento', 'módulo novo: simuladores de paquímetro, micrômetro e goniômetro e leitura de certificado de usina (treino, exercício e prova do inspetor gravada)'], ['ramos', 'Ramificações do processo', 'módulo novo: o rio do processo com os lotes reais; abrir as ramificações com os dedos, linha do tempo, mesa de comparação e modo apresentação para a TV (só mostra, não grava nada)']];
+  const TESTE_MODS = [['rir', 'RIR · Relatório de Inspeção de Recebimento', 'módulo novo: checklist da nota recebida no tablet ou no computador, resultado por lote; reprovado vai para a fila da NCF'], ['ret', 'Retrabalho', 'módulo novo: ordens de retrabalho interno (previsto e por defeito) com reinspeção'], ['ins', 'Calibração', 'reformulada: EMA, histórico, envio ao laboratório, etiqueta QR, cronograma e custos'], ['sold', 'Soldagem', 'módulo novo'], ['iqf', 'Avaliação de fornecedores', 'módulo novo'], ['certq', 'Certificados', 'módulo novo: fila de pedidos do Omie e emissão do certificado de qualidade'], ['rif', 'RIF · Relatório de Inspeção Final (Usinagem)', 'módulo novo: quadro da usinagem e relatório de inspeção final'], ['trein', 'Treinamento', 'módulo novo: simuladores de paquímetro, micrômetro e goniômetro e leitura de certificado de usina (treino, exercício e prova do inspetor gravada)']];
   const TESTE_DEF = { ret: true, rir: true, ins: true, sold: true, iqf: true, certq: true, rif: true, trein: true, ramos: true, ticker: true };
   const ocultos = () => { const o = ((DB.cfg || {}).ocultos) || {}; return Object.assign({}, TESTE_DEF, o); };
   const emTeste = (col) => !!ocultos()[col];
@@ -7661,7 +7662,9 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
   /* telas do tablet: o inspetor "só tablet" usa só as ferramentas marcadas para ele; quem trabalha na Central abre o tablet dos módulos em que lança */
   /* Mapa de processos 3D: pronto, mas em espera até a Qualidade liberar (true = aparece no menu e no Trocar do tablet) */
   const MAPA3D = false;
+  const MOD_FORA = ['ramos', 'trello', 'acomp'];   /* v244: módulos removidos do menu (Ramificações do processo, Trello Jurong, Acompanhamento Jurong); os dados continuam guardados no banco */
   const viewOk = (v) => {
+    if (MOD_FORA.includes(v)) return false;
     if (v === 'tabhome') return !!S.model && ['rirtab', 'riftab', 'rnctab'].some((t) => viewOk(t));
     if (v === 'trein') return !!S.model && (DB.owner || !emTeste('trein')); /* v90: Treinamento é para todos que entram na Central (inclusive o tablet) */
     if (v === 'ramos') return !!S.model && vis('av') && (DB.owner || !emTeste('ramos')); /* v116: módulo em teste até a Qualidade liberar */
@@ -7929,13 +7932,14 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
   const AVI = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const AV_ICO = { fb: '<span aria-hidden="true">f</span>', ig: AVI('<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6" fill="currentColor"/>'), li: '<span aria-hidden="true">in</span>', yt: AVI('<rect x="3" y="6" width="18" height="12" rx="4"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/>'),
     bell: AVI('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'), chat: AVI('<path d="M4 5h16v11H9l-5 4z"/>'), sun: AVI('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'), moon: AVI('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>') };
+  /* v245: logo da empresa na faixa de cima: arquivo vetorial original (PDF) em branco · logo-branco.svg */
   function avTopo() {
     const el = document.getElementById('avtopo'); if (!el) return;
     if (!S.model || !DB.me) { el.hidden = true; return; }
     const nome = String(myPessoa() || DB.meName || '').trim(), pp = nome.split(/\s+/).filter(Boolean), ini = ((pp[0] || '?')[0] + (pp.length > 1 ? pp[pp.length - 1][0] : '')).toUpperCase(), curto = pp.length > 1 ? pp[0] + ' ' + pp[pp.length - 1] : pp[0] || '';
     const ca = $('#ct-alertas'), nAl = ca && !ca.hidden ? ca.textContent : '', qc = $('#nav a[data-v="qchat"]'), qcOk = qc && !qc.hidden, dark = document.documentElement.dataset.theme === 'dark';
     const soc = AV_SOCIAL.map(([k, n, u]) => (u ? `<a class="ic" href="${esc(u)}" target="_blank" rel="noopener" title="${n}" aria-label="${n}">${AV_ICO[k]}</a>` : `<button class="ic" type="button" data-avsoc="${n}" title="${n}" aria-label="${n}">${AV_ICO[k]}</button>`)).join('');
-    const html = `<span class="lema">A confiança é o que nos conecta!</span><span class="grpi">${soc}<span class="vr" aria-hidden="true"></span>
+    const html = `<img class="lgav" src="logo-branco.svg" alt="Aços Vital"><span class="lema">A confiança é o que nos conecta!</span><span class="grpi">${soc}<span class="vr" aria-hidden="true"></span>
       <button class="ic" type="button" data-avgo="alertas" title="Alertas" aria-label="Alertas${nAl ? ': ' + nAl : ''}">${AV_ICO.bell}${nAl ? `<b>${esc(nAl)}</b>` : ''}</button>${qcOk ? `<button class="ic" type="button" data-avgo="qchat" title="QualiChat" aria-label="QualiChat">${AV_ICO.chat}</button>` : ''}${canTheme() ? `<button class="ic" type="button" data-avtema title="${dark ? 'Desligar a versão preta' : 'Ligar a versão preta'}" aria-label="${dark ? 'Desligar a versão preta' : 'Ligar a versão preta'}">${dark ? AV_ICO.sun : AV_ICO.moon}</button>` : ''}
       ${nome ? `<span class="vr" aria-hidden="true"></span><span class="us" title="${esc(nome)}"><i>${esc(ini)}</i><span>${esc(curto)}</span></span>` : ''}</span>`;
     if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
