@@ -6542,7 +6542,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 246; window.CQ_V = APP_V;
+    const APP_V = 247; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -9540,7 +9540,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const mapa = `<div class="rhm" style="grid-template-columns:28px repeat(${MH.length},1fr)">${AV.map((row, w) => `<b>${WN[w]}</b>` + row.map((v, h) => `<i class="${temM && w === pk[0] && h === pk[1] ? 'pk' : ''}" style="background:${v ? `color-mix(in srgb, var(--k) ${Math.round(12 + (v / mxH) * 88)}%, var(--surface))` : 'var(--surface-2)'}" title="${WN[w]} ${MH[h]}h às ${MH[h] + 1}h: ${nfx(v)} em média"></i>`).join('')).join('')}<b></b>${MH.map((h) => `<small>${h}h</small>`).join('')}</div>`;
     const porDow = [1, 2, 3, 4, 5].map((w) => (nDow[w] ? HM[w - 1].reduce((a, v) => a + v, 0) / nDow[w] : null)), bw = porDow.reduce((m, v, i) => (v != null && (m < 0 || v > porDow[m]) ? i : m), -1);
     const manha = MS.length ? Math.round((hs.filter((h) => h < 12).length / MS.length) * 100) : null;
-    const ins = MS.length ? `<div class="rins"><div>Melhor dia da semana: <b>${bw >= 0 ? ['segunda', 'terça', 'quarta', 'quinta', 'sexta'][bw] : '—'}</b>${bw >= 0 ? ` (${nfx(porDow[bw])} ${un})` : ''}</div><div>Manhã (até 12h): <b>${manha}%</b> ${manha === 1 ? 'do total' : `d${R.un[0] === 'certificado' || R.un[0] === 'lote' ? 'os' : 'os'} ${un}`}</div></div>` : '';
+    const ins = MS.length ? `<div class="rins"><div>Melhor dia da semana: <b>${bw >= 0 ? ['segunda', 'terça', 'quarta', 'quinta', 'sexta'][bw] : '—'}</b>${bw >= 0 ? ` (${nfx(porDow[bw])} ${un})` : ''}</div><div>Manhã (até 12h): <b>${manha}%</b> ${manha === 1 ? 'do total' : `d${R.un[0] === 'nota' ? 'as' : 'os'} ${un}`}</div></div>` : '';
     return `<div class="rtt">Ritmo · ${esc(P.label)}<span>${NF.format(cur.dias)} ${cur.dias === 1 ? 'dia útil' : 'dias úteis'}</span></div><div class="rbig r3">${big}</div>
       ${sem}<div class="rsh">Mapa da semana · média por hora<span>${temM ? `pico: ${WN[pk[0]]} ${MH[pk[1]]}h às ${MH[pk[1]] + 1}h` : ''}</span></div>${mapa}${ins}${base}`;
   }
@@ -10055,7 +10055,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     /* dia em que o lote foi inspecionado (RIR concluído) */
     const dInsp = new Map(); (rirOn() && RI.ready ? riCards() : []).filter((c) => c.st === 'f' && c.fin).forEach((c) => Object.keys(c.res || {}).forEach((k) => { const d = msSer(c.fin); if (!dInsp.has(k) || d < dInsp.get(k)) dInsp.set(k, d); }));
     const ab = (a, b) => R.filter((x) => dentro(x.data, a, b)), cc = (a, b) => R.filter((x) => dentro(dInsp.get(x.key), a, b));
-    const avRit = { cor: 'var(--n-av)', un: ['lote', 'lotes'], cnt: (a, b) => ab(a, b).length, ms: (a, b) => ab(a, b).map((x) => ((DB.meta.AV || {})[x.key] || {})._c).filter(Boolean) };   /* v200: ritmo por hora e por semana (a hora vem de quando o lote foi lançado na Central) */
+    const nfRit = { cor: 'var(--n-av)', un: ['nota', 'notas'], cnt: (a, b) => nNotas(ab(a, b)), ms: (a, b) => { const m = new Map(); ab(a, b).forEach((x) => { if (!E.filled(x.nf)) return; const k = E.key(x.forn) + '|' + E.key(x.nf), c = ((DB.meta.AV || {})[x.key] || {})._c; if (c && (!m.has(k) || c < m.get(k))) m.set(k, c); }); return [...m.values()]; } };   /* v247: ritmo das notas fiscais (cada NF conta uma vez, pela hora do primeiro lote dela) */
     const fornOpc = new Map(); TODOS.forEach((x) => { const k = E.key(x.forn || ''); if (k && !fornOpc.has(k)) fornOpc.set(k, String(x.forn).trim()); });
     const filtro = `<select id="nx-av-f" class="inp" aria-label="Fornecedor"><option value="">Fornecedor: todos</option>${Array.from(fornOpc).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR')).map(([k, n]) => `<option value="${esc(k)}"${k === fk ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
     const sec = (corpo) => `<section class="sec nxsec" id="nx-av" style="--c:var(--n-av)">${band('AV', 'Indicadores de lotes (AV)')}<div class="block"><div class="body">${nxBarra('av', st, P, filtro, dia)}${corpo}${avFiHTML()}${avOpHTML()}</div></div></section>`;   /* v143: + Desempenho por quem lança; v145: + por filial e top 10 fornecedores */
@@ -10298,7 +10298,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         ser: ['Lançamentos', 'Alterações', 'Outras'], tabCab: ['Pessoa', 'Lançou', 'Outras', 'Ações', 'Ritmo', 'Parte'],
         cards: ({ d, LG, X, mAc, pronto, hist6, media, atrD }) => { const a = ab(d, d), i = cc(d, d), r = repDia(d), mA = media(P.ant.map((t) => ab(t, t).length)), mI = media(P.ant.map((t) => cc(t, t).length));
           return [
-            { rit: avRit, l: P.cur ? 'Recebidos hoje' : 'Recebidos no dia', v: NF.format(a.length), sub: `${NF.format(nNotas(a))} nota(s) fiscal(is)`, dl: nxDl(a.length, mA, P, 'sobe'), serie: hist6.map((t) => ab(t, t).length), go: goA({ de: E.isoDate(d), ate: E.isoDate(d) }) },
+            { rit: nfRit, l: P.cur ? 'Recebidos hoje' : 'Recebidos no dia', v: NF.format(a.length), sub: `${NF.format(nNotas(a))} nota(s) fiscal(is)`, dl: nxDl(a.length, mA, P, 'sobe'), serie: hist6.map((t) => ab(t, t).length), go: goA({ de: E.isoDate(d), ate: E.isoDate(d) }) },
             { l: P.cur ? 'Inspecionados hoje' : 'Inspecionados no dia', v: NF.format(i.length), sub: 'lotes com RIR concluído', dl: nxDl(i.length, mI, P, 'sobe'), serie: hist6.map((t) => cc(t, t).length), pct: i.length ? [i.filter(apr).length, i.length, 'aprovados', 'ok'] : null, cls: i.length ? 'ok' : '' },
             { l: 'Ações no dia', v: LG ? NF.format(X.length) : '…', sub: 'lançamentos e alterações de lotes', dl: LG && mAc != null ? nxDl(X.length, mAc, P, 'sobe') : null, serie: pronto ? P.ant.slice(0, 5).reverse().map((t) => (EH.docs[nxD8(t)] || []).filter((x) => x.mod === 'AV').length).concat([X.length]) : null },
             { l: P.cur ? 'Reprovados hoje' : 'Reprovados no dia', v: NF.format(r.length), sub: 'no RIR (inclui concessão)', serie: hist6.map((t) => repDia(t).length), pct: r.length && i.length ? [r.length, i.length, 'dos inspecionados', 'crit'] : null, cls: r.length ? 'crit' : '' },
@@ -10312,8 +10312,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const ret = (L) => L.filter((x) => E.low(avRet(x)) === 'sim').length, nRet = ret(A), nRep = A.filter(rep).length;
     const ks = [
       /* v216: 1º = notas fiscais, 2º = lotes (saiu "Aprovação na inspeção" dos cartões) */
-      { l: 'Notas ' + quando, v: NF.format(nNotas(A)), sub: `notas fiscais recebidas · ${esc(P.label)}`, dl: nxDl(nNotas(A), nNotas(Ap), P, 'sobe', NF.format), serie: serie((a, b) => nNotas(ab(a, b))), go: goA({ de: E.isoDate(P.a), ate: E.isoDate(P.b) }) },
-      { rit: avRit, l: 'Lotes ' + quando, v: NF.format(A.length), sub: `lotes recebidos · ${esc(P.label)}`, dl: nxDl(A.length, Ap.length, P, 'sobe', NF.format), serie: serie((a, b) => ab(a, b).length), pct: A.length ? [iR(A).length, A.length, 'com resultado', 'ok'] : null, go: goA({ de: E.isoDate(P.a), ate: E.isoDate(P.b) }) },
+      { rit: nfRit, l: 'Notas ' + quando, v: NF.format(nNotas(A)), sub: `notas fiscais recebidas · ${esc(P.label)}`, dl: nxDl(nNotas(A), nNotas(Ap), P, 'sobe', NF.format), serie: serie((a, b) => nNotas(ab(a, b))), go: goA({ de: E.isoDate(P.a), ate: E.isoDate(P.b) }) },
+      { l: 'Lotes ' + quando, v: NF.format(A.length), sub: `lotes recebidos · ${esc(P.label)}`, dl: nxDl(A.length, Ap.length, P, 'sobe', NF.format), serie: serie((a, b) => ab(a, b).length), pct: A.length ? [iR(A).length, A.length, 'com resultado', 'ok'] : null, go: goA({ de: E.isoDate(P.a), ate: E.isoDate(P.b) }) },
       { l: 'Sem certificado', v: NF.format(semC), sub: 'certificado "*" ou vazio', dl: nxDl(semC, semCp, P, 'desce', NF.format), serie: serie((a, b) => ab(a, b).filter(semCert).length), pct: A.length && semC ? [semC, A.length, 'dos lotes', 'warn'] : null, cls: semC ? 'warn' : '', go: goA({ cert: 'sem' }) },
       { l: 'Sob concessão', v: NF.format(nC), sub: 'reprovados liberados com autorização', dl: nxDl(nC, nCp, P, 'desce', NF.format), serie: serie((a, b) => ab(a, b).filter(conc).length), pct: nC ? [nC, nC + nRep, 'dos reprovados', 'warn'] : null, go: goA({ insp: CONC }) },
       { l: 'Com retrabalho', v: NF.format(nRet), sub: 'lotes retrabalhados', dl: nxDl(nRet, ret(Ap), P, 'desce', NF.format), serie: serie((a, b) => ret(ab(a, b))), pct: A.length && nRet ? [nRet, A.length, 'dos lotes', ''] : null, go: goA({ retrab: 'SIM' }) }
