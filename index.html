@@ -793,6 +793,15 @@ body.cq-wp .vhead h1 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0
 .osmin { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 6px; width: 26px; height: 26px; cursor: pointer; font-size: 14px; line-height: 1; } .orgwrap.min .orgset { padding: 8px 6px; justify-items: center; }
 @media (max-width: 760px) { .orgwrap { grid-template-columns: minmax(0, 1fr); } .orgset.vert { position: static; } }
 .tuzera { display: flex; justify-content: flex-end; margin: -4px 0 10px; }   /* v223 */
+/* v250: assinar o termo na tela */
+.tuass { display: grid; gap: 12px; } .tuprev { width: 100%; height: min(46vh, 420px); border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+.tupads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tupad { position: relative; display: grid; gap: 6px; } .tupadh { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px; font-size: 13px; }
+.tupad canvas { display: block; width: 100%; height: 150px; background: #fff; border: 1.5px dashed var(--line-2); border-radius: var(--r); touch-action: none; cursor: crosshair; }
+.tupad.tem canvas { border-style: solid; border-color: var(--ok); }
+.tupadx { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 12px; color: #9aa3b5; pointer-events: none; } .tupad.tem .tupadx { display: none; }
+.tupad::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 34px; border-top: 1px solid #c9d0dc; pointer-events: none; }
+@media (max-width: 640px) { .tupads { grid-template-columns: minmax(0, 1fr); } }
 .tuform { display: grid; gap: 10px; } .tuh { margin: 6px 0 0; font: 600 11px var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--line); padding-bottom: 5px; }   /* v222: termos preenchidos na Central */ .modal .tuform textarea { min-height: 70px; font: inherit; background: var(--surface); }
 .turo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; } .turo > div { border: 1px dashed var(--line); border-radius: 6px; padding: 6px 9px; background: var(--sunken); font-size: 13px; min-width: 0; overflow-wrap: anywhere; } .turo small { display: block; font-size: 10.5px; color: var(--ink-3); } .turo .s2 { grid-column: span 2; }
 .tul { display: grid; gap: 6px; } .tul > span { font-size: 12px; color: var(--ink-2); } .tuck { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -6543,7 +6552,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 249; window.CQ_V = APP_V;
+    const APP_V = 250; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -13377,7 +13386,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function tuRefaz(key) { setTimeout(() => { if (document.querySelector('.drawer') && document.querySelector('#tu-box')) openRecord('INS', key); else if (S.view === 'cal' && S.calSub === 'termos' && !$('#layer').innerHTML) render(); }, 700); }
 
   /* ---------- o documento (modelo aprovado) ---------- */
-  function tuDocHTML(x, t) {
+  function tuDocHTML(x, t, as) {   /* v250: as = { a, b, nb, at } — assinaturas feitas na tela (imagens) */
     const p = tuPes(t.pes), ex = (v) => (v == null || v === '' ? '' : esc(String(v))), lin = '<span class="ln">&nbsp;</span>';
     const v = (s) => (s ? esc(s) : lin), ck = (on) => `<i>${on ? '✕' : ''}</i>`;
     const tem = (arr, o) => Array.isArray(arr) && arr.includes(o), outros = (arr, txt) => `<span>${ck(tem(arr, 'Outros'))}Outros: ${tem(arr, 'Outros') && txt ? esc(txt) : '____________'}</span>`;
@@ -13389,7 +13398,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const pessoa = (tit) => `<table style="margin-top:8px"><tr><td colspan="4" class="band">${tit}</td></tr><tr><td class="k">Nome</td><td colspan="3">${v(t.pes)}</td></tr><tr><td class="k">Matrícula</td><td>${v(p.mat || p.matricula)}</td><td class="k">${t.tp === 'TRU' ? 'Admissão' : 'Setor'}</td><td>${t.tp === 'TRU' ? v(admT) : v(p.setor)}</td></tr>${t.tp === 'TRU' ? `<tr><td class="k">Setor</td><td>${v(p.setor)}</td><td class="k">Cargo / função</td><td>${v(p.cargo)}</td></tr><tr><td class="k">Filial</td><td>${v(p.filial)}</td><td class="k">Gestor</td><td>${v(ges)}</td></tr>` : `<tr><td class="k">Cargo / função</td><td>${v(p.cargo)}</td><td class="k">Gestor</td><td>${v(ges)}</td></tr>`}</table>`;   /* v222: tudo do cadastro */
     const pe = `<div class="ft"><span>Termo gerado pela Central da Qualidade · guardar a via assinada no cadastro do instrumento</span><span>Página 1/1</span></div>`;
     const local = `<p style="margin:8px 0 4px">Local e data: Mogi das Cruzes, ${t.at ? dmy(t.at) : '____/____/________'}</p>`;
-    const sig = (a, b) => `<table class="sig"><tr><td><div class="ln2">${a}</div></td><td><div class="ln2">${b}</div></td></tr></table>`;
+    let sigN = 0;
+    const sigTd = (img, rot, nome) => `<td>${img ? `<img class="sgi" src="${img}" alt="">` : ''}<div class="ln2">${rot}${img && nome ? `<br><b>${esc(nome)}</b>` : ''}</div></td>`;
+    const sig = (a, b) => { const u = as && !sigN++ ? as : null; return `<table class="sig${u ? ' tela' : ''}"><tr>${sigTd(u && u.a, a, u && t.pes)}${sigTd(u && u.b, b, u && u.nb)}</tr></table>${u ? `<p class="sgnota">Assinaturas feitas na tela em ${dmy(u.at)} às ${hhmm(u.at)}.</p>` : ''}`; };
     const CLT = ['Nos termos do artigo 462, § 1º, da CLT, concordo expressamente que, caso seja comprovada minha responsabilidade por dano causado culposamente ao equipamento, poderá haver o correspondente ressarcimento, inclusive mediante desconto salarial, observados os requisitos legais e a extensão do prejuízo efetivamente comprovado.', 'Não serão atribuídos ao colaborador danos decorrentes de desgaste natural, defeitos técnicos, vícios do equipamento, caso fortuito, força maior ou condições normais de utilização.'];
     let corpo = '';
     if (t.tp === 'TRU') corpo = cab('TERMO DE RESPONSABILIDADE E USO<br>DE INSTRUMENTO DE MEDIÇÃO', 'Entrega de instrumento ao colaborador · Controle de instrumentos de medição (Calibração)') + pessoa('1. COLABORADOR')
@@ -13434,10 +13445,82 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       .cl { margin: 0; padding: 6px 4px 0 20px; } .cl li { margin: 0 0 3px; text-align: justify; } .box { border: 1px solid #333; border-top: 0; padding: 4px 8px 8px; }
       .chk span { display: inline-block; margin-right: 16px; } .chk i { display: inline-block; width: 11px; height: 11px; border: 1px solid #111; margin-right: 5px; vertical-align: -1px; font: 700 9px/10px Arial; text-align: center; font-style: normal; }
       .sig td { border: 0; height: 50px; vertical-align: bottom; text-align: center; font-size: 9pt; } .sig .ln2 { border-top: 1px solid #111; margin: 0 14px; padding-top: 3px; }
+      .sig .sgi { display: block; height: 15mm; max-width: 80%; margin: 0 auto -2mm; object-fit: contain; } .sgnota { margin: 3px 0 0; font-size: 8pt; color: #555; text-align: center; }
       .ft { font-size: 8pt; color: #555; margin-top: 6px; display: flex; justify-content: space-between; } .obs td { height: 40px; vertical-align: top; } .ln { display: inline-block; min-width: 60%; }
       </style></head><body>${corpo}</body></html>`;
   }
   const tuImprime = (x, t) => printHTML(tuDocHTML(x, t));
+  /* ===== v250: assinar o termo na tela, com o dedo (ou caneta) — vira PDF e vai sozinho para a pasta “Termos de uso” do Drive ===== */
+  const TU_PAR = { TRU: ['Colaborador', 'Qualidade'], TDI: ['Colaborador', 'Qualidade'], TEI: ['Quem retira', 'Qualidade'] };
+  const JS_OK = {};
+  function loadJs(url) {
+    if (!JS_OK[url]) JS_OK[url] = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = url; sc.onload = () => ok(); sc.onerror = () => { delete JS_OK[url]; no(new Error('sem internet para carregar o gerador de PDF')); }; document.head.appendChild(sc); });
+    return JS_OK[url];
+  }
+  function tuPad(cv) {
+    const ctx = cv.getContext('2d'); let des = false, ult = null, tam = 0;
+    const ajusta = () => { const r = cv.getBoundingClientRect(), d = Math.max(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b1f4d'; tam = 0; };
+    const pt = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('pointerdown', (e) => { e.preventDefault(); des = true; ult = pt(e); try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ok */ } ctx.beginPath(); ctx.arc(ult[0], ult[1], 1.1, 0, 7); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); });
+    cv.addEventListener('pointermove', (e) => { if (!des) return; e.preventDefault(); const p = pt(e); ctx.beginPath(); ctx.moveTo(ult[0], ult[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); tam += Math.hypot(p[0] - ult[0], p[1] - ult[1]); ult = p; if (cv.onmuda) cv.onmuda(); });
+    const fim = () => { des = false; if (cv.onmuda) cv.onmuda(); };
+    cv.addEventListener('pointerup', fim); cv.addEventListener('pointercancel', fim); cv.addEventListener('pointerleave', () => { if (des) fim(); });
+    ajusta();
+    return { ok: () => tam >= 40, limpa: () => { ctx.clearRect(0, 0, cv.width, cv.height); tam = 0; if (cv.onmuda) cv.onmuda(); }, png: () => {   /* recorta o que foi desenhado, fundo transparente */
+      const W = cv.width, H = cv.height, d = ctx.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) return null; const m = 8, sx = Math.max(0, x0 - m), sy = Math.max(0, y0 - m), sw = Math.min(W, x1 + m) - sx, sh = Math.min(H, y1 + m) - sy;
+      const o = document.createElement('canvas'), k = Math.min(1, 600 / sw); o.width = Math.round(sw * k); o.height = Math.round(sh * k); o.getContext('2d').drawImage(cv, sx, sy, sw, sh, 0, 0, o.width, o.height); return o.toDataURL('image/png');
+    } };
+  }
+  async function tuPdf(html) {   /* o termo (HTML) vira PDF A4 */
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'); await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;height:1123px;border:0;background:#fff';
+    document.body.appendChild(fr);
+    try {
+      const d = fr.contentDocument; d.open(); d.write(html.replace('</style>', 'body { padding: 11mm 13mm 10mm; width: 794px; background: #fff; }</style>')); d.close();
+      await new Promise((ok) => { let n = 0; const ve = () => { const im = [...d.images]; if ((im.every((i) => i.complete) && d.readyState === 'complete') || ++n > 60) ok(); else setTimeout(ve, 100); }; ve(); });
+      if (d.fonts && d.fonts.ready) await d.fonts.ready;
+      const c = await window.html2canvas(d.body, { scale: 2, backgroundColor: '#ffffff', windowWidth: 794, logging: false });
+      const pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), pw = 210, ph = 297, pxMm = c.width / pw, pag = Math.floor(ph * pxMm);
+      if (c.height <= pag * 1.25) { const k = Math.min(1, pag / c.height), w = pw * k; pdf.addImage(c.toDataURL('image/jpeg', 0.9), 'JPEG', (pw - w) / 2, 0, w, (c.height / pxMm) * k); return pdf.output('blob'); }   /* termo de 1 página: cabe inteiro numa folha */
+      for (let y = 0, i = 0; y < c.height; y += pag, i++) {
+        const h = Math.min(pag, c.height - y), p = document.createElement('canvas'); p.width = c.width; p.height = h; p.getContext('2d').drawImage(c, 0, y, c.width, h, 0, 0, c.width, h);
+        if (i) pdf.addPage(); pdf.addImage(p.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, h / pxMm);
+      }
+      return pdf.output('blob');
+    } finally { fr.remove(); }
+  }
+  function tuAssinar(x, num, tt) {
+    if (!DRIVE_URL()) { openModal('Assinar na tela', `<p style="margin:0">O envio para o Google Drive ainda não foi configurado. Cole o endereço do script em <b>Configurações › Aparência, logo e Drive</b>.</p><div class="formfoot"><button class="btn" type="button" data-act="close">Fechar</button></div>`); return; }
+    const pend = tuLista(x).filter((o) => !o.ass), t = tt || (num ? tuLista(x).find((o) => o.num === num) : pend[pend.length - 1]);
+    if (!t || t.ass) { toast('Não há termo esperando assinatura. Gere o termo primeiro.', true); return; }
+    const par = TU_PAR[t.tp] || TU_PAR.TRU, eu = myPessoa() || DB.meName || '';
+    const pad = (i, rot, nome) => `<div class="tupad"><div class="tupadh"><span><b>${esc(rot)}</b>${nome ? ' · ' + esc(nome) : ''}</span><button type="button" class="btn small ghost" data-tlimpa="${i}">Limpar</button></div><canvas id="tu-cv${i}" aria-label="Assinatura: ${esc(rot)}"></canvas><span class="tupadx">assine aqui com o dedo</span></div>`;
+    openModal(`Assinar na tela · ${t.num}`, `<div class="tuass">
+      <p class="muted" style="margin:0">Leia o termo com ${esc(t.pes || 'o colaborador')}. Depois, cada um assina no seu quadro.</p>
+      <iframe class="tuprev" title="Termo ${esc(t.num)}" srcdoc="${esc(tuDocHTML(x, t).replace('</style>', 'body{padding:14px}</style>'))}"></iframe>
+      <div class="tupads">${pad(1, par[0], t.pes)}${pad(2, par[1], eu)}</div>
+      <div id="tu-ast" class="muted" style="font-size:12.5px">O termo assinado vira PDF e vai para a pasta “Termos de uso” no Google Drive.</div>
+      <div class="formfoot"><button class="btn primary" type="button" id="tu-aok" disabled>Assinar e salvar</button><button class="btn" type="button" data-act="close">Cancelar</button></div></div>`);
+    const P = [null, tuPad($('#tu-cv1')), tuPad($('#tu-cv2'))], ok = $('#tu-aok'), st = $('#tu-ast');
+    const muda = () => { ok.disabled = !(P[1].ok() && P[2].ok()); [1, 2].forEach((i) => { const c = $('#tu-cv' + i); if (c) c.parentNode.classList.toggle('tem', P[i].ok()); }); };
+    [1, 2].forEach((i) => { $('#tu-cv' + i).onmuda = muda; });
+    $$('#layer [data-tlimpa]').forEach((b) => { b.onclick = () => P[+b.dataset.tlimpa].limpa(); });
+    ok.onclick = async () => {
+      const a = P[1].png(), b = P[2].png(); if (!a || !b) return;
+      ok.disabled = true; ok.textContent = 'Salvando…'; st.textContent = 'Montando o PDF e enviando para o Google Drive… pode levar alguns segundos.';
+      try {
+        const at = Date.now(), blob = await tuPdf(tuDocHTML(x, t, { a, b, nb: eu, at })), nome = `${t.num} - ${x.codigo}`;
+        const f = new File([blob], nome + '.pdf', { type: 'application/pdf' });
+        const j = await driveEnvia(f, { pasta: 'termos', arquivo: nome });
+        for (let i = 0; i < 30 && !tuLista(x).some((o) => o.num === t.num); i++) await new Promise((r) => setTimeout(r, 100));   /* termo recém-gravado: espera chegar */
+        const L = tuLista(x).map((o) => (o.num === t.num ? Object.assign({}, o, { ass: { url: j.url, nome: j.nome, at, by: DB.me || null, tela: true, qual: eu || null } }) : o));
+        await tuGrava(x, L); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${t.num} assinado na tela (${t.pes || ''}${eu ? ' e ' + eu : ''}) e salvo no Drive`, null);
+        closeLayer(); toast(`${t.num} assinado e salvo no Drive.`); tuRefaz(x.key);
+      } catch (e) { st.textContent = 'Não foi possível salvar: ' + ((e && e.message) || e); ok.disabled = false; ok.textContent = 'Assinar e salvar'; }
+    };
+  }
 
   /* ---------- ações ---------- */
   /* ---------- v222: os termos são preenchidos na Central (o que vem do cadastro e do instrumento sai sozinho; aqui só o que muda na hora) ---------- */
@@ -13463,16 +13546,17 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <h5 class="tuh">2. Entrega</h5><div class="tul"><span>Acessórios</span>${tuCks('tr-ac', TU_AC, [])}</div><label class="field" id="tr-aco-l" hidden><span>Outros acessórios</span><input class="inp" id="tr-aco"></label>
       <div class="tul"><span>Estado na entrega</span>${tuCks('tr-est', ['Novo', 'Em bom estado', 'Com observação'], 'Em bom estado', 1)}</div>
       <label class="field"><span>Observações</span><textarea class="inp" id="tr-obs" rows="2"></textarea></label>
-      <div class="formfoot"><button class="btn primary" type="button" id="tr-ok">Gravar e imprimir para assinar</button><button class="btn" type="button" data-act="close">Cancelar</button></div></div>`);
+      <div class="formfoot"><button class="btn primary" type="button" id="tr-ok">Gravar e imprimir para assinar</button><button class="btn" type="button" id="tr-tela" data-tela="1">Gravar e assinar na tela</button><button class="btn" type="button" data-act="close">Cancelar</button></div></div>`);
     tuCkWire('tr-ac', () => { $('#tr-aco-l').hidden = !(tuCkVal('tr-ac') || []).includes('Outros'); }); tuCkWire('tr-est');
-    $('#tr-ok').onclick = async () => {
+    const trGo = async (tela) => {
       const est = tuCkVal('tr-est'), obs = $('#tr-obs').value.trim();
       if (est === 'Com observação' && !obs) { toast('Escreva a observação do estado.', true); $('#tr-obs').focus(); return; }
       const L = tuLista(x).map((t) => (t === cur ? Object.assign({}, t, { fimAt: Date.now(), fimPor: 'mudou' }) : t));
       const t = { tp: 'TRU', num: tuNum('TRU'), pes, at: Date.now(), by: DB.me || null, ac: tuCkVal('tr-ac'), acOut: $('#tr-aco').value.trim(), est, obs };
-      try { await tuGrava(x, L.concat(t)); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${t.num} gerado para ${pes}`, null); closeLayer(); tuImprime(x, t); toast(`${t.num} gerado. Colha a assinatura e use “Anexar assinado”.`); tuRefaz(x.key); }
+      try { await tuGrava(x, L.concat(t)); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${t.num} gerado para ${pes}`, null); closeLayer(); if (tela) tuAssinar(x, t.num, t); else { tuImprime(x, t); toast(`${t.num} gerado. Colha a assinatura e use “Anexar assinado”.`); tuRefaz(x.key); } }
       catch (e) { toast('Não foi possível gerar: ' + ((e && e.message) || e), true); }
     };
+    $('#tr-ok').onclick = () => trGo(false); $('#tr-tela').onclick = () => trGo(true);   /* v250 */
   }
   function tuAnexar(x) {
     if (!DRIVE_URL()) { openModal('Anexar termo assinado', `<p style="margin:0">O envio para o Google Drive ainda não foi configurado. Cole o endereço do script em <b>Configurações › Aparência, logo e Drive</b>.</p><div class="formfoot"><button class="btn" type="button" data-act="close">Fechar</button></div>`); return; }
@@ -13505,18 +13589,19 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <div class="tul"><span>Destino do instrumento</span>${tuCks('td-dest', ['Volta para o estoque da Qualidade', 'Calibração / verificação', 'Manutenção', 'Bloqueado'], 'Volta para o estoque da Qualidade', 1)}</div>
       <label class="field"><span>Observações (avarias, faltas, ocorrências)</span><textarea class="inp" id="td-obs" rows="2"></textarea></label>
       <label class="chkl"><input type="checkbox" id="td-limpa" checked> Depois da devolução o instrumento volta para a Qualidade (limpa “Com quem está”)</label>
-      <div class="formfoot"><button class="btn primary" type="button" id="td-ok">Gravar e imprimir para assinar</button><button class="btn" type="button" data-act="close">Cancelar</button></div></div>`);
+      <div class="formfoot"><button class="btn primary" type="button" id="td-ok">Gravar e imprimir para assinar</button><button class="btn" type="button" id="td-tela" data-tela="1">Gravar e assinar na tela</button><button class="btn" type="button" data-act="close">Cancelar</button></div></div>`);
     tuCkWire('td-mot', () => { $('#td-outro-l').hidden = tuCkVal('td-mot') !== 'Outro'; }); tuCkWire('td-cond'); tuCkWire('td-ac', () => { $('#td-aco-l').hidden = !(tuCkVal('td-ac') || []).includes('Outros'); }); tuCkWire('td-dest');
-    $('#td-ok').onclick = async () => {
+    const tdGo = async (tela) => {
       let mo = tuCkVal('td-mot'); if (!mo) { toast('Escolha o motivo da devolução.', true); return; }
       if (mo === 'Outro') mo = $('#td-outro').value.trim() || 'Outro';
       const cond = tuCkVal('td-cond'), obs = $('#td-obs').value.trim(), limpa = $('#td-limpa').checked;
       if (cond.some((c) => c !== 'Em bom estado') && !obs) { toast('Descreva a avaria ou o que falta nas observações.', true); $('#td-obs').focus(); return; }
       const t = { tp: 'TDI', num: tuNum('TDI'), pes: cur.pes, ref: cur.num, refAt: cur.at, motivo: mo, cond, ac: tuCkVal('td-ac'), acOut: $('#td-aco').value.trim(), dest: tuCkVal('td-dest'), obs, at: Date.now(), by: DB.me || null };
       const L = tuLista(x).map((o) => (o === cur ? Object.assign({}, o, { fimAt: t.at, fimPor: t.num }) : o)).concat(t);
-      try { await tuGrava(x, L, limpa && E.key(x.com || '') === E.key(cur.pes) ? { com: '' } : null); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${t.num} devolução de ${cur.pes}`, null); closeLayer(); tuImprime(x, t); toast(`${t.num} gerado. Depois de assinado, use “Anexar assinado”.`); tuRefaz(x.key); }
+      try { await tuGrava(x, L, limpa && E.key(x.com || '') === E.key(cur.pes) ? { com: '' } : null); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${t.num} devolução de ${cur.pes}`, null); closeLayer(); if (tela) tuAssinar(x, t.num, t); else { tuImprime(x, t); toast(`${t.num} gerado. Depois de assinado, use “Anexar assinado”.`); tuRefaz(x.key); } }
       catch (e) { toast('Não foi possível gravar: ' + ((e && e.message) || e), true); }
     };
+    $('#td-ok').onclick = () => tdGo(false); $('#td-tela').onclick = () => tdGo(true);   /* v250 */
   }
   function tuEmprestar(x) {
     if (tuEmp(x)) { toast('Este instrumento já está emprestado. Registre a volta antes.', true); return; }
@@ -13528,18 +13613,19 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <h5 class="tuh">2. Empréstimo</h5><label class="field"><span>Finalidade / local de uso</span><input class="inp" id="te-fin" placeholder="ex.: medição de lote na expedição"></label>
       <div class="fgrid"><label class="field"><span>Devolver até (dia) <b>*</b></span><input class="inp" type="date" id="te-dia" value="${iso(ate)}"></label><label class="field"><span>Hora <b>*</b></span><input class="inp" type="time" id="te-hora" value="${hm(ate)}"></label></div>
       <div class="tul"><span>Estado na retirada</span>${tuCks('te-est', ['Em bom estado', 'Com observação'], 'Em bom estado', 1)}</div><label class="field" id="te-obs-l" hidden><span>Qual observação?</span><input class="inp" id="te-obs"></label>
-      <div class="formfoot"><button class="btn primary" type="button" id="te-ok">Gravar e imprimir para assinar</button><button class="btn" type="button" data-act="close">Cancelar</button></div></div>`);
+      <div class="formfoot"><button class="btn primary" type="button" id="te-ok">Gravar e imprimir para assinar</button><button class="btn" type="button" id="te-tela" data-tela="1">Gravar e assinar na tela</button><button class="btn" type="button" data-act="close">Cancelar</button></div></div>`);
     tuCkWire('te-est', () => { $('#te-obs-l').hidden = tuCkVal('te-est') !== 'Com observação'; });
     const pb = () => { const n = $('#te-pes').value.trim(); $('#te-pbox').innerHTML = n ? tuPesBox(n, '1. Quem retira (do cadastro)') : ''; }; $('#te-pes').addEventListener('change', pb);
-    $('#te-ok').onclick = async () => {
+    const teGo = async (tela) => {
       const pes = $('#te-pes').value.trim(), dia = $('#te-dia').value, hr = $('#te-hora').value, est = tuCkVal('te-est'), obs = $('#te-obs').value.trim();
       if (!pes || !dia || !hr) { toast('Preencha quem retira e até quando devolve.', true); return; }
       if (est === 'Com observação' && !obs) { toast('Escreva a observação do estado.', true); $('#te-obs').focus(); return; }
       const lim = new Date(dia + 'T' + hr).getTime(); if (!(lim > Date.now())) { toast('O horário de devolução precisa ser depois de agora.', true); return; }
       const t = { tp: 'TEI', num: tuNum('TEI'), pes, fin: $('#te-fin').value.trim(), at: Date.now(), ate: lim, est, obs, by: DB.me || null };
-      try { await tuGrava(x, tuLista(x).concat(t)); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${t.num} emprestado a ${pes} até ${tuDH(lim)}`, null); closeLayer(); tuImprime(x, t); toast(`${t.num} gerado: emprestado a ${pes} até ${hhmm(lim)}.`); tuRefaz(x.key); }
+      try { await tuGrava(x, tuLista(x).concat(t)); logEntry('INS', x.key, 'alterado', `${x.codigo} · ${t.num} emprestado a ${pes} até ${tuDH(lim)}`, null); closeLayer(); if (tela) tuAssinar(x, t.num, t); else { tuImprime(x, t); toast(`${t.num} gerado: emprestado a ${pes} até ${hhmm(lim)}.`); tuRefaz(x.key); } }
       catch (e) { toast('Não foi possível gravar: ' + ((e && e.message) || e), true); }
     };
+    $('#te-ok').onclick = () => teGo(false); $('#te-tela').onclick = () => teGo(true);   /* v250 */
   }
   function tuVolta(x) {
     const e = tuEmp(x); if (!e) { toast('Não há empréstimo em aberto.', true); return; }
@@ -13573,18 +13659,18 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'tu-abrir') { const t = tuLista(x).slice().reverse().find((o) => o.ass && (!$('#tu-box') || true)); if (t) window.open(t.ass.url, '_blank', 'noopener'); return true; }
     if (a === 'tu-ver') { const b = $('#tu-box'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
     if (!cw('ins')) { toast('Você não tem permissão para alterar a Calibração.', true); return true; }
-    ({ 'tu-gerar': tuGerar, 'tu-anexar': tuAnexar, 'tu-dev': tuDevolucao, 'tu-emp': tuEmprestar, 'tu-volta': tuVolta })[a](x);
+    ({ 'tu-gerar': tuGerar, 'tu-anexar': tuAnexar, 'tu-dev': tuDevolucao, 'tu-emp': tuEmprestar, 'tu-volta': tuVolta, 'tu-tela': (y) => tuAssinar(y) })[a](x);
     return true;
   }
   const tuChip = (k, txt) => { const s = TU_SIT[k] || TU_SIT.sem; return `<span class="tst" style="--k:${s[1]}">${s[2]} ${esc(txt || s[0])}</span>`; };
   function tuBotoes(x, w, compacto) {
     if (!w) return tuLista(x).some((t) => t.ass) ? `<button class="btn" type="button" data-act="tu-abrir" data-key="${esc(x.key)}">Abrir assinado</button>` : '';
     const st = tuSit(x), e = tuEmp(x), b = (a, l, p) => `<button class="btn${p ? ' primary' : ''}" type="button" data-act="${a}" data-key="${esc(x.key)}">${l}</button>`;
-    if (e) return (e.ass ? b('tu-abrir', 'Abrir assinado') : b('tu-anexar', 'Anexar assinado')) + b('tu-volta', 'Registrar volta', 1);
+    if (e) return (e.ass ? b('tu-abrir', 'Abrir assinado') : b('tu-tela', 'Assinar na tela') + b('tu-anexar', 'Anexar assinado')) + b('tu-volta', 'Registrar volta', 1);
     const emp = compacto ? b('tu-emp', 'Emprestar') : '';   /* v222: emprestar direto da lista */
     if (st === 'ok') return b('tu-abrir', 'Abrir assinado') + b('tu-dev', 'Devolução') + emp;
-    if (st === 'aguarda') return b('tu-gerar', compacto ? 'Imprimir' : 'Imprimir de novo') + b('tu-anexar', 'Anexar assinado', 1) + b('tu-dev', 'Devolução');
-    if (st === 'mudou') return b('tu-gerar', 'Gerar novo termo', 1) + b('tu-anexar', 'Anexar assinado');
+    if (st === 'aguarda') return b('tu-tela', 'Assinar na tela', 1) + b('tu-gerar', compacto ? 'Imprimir' : 'Imprimir de novo') + b('tu-anexar', 'Anexar assinado') + b('tu-dev', 'Devolução');
+    if (st === 'mudou') return b('tu-gerar', 'Gerar novo termo', 1) + b('tu-tela', 'Assinar na tela') + b('tu-anexar', 'Anexar assinado');
     if (st === 'falta') return b('tu-gerar', 'Gerar termo', 1) + emp;
     return emp;
   }
@@ -26883,7 +26969,7 @@ ${trGuil(W, H, M, B)}
       if (a === 'csv-zero') { csvZero(key); return; }
       if (a === 'tu-f') { S.tuF = key || ''; render(); return; }
       if (a === 'tu-zerar') { tuZerar(); return; }   /* v223 */
-      if (/^tu-(gerar|anexar|dev|emp|volta|abrir|ver)$/.test(a)) { tuAcao(a, key); return; }   /* v215 */
+      if (/^tu-(gerar|anexar|dev|emp|volta|abrir|ver|tela)$/.test(a)) { tuAcao(a, key); return; }   /* v215 */
       if (a === 'ins-cert') { const x = findRec('INS', key); if (x) certUploadDialog(x); return; }
       if (a === 'iq-cfg') { iqCfgDialog(); return; }
       if (a === 'iq-fechar') { iqFecharDialog(); return; }
