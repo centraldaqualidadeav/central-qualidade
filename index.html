@@ -2957,7 +2957,7 @@ body.tvmode .tvbar { display: none !important; }   /* v47: no painel rolando nã
 .mdoc { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; max-width: 920px; }
 .mdoc .mcab { display: grid; grid-template-columns: 150px 1fr 190px; border: 1.5px solid var(--ink); margin-bottom: 16px; }
 .mdoc .mcab > div { padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; }
-.mdoc .mlg img { max-width: 100%; max-height: 52px; object-fit: contain; } .mdoc .mav { font: 800 18px var(--f-display); }
+.mdoc .mlg { text-align: center; } .mdoc .mlg img { display: block; margin: 0 auto; max-width: 100%; max-height: 56px; object-fit: contain; } .mdoc .mav { font: 800 18px var(--f-display); }
 .mdoc .mtt { border-left: 1.5px solid var(--ink); border-right: 1.5px solid var(--ink); text-align: center; }
 .mdoc .mtt span { font: 600 11px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); } .mdoc .mtt b { font: 700 17px/1.25 var(--f-body); margin-top: 3px; text-wrap: balance; }
 .mdoc .mnr { gap: 4px; } .mdoc .mnr div { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; } .mdoc .mnr span { color: var(--ink-3); }
@@ -3198,7 +3198,9 @@ html[data-theme="dark"] body .rail .railtop, html[data-theme="dark"] body.cq-don
 .nxsec .nxk, .nxsec .chart, .nxsec .dvt { background: linear-gradient(180deg, color-mix(in srgb, var(--av-chumbo) 24%, var(--surface)) 0%, var(--surface) 45%); border-color: color-mix(in srgb, var(--av-chumbo) 45%, var(--line)); }   /* v237: o efeito e a borda em cinza chumbo, igual ao Resumo do dia */
 .nxsec .chart .chart, .nxsec .chart .dvt, .nxsec .dvt .dvt { background: transparent; }
 .nxins { background: linear-gradient(90deg, color-mix(in srgb, var(--av-chumbo) 24%, var(--surface)) 0%, var(--surface) 70%); border-color: color-mix(in srgb, var(--av-chumbo) 45%, var(--line)); }   /* v238: Resumo do mês dos indicadores em cinza chumbo; a estrela fica na cor do indicador */
-.nxk::before { background: var(--av-lar); }   /* v236: a linha lateral dos cartões dos indicadores em laranja */
+.nxk::before { background: var(--av-lar); }
+.nxsp { border-top-color: var(--av-lar); }
+.dvgl { display: none; } .cntt b { text-shadow: none; }   /* v242: sem o brilho azul no alto do bloco e atrás do número (Situação dos instrumentos e perfis); fica só o cinza */   /* v240: linha pontilhada acima de "6 meses" em laranja */   /* v236: a linha lateral dos cartões dos indicadores em laranja */
 #eh-sec .ehc2 > .chart { background: linear-gradient(180deg, color-mix(in srgb, var(--av-chumbo) 24%, var(--surface)) 0%, var(--surface) 45%); border-color: color-mix(in srgb, var(--av-chumbo) 45%, var(--line)); }   /* v235: Ações por hora e Linha do tempo do dia */
 :root[data-theme="dark"] { --av-chumbo: #6b717a; }
 button.ehpc:hover, button.ehpc:focus-visible { border-color: var(--av-lar); }
@@ -6526,7 +6528,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 239; window.CQ_V = APP_V;
+    const APP_V = 242; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -7853,7 +7855,23 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
   const recTitle = (x) => (x.mod === 'AV' ? x.id : x.mod === 'SERV' ? `${x.sv || 'Serviço'} · ${x.desc || ''} · NF ${disp(x.nf)}` : (x.mod === 'RNC' || x.mod === 'RNCC') ? x.num : x.codigo);
 
   /* ================= chrome ================= */
+  /* v241: o logo dos relatórios é o mesmo, recortado nas sobras brancas/transparentes, para preencher o quadro */
+  const logoRel = () => (DB.logoR && DB.logoRs === DB.logo ? DB.logoR : DB.logo);
+  function logoRecorta() {
+    const src = DB.logo; if (!src || DB.logoRs === src || DB.logoRp === src) return; DB.logoRp = src;
+    const im = new Image(); im.onload = () => { try {
+      const W = im.naturalWidth, H = im.naturalHeight; if (!W || !H) return;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (d[i + 3] > 16 && !(d[i] > 240 && d[i + 1] > 240 && d[i + 2] > 240)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      if (x1 < 0) { DB.logoR = src; DB.logoRs = src; return; }
+      const m = Math.round(Math.max(x1 - x0, y1 - y0) * 0.02), a = Math.max(0, x0 - m), b = Math.max(0, y0 - m), w = Math.min(W, x1 + m + 1) - a, h = Math.min(H, y1 + m + 1) - b;
+      const o = document.createElement('canvas'); o.width = w; o.height = h; o.getContext('2d').drawImage(cv, a, b, w, h, 0, 0, w, h);
+      DB.logoR = o.toDataURL('image/png'); DB.logoRs = src;
+    } catch (e) { DB.logoR = src; DB.logoRs = src; } }; im.src = src;
+  }
   function applyLogo() {
+    logoRecorta();
     const c = $('#logocard'), im = $('#logo-img'); if (!c || !im) return;
     if (DB.logo) { if (im.getAttribute('src') !== DB.logo) im.src = DB.logo; c.hidden = false; } else { c.hidden = true; im.removeAttribute('src'); }
     /* cópia no aparelho para a placa da parede do Mapa 3D */
@@ -13331,7 +13349,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const tem = (arr, o) => Array.isArray(arr) && arr.includes(o), outros = (arr, txt) => `<span>${ck(tem(arr, 'Outros'))}Outros: ${tem(arr, 'Outros') && txt ? esc(txt) : '____________'}</span>`;
     const ges = p.gestor ? (eqBy(p.gestor) || {}).nome : '', admT = p.admissao ? E.fmtDate(E.fromIso(p.admissao)) : '';
     const obsBox = (tit, txt) => `<table class="obs" style="margin-top:8px"><tr><td><b>${tit}</b>${txt ? `<div style="margin-top:3px">${esc(txt).replace(/\n/g, '<br>')}</div>` : ''}</td></tr></table>`;
-    const logo = DB.logo ? `<img src="${DB.logo}" alt="" style="max-height:44px;max-width:100%">` : '<b style="font-size:13pt">AÇOS VITAL</b>';
+    const logo = DB.logo ? `<img src="${logoRel()}" alt="" style="display:block;margin:0 auto;width:100%;max-height:22mm;object-fit:contain">` : '<b style="font-size:13pt">AÇOS VITAL</b>';
     const val = x.validade != null ? E.fmtDate(x.validade) : '', cal = x.dataCal != null ? E.fmtDate(x.dataCal) : '';
     const cab = (tit, sub) => `<table class="hd"><colgroup><col style="width:19%"><col><col style="width:19%"></colgroup><tr><td rowspan="2" style="text-align:center">${logo}</td><td class="ttl">${tit}</td><td><b>Nº</b> ${esc(t.num)}</td></tr><tr><td class="sub">${sub}</td><td><b>Rev.</b> 00</td></tr></table>`;
     const pessoa = (tit) => `<table style="margin-top:8px"><tr><td colspan="4" class="band">${tit}</td></tr><tr><td class="k">Nome</td><td colspan="3">${v(t.pes)}</td></tr><tr><td class="k">Matrícula</td><td>${v(p.mat || p.matricula)}</td><td class="k">${t.tp === 'TRU' ? 'Admissão' : 'Setor'}</td><td>${t.tp === 'TRU' ? v(admT) : v(p.setor)}</td></tr>${t.tp === 'TRU' ? `<tr><td class="k">Setor</td><td>${v(p.setor)}</td><td class="k">Cargo / função</td><td>${v(p.cargo)}</td></tr><tr><td class="k">Filial</td><td>${v(p.filial)}</td><td class="k">Gestor</td><td>${v(ges)}</td></tr>` : `<tr><td class="k">Cargo / função</td><td>${v(p.cargo)}</td><td class="k">Gestor</td><td>${v(ges)}</td></tr>`}</table>`;   /* v222: tudo do cadastro */
@@ -16744,10 +16762,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const fecha = (g, opts) => { const it = Array.from(g.children); it.forEach((e) => { e.style.gridColumn = ''; }); const n = it.length; if (!n) return; let c = opts.find((k) => n % k === 0) || opts[0]; if (n < c) c = n; g.style.gridTemplateColumns = `repeat(${c}, minmax(0, 1fr))`; const r = n % c; if (r) it[n - 1].style.gridColumn = 'span ' + (c - r + 1); };
     corpo.querySelectorAll('.rgrid').forEach((g) => fecha(g, [2]));
     corpo.querySelectorAll('.kpis').forEach((g) => fecha(g, [5, 4, 3]));
-    const logo = DB.logo ? `<img src="${DB.logo}" alt="">` : '<b>AÇOS VITAL</b>';
+    const logo = DB.logo ? `<img src="${logoRel()}" alt="">` : '<b>AÇOS VITAL</b>';
     printHTML(`<!doctype html><html lang="pt-BR" data-theme="light"><head><meta charset="utf-8"><title>${esc(tit)}</title>${fontes}<style>${css}
       @page{size:A4;margin:0}html,body{margin:0;padding:0;background:#fff}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}${PG_CSS('10mm', '11mm')}
-      .rp-hd{display:grid;grid-template-columns:40mm 1fr 62mm;align-items:center;border:1.2px solid #111;flex:none;margin-bottom:4mm}.rp-hd>div{padding:2.5mm 3mm}.rp-hd .lg{height:18mm;display:flex;align-items:center}.rp-hd .lg img{max-width:100%;max-height:14mm;object-fit:contain}
+      .rp-hd{display:grid;grid-template-columns:40mm 1fr 62mm;align-items:center;border:1.2px solid #111;flex:none;margin-bottom:4mm}.rp-hd>div{padding:2.5mm 3mm}.rp-hd .lg{height:18mm;display:flex;align-items:center;justify-content:center;padding:1.5mm}.rp-hd .lg img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center}
       .rp-hd .t{border-left:1.2px solid #111;border-right:1.2px solid #111;text-align:center;font:700 15pt/1.1 var(--f-display);text-transform:uppercase}.rp-hd .n{font-size:8pt;display:grid;gap:1mm}.rp-hd .n div{display:flex;justify-content:space-between;gap:2mm}.rp-hd .n b{text-align:right}
       .rp-ft{flex:none;height:10mm;display:flex;align-items:center;justify-content:space-between;gap:4mm;font-size:7.5pt;color:#666;border-top:1px solid #ccc}.rp-ft .pgn{font-weight:700;color:#333}
       .pgfl.report,#src .report{border:0;border-radius:0;padding:0;max-width:none;background:#fff;align-content:start;gap:14px}.pgfl .twrap{overflow:visible}.pgfl table.t thead th{position:static}
@@ -25071,12 +25089,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       .rasc span{display:block;font-size:.62em}`;
   /** Relatório A4 da Qualidade (NCF e NCC vermelho, RIR verde, RIF azul-marinho, IQF e fichas cinza): mesmo cabeçalho, faixas e rodapé. */
   function relDocHTML(o) {
-    const logo = DB.logo ? `<img src="${DB.logo}" alt="">` : '<b style="font-size:16pt">AÇOS VITAL</b>';
+    const logo = DB.logo ? `<img src="${logoRel()}" alt="">` : '<b style="font-size:16pt">AÇOS VITAL</b>';
     const mg = (o.margem || '11mm 11mm 13mm').split(/\s+/), mT = mg[0], mX = mg[1] || mg[0], mB = mg[2] || mg[0];
     const agora = Date.now(), cod = formTxt(o.form);
     return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${o.titulo}</title><style>@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font:9.4pt/1.35 Arial,Helvetica,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       ${PG_CSS(mT, mX)}#src{padding:${mT} ${mX} ${mB}}
-      .hd{display:grid;grid-template-columns:52mm 1fr 50mm;border:1.4px solid #111;flex:none}.hd>div{padding:3mm;display:flex;flex-direction:column;justify-content:center}.hd .lg{height:26mm}.hd .lg img{max-width:100%;max-height:20mm;object-fit:contain;object-position:left center}
+      .hd{display:grid;grid-template-columns:52mm 1fr 50mm;border:1.4px solid #111;flex:none}.hd>div{padding:3mm;display:flex;flex-direction:column;justify-content:center}.hd .lg{height:26mm;padding:2mm;align-items:center;justify-content:center}.hd .lg img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center}
       .hd .t{border-left:1.4px solid #111;border-right:1.4px solid #111;text-align:center}.hd .t b{font-size:13.5pt;letter-spacing:.03em}.hd .t span{font-size:8.5pt;color:#444;margin-top:1mm}
       .hd .n{gap:1.1mm}.hd .n div{display:flex;justify-content:space-between;gap:2mm;font-size:8.3pt}.hd .n b{text-align:right}.hd .rn{font:700 11pt Arial;color:${o.cor};justify-content:flex-end!important}.hd .n .fc{color:#555;font-size:7.6pt}.hd .n .fc b{font-weight:700;color:#333}
       .hd .co{grid-column:1/-1;border-top:1px solid #111;padding:1.2mm 3mm;font-size:7.6pt;color:#444;display:block;text-align:center}
@@ -25518,7 +25536,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const rev = minuta ? (c && c.rev != null ? man2(c.rev + 1) : '00') : man2(c ? c.rev : 0), data = minuta ? '—' : c ? dmy(c.at || 0) : '—';
     return `<div class="mcab"><div class="mlg">${logo}</div><div class="mtt"><span>${esc(d.tipo)}</span><b>${esc(d.tit)}</b></div><div class="mnr"><div><span>Código</span><b>${esc((c && c.cod) || d.cod)}</b></div><div><span>Revisão</span><b>${rev}${minuta ? ' (minuta)' : ''}</b></div><div><span>Data</span><b>${esc(data)}</b></div></div></div>`;
   }
-  const manLogo = () => (DB.logo ? `<img src="${DB.logo}" alt="">` : '<b class="mav">AÇOS VITAL</b>');
+  const manLogo = () => (DB.logo ? `<img src="${logoRel()}" alt="">` : '<b class="mav">AÇOS VITAL</b>');
 
   /* ---------- tela ---------- */
   /* ---------- Mapa de processos 3D: o galpão em 3D com as etapas (mapa3d.html, aberto dentro da Central) ---------- */
@@ -25888,7 +25906,7 @@ ${trGuil(W, H, M, B)}
   const MAN_CSS = `@page{size:A4;margin:10mm 12mm 11mm}*{box-sizing:border-box}body{margin:0;font:9.6pt/1.42 Arial,Helvetica,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     table.pg{width:100%;border-collapse:collapse}table.pg>thead td,table.pg>tfoot td{padding:0}.doc{break-after:page}.doc:last-child{break-after:auto}
     .mcab{display:grid;grid-template-columns:44mm 1fr 52mm;border:1.4px solid #111;margin-bottom:4mm}.mcab>div{padding:2.5mm 3mm;display:flex;flex-direction:column;justify-content:center}
-    .mlg img{max-width:100%;max-height:16mm;object-fit:contain}.mav{font-size:14pt}.mtt{border-left:1.4px solid #111;border-right:1.4px solid #111;text-align:center}.mtt span{font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#444}.mtt b{font-size:12.5pt;margin-top:1mm}
+    .mlg{display:flex;align-items:center;justify-content:center}.mlg img{display:block;width:100%;max-height:18mm;object-fit:contain;object-position:center}.mav{font-size:14pt}.mtt{border-left:1.4px solid #111;border-right:1.4px solid #111;text-align:center}.mtt span{font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#444}.mtt b{font-size:12.5pt;margin-top:1mm}
     .mnr{gap:1mm}.mnr div{display:flex;justify-content:space-between;gap:2mm;font-size:8.6pt}.mnr span{color:#444}
     .msec{margin:0 0 3.2mm;break-inside:auto}.msec h3{break-after:avoid;page-break-after:avoid;font-size:10.4pt;margin:0 0 1.5mm;padding-bottom:.8mm;border-bottom:1px solid #999;text-transform:uppercase;letter-spacing:.03em}
     .msec p{margin:0 0 1.6mm}.msec ol,.msec ul{margin:0 0 1.6mm;padding-left:6mm}.msec li{margin:0 0 1mm}
