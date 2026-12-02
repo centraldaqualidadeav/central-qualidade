@@ -2890,7 +2890,9 @@ body.tbmini .ncsteps > * { font-size: 0; justify-content: center; padding: 0; }
 .modal.nzfull .nzvoltar { font: 600 14px var(--f-body); text-transform: none; }
 .modal.nzfull .nztw { max-height: calc(100vh - 250px); }
 .rzsel { display: grid; grid-template-columns: 1.5fr 1.4fr .8fr .8fr .9fr .9fr; gap: 10px; align-items: end; margin-top: 10px; }
-.rzsel .field { margin: 0; } .rzpc { display: flex; align-items: center; gap: 10px; height: 38px; } .rzpc b { min-width: 18px; text-align: center; font-size: 15px; }
+.rzsel .field { margin: 0; }
+.modal.rzmodal > *, #rz-box { min-width: 0; }   /* v270: tablet em pé: a janela não passa da tela; a tabela rola de lado */
+@media (max-width: 760px) { .rzsel { grid-template-columns: 1fr 1fr; } .modal.rzmodal { padding: 14px; } } .rzpc { display: flex; align-items: center; gap: 10px; height: 38px; } .rzpc b { min-width: 18px; text-align: center; font-size: 15px; }
 .rzauto { margin: 8px 0 0; font: 600 12.5px var(--f-body); color: var(--ok); }
 .rzconf { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 8px; }
 .rztw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
@@ -2943,8 +2945,8 @@ body.rdmini .rdesk .rdgrid { grid-template-columns: minmax(0, 1fr) 64px; }
 .rdesk .rdrail { display: none; } body.rdmini .rdesk .rdside { display: none; } body.rdmini .rdesk .rdrail { display: grid; }
 .rdesk .rdmain { min-width: 0; }
 .rdesk .rdtw { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
-.rdesk .rdt { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; min-width: calc(300px + var(--n) * 196px); }
-.rdesk .rdt col.ci { width: 30%; }
+.rdesk .rdt { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; min-width: calc(280px + var(--n) * var(--lw, 196px)); }
+.rdesk .rdt col.ci { width: 280px; }   /* v270: coluna dos itens com largura fixa (antes 30%: sobrava espaço com muitos lotes) */
 .rdesk .rdt th, .rdesk .rdt td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: middle; }
 .rdesk .rdt td + td, .rdesk .rdt th + td, .rdesk .rdt th + th { border-left: 1px solid var(--line); }
 .rdesk .rdt thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-2); vertical-align: bottom; }
@@ -2964,6 +2966,20 @@ body.rdmini .rdesk .rdgrid { grid-template-columns: minmax(0, 1fr) 64px; }
 .rdesk .rdseg button + button { border-left: 1px solid var(--line-2); } .rdesk .rdseg button:hover { background: var(--sunken); }
 .rdesk .rdseg .rC[aria-pressed="true"] { background: #1d7446; color: #fff; } .rdesk .rdseg .rNC[aria-pressed="true"] { background: var(--crit); color: #fff; } .rdesk .rdseg .rNA[aria-pressed="true"] { background: #6b7591; color: #fff; }
 .rdesk .rdv { width: 88px; height: 30px; min-height: 0; padding: 0 8px; font: 500 13px var(--f-mono); } .rdesk .rdv.rgcor { width: auto; flex: 1 1 60px; min-width: 0; font-size: 12.5px; } .rdesk .rdl { flex-wrap: nowrap; } .rdesk .rdv.obr { border-color: var(--crit); }
+.rdesk .rdt th.rdi, .rdesk .rdt th.rdih { position: sticky; left: 0; z-index: 1; background: var(--surface); }   /* v270: itens ficam parados ao rolar os lotes de lado */
+.rdesk .rdt thead th.rdih { z-index: 3; background: var(--surface-2); }
+.rdesk .rdt td.rdc { overflow: hidden; }
+.rdesk .rdl { flex-wrap: wrap; gap: 5px; } .rdesk .rdl .rdv { flex: 1 1 60px; width: auto; min-width: 56px; max-width: 120px; padding: 0 6px; }   /* v270: a medida não passa por cima do lote vizinho */
+.rdesk .rdl .rdseg { grid-template-columns: repeat(3, 36px); }
+.rdesk .rdl .rgmf { width: 30px; padding: 0; justify-content: center; flex: none; } .rdesk .rdl .rgmf .t { display: none; } .rdesk .rdl .rgmf.tem { width: auto; padding: 0 7px; } .rdesk .rdl .rgmf.tem .n { display: inline; }
+.rdesk .rdt tbody th.rdi { z-index: 4; border-right: 1px solid var(--line-2); } .rdesk .rdt thead th.rdih { border-right: 1px solid var(--line-2); } .rdesk .rdt thead th.rdih { z-index: 6; }
+.rdesk .rds th { padding: 5px 0; } .rdsh { position: sticky; left: 0; display: inline-flex; align-items: center; gap: 10px; padding: 0 10px; } .rdsh > span:first-child { font: 600 11px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); } .rdsh .btn { float: none !important; margin: 0 !important; }
+.rdhd .rdvolta { height: 38px; flex: none; }
+.rdesk .rdt thead th, .rdesk .rdt thead th.rdih { background: var(--av-lar, #e74516); border-bottom: 1px solid #c23a10; color: #fff; }   /* v271: faixa do cabeçalho (Item do checklist e lotes) em laranja */
+.rdesk .rdt thead th + th { border-left-color: rgba(255,255,255,.28); }
+.rdesk .rdt thead .rdih, .rdesk .rdt thead .rdlh b { color: #fff; } .rdesk .rdt thead .rdlh span { color: rgba(255,255,255,.92); } .rdesk .rdt thead .rdlh small { color: rgba(255,255,255,.78); }
+.rdesk .rdt thead .rdsc { color: #fff; background: rgba(0,0,0,.22); padding: 1px 6px; border-radius: 4px; }
+.rdesk .rdtw { max-height: calc(100vh / var(--cqz, 1) - 240px); max-height: calc(100dvh / var(--cqz, 1) - 240px); min-height: 320px; overflow: auto; overscroll-behavior: contain; }   /* v270: a tabela rola dentro dela: o cabeçalho dos lotes e a coluna dos itens ficam sempre à vista */
 .rdesk .rdl .rgph { height: 30px; min-height: 0; width: auto; min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding: 0 9px; border-radius: 7px; font: 600 12px var(--f-body); flex-direction: row; background: var(--surface) !important; background-image: none !important; border: 1px dashed var(--line-2); color: var(--rir); }
 .rdesk .rdl .rgph.tem { border-style: solid; border-color: color-mix(in srgb, var(--rir) 45%, var(--line)); background: color-mix(in srgb, var(--rir) 10%, var(--surface)) !important; }
 .rdesk .rdl .rgph .p { font-size: 15px; line-height: 1; } .rdesk .rdl .rgph .t { display: none; } .rdesk .rdl .rgph .n { display: inline; font-size: 12px; } .rdesk .rdl .rgph { padding: 0; width: 30px; justify-content: center; } .rdesk .rdl .rgph img { display: none; }
@@ -6702,7 +6718,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 269; window.CQ_V = APP_V;
+    const APP_V = 272; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -7838,7 +7854,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
   const MOD_FORA = ['ramos', 'trello', 'acomp'];   /* v244: módulos removidos do menu (Ramificações do processo, Trello Jurong, Acompanhamento Jurong); os dados continuam guardados no banco */
   const viewOk = (v) => {
     if (MOD_FORA.includes(v)) return false;
-    if (v === 'tabhome') return !!S.model && ['rirtab', 'riftab', 'rnctab'].some((t) => viewOk(t));
+    if (v === 'tabhome') return false;   /* v270: a tela inicial da Área do Inspetor saiu: o inspetor começa no RIR */
     if (v === 'trein') return !!S.model && (DB.owner || !emTeste('trein')); /* v90: Treinamento é para todos que entram na Central (inclusive o tablet) */
     if (v === 'ramos') return !!S.model && vis('av') && (DB.owner || !emTeste('ramos')); /* v116: módulo em teste até a Qualidade liberar */
     if (v === 'mapa3d') return MAPA3D && !!S.model; /* o mapa 3D é para todos que entram na Central (inclusive quem usa só o tablet) */
@@ -7848,7 +7864,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
     if (v === 'manual') return !!S.model && (!tbOnly() || manLista().length > 0);
     if (v === 'certcobra') return !!S.model && !tbOnly() && vis('av');
     if (S.model && tbOnly()) return false; if (VIEW_COL[v]) return vis(VIEW_COL[v]); if (v === 'cadastro') return typeof window.CQ_ACCESS !== 'function' || anyLanca(); const s = SCR(v); return s == null || s !== 'nao'; };
-  const firstView = () => (S.model && tbOnly() ? (thTools().length > 1 ? 'tabhome' : ['rirtab', 'rnctab', 'riftab'].find((v) => viewOk(v))) || null : null) || $$('#nav a').map((a) => a.dataset.v).find((v) => VIEWS[v] && viewOk(v)) || null;
+  const firstView = () => (S.model && tbOnly() ? ['rirtab', 'rnctab', 'riftab'].find((v) => viewOk(v)) || null : null) || $$('#nav a').map((a) => a.dataset.v).find((v) => VIEWS[v] && viewOk(v)) || null;
   const cfgMode = () => { const s = SCR('config'); if (s === 'admin' || s === 'edita' || s === 'ver') return s; return DB.admin === false ? 'ver' : 'admin'; };
   async function lock(mod) {
     const holder = (DB.me || 'anon') + ':' + TAB;
@@ -19996,7 +20012,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   /* v254: tela do inspetor aberta no COMPUTADOR (tela larga e mouse): lotes lado a lado em uma página só, painel à direita, teclado.
      No tablet (toque) continua a tela de sempre. As regras são as mesmas. */
   const riToque = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches);
-  const riDesk = () => (riToque() ? window.innerWidth >= 1200 : window.innerWidth >= 700);   /* v258: computador (mouse) sempre abre o jeito de computador; o de toque fica só para tablet */
+  const riDesk = () => true;   /* v270: a tela do computador vale para todos os aparelhos (a do tablet antigo saiu); o acesso de cada um continua o mesmo */
   const RI_CICLO = ['', 'C', 'NC', 'NA'];
   function riConta(rel) {
     let tot = 0, ok = 0;
@@ -20386,9 +20402,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const temNorma = rel.lotes.some((k) => (rel.cn || {})[k] || rnzSugere(findRec('AV', k)));
     const normaRow = temNorma ? `<tr class="rdr rznrow"><th scope="row" class="rdi"><span><b>Cotas pela norma</b></span><small>a Central traz o nominal e a tolerância da norma (ASME B16.5 flanges · ASME B16.9 conexões); você digita só o medido</small><button type="button" class="linkbtn rzver" data-act="ri-rznormas">Ver a norma</button></th>${cols.map((k) => `<td class="rdc">${rnzCell(rel, k, RI.ed.ro)}</td>`).join('')}</tr>` : '';
     const lotHead = (k) => { const x = findRec('AV', k); return `<th class="rdlh"><b>${esc(lotId(k))}</b>${x ? `<span>${esc(lotTxt(x))}</span><small>${esc([E.filled(x.corrida) ? 'corrida ' + x.corrida : 'sem corrida', x.quant != null && x.quant !== '' ? x.quant + ' ' + (x.und || '') : '', E.filled(x.pc) ? 'PC ' + x.pc : ''].filter(Boolean).join(' · '))}</small>` : ''}${x && semCert(x) ? '<i class="rdsc">sem certificado</i>' : ''}</th>`; };
-    const tabela = `<div class="rdtw"><table class="rdt" style="--n:${nL}"><colgroup><col class="ci">${cols.map(() => '<col>').join('')}</colgroup>
+    const tabela = `<div class="rdtw"><table class="rdt" style="--n:${nL};--lw:${rel.itens.some((it) => it.med || riTipo(it) === 'corrida') ? 236 : 196}px"><colgroup><col class="ci">${cols.map(() => '<col>').join('')}</colgroup>
       <thead><tr><th class="rdih">Item do checklist</th>${cols.map(lotHead).join('')}</tr></thead>
-      <tbody>${secs.map((sc) => `<tr class="rds"><th colspan="${nL + 1}"><span>${esc(sc)}</span><span class="grow"></span>${rel.itens.some((it) => it.sec === sc && it.med) ? `<button type="button" class="btn small" data-act="ri-madd" data-key="${esc(sc)}">+ Medida</button>` : ''}${rel.itens.some((it) => it.sec === sc && !it.med && riTipo(it) !== 'cert') ? `<button type="button" class="btn small" data-act="ri-secap" data-key="${esc(sc)}">todos AP</button>` : ''}</th></tr>${rel.itens.filter((it) => it.sec === sc).map(row).join('')}${sc === secNorma ? normaRow : ''}`).join('')}</tbody></table>
+      <tbody>${secs.map((sc) => `<tr class="rds"><th colspan="${nL + 1}"><div class="rdsh"><span>${esc(sc)}</span>${rel.itens.some((it) => it.sec === sc && it.med) ? `<button type="button" class="btn small" data-act="ri-madd" data-key="${esc(sc)}">+ Medida</button>` : ''}${rel.itens.some((it) => it.sec === sc && !it.med && riTipo(it) !== 'cert') ? `<button type="button" class="btn small" data-act="ri-secap" data-key="${esc(sc)}">todos AP</button>` : ''}</div></th></tr>${rel.itens.filter((it) => it.sec === sc).map(row).join('')}${sc === secNorma ? normaRow : ''}`).join('')}</tbody></table>
       <div class="rdkb">Teclado: <kbd>A</kbd> AP · <kbd>R</kbd> RP · <kbd>N</kbd> N/A · <kbd>←</kbd><kbd>→</kbd> lotes · <kbd>↑</kbd><kbd>↓</kbd> itens · <kbd>Enter</kbd> próximo · clique numa célula para começar</div></div>`;
     const lt = rel.lotes.map((k) => findRec('AV', k)).filter(Boolean), tg = tagsHTML(lt, lt.map((x) => x.key));
     const nAp = rel.lotes.filter((k) => riRes(rel, k) === 'Reprovado').length, nF = rel.nFotos || 0, nI = (rel.ins || []).length;
@@ -20402,7 +20418,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <div class="rdsig"><i>✓</i><div><span>Assinatura eletrônica</span><b>${esc(myPessoa() || DB.meName || '')}</b><small>data e hora entram ao concluir · o número RIR sai na hora</small></div></div>
       <div class="rdx"><button class="btn ghost tcrit small" type="button" data-act="ri-del">Excluir rascunho</button></div></aside>
       <nav class="rdrail" aria-label="Painel minimizado"><button type="button" class="rdrb" data-act="rd-mini" title="Abrir o painel">‹</button>${[['Lotes', nAp, 1, '<path d="M4 6h16M4 12h16M4 18h10"/>'], ['Instr.', nI, 0, '<path d="M4 18 18 4l2 2L6 20H4z"/>'], ['Fotos', nF, 0, '<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/>'], ['Falta', falta.length, 1, '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16v1"/>'], ['Obs.', 0, 0, '<path d="M5 4h14v12H9l-4 4z"/>']].map(([l, n, r, ic]) => `<button type="button" class="rdri" data-act="rd-mini" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${n ? `<em class="${r ? 'r' : ''}">${n}</em>` : ''}<small>${l}</small></button>`).join('')}</nav>`;
-    const head = `<div class="rdhd"><div class="rdnf"><b>NF ${esc(rel.nf || '—')}</b><span>${esc(rel.forn || '')}</span>${riPcs(rel).length ? `<span class="mono">${riPcs(rel).length > 1 ? 'PCs' : 'PC'} ${esc(riPcTxt(rel))}</span>` : ''}${riSitForn(rel.forn)}${tg ? `<span class="rdtg">${tg}</span>` : ''}<small>começado ${esc(dmy(rel.at))} às ${esc(hhmm(rel.at))}${rel.nome ? ' · ' + esc(rel.nome) : ''}</small></div><span class="grow"></span><button type="button" class="btn rgap" data-act="ri-apfalta">✓ Marcar AP no que falta</button></div>`;
+    const head = `<div class="rdhd"><button type="button" class="btn rdvolta" data-act="ri-voltar" title="Voltar à lista de notas (o que você respondeu fica salvo)">‹ Voltar</button><div class="rdnf"><b>NF ${esc(rel.nf || '—')}</b><span>${esc(rel.forn || '')}</span>${riPcs(rel).length ? `<span class="mono">${riPcs(rel).length > 1 ? 'PCs' : 'PC'} ${esc(riPcTxt(rel))}</span>` : ''}${riSitForn(rel.forn)}${tg ? `<span class="rdtg">${tg}</span>` : ''}<small>começado ${esc(dmy(rel.at))} às ${esc(hhmm(rel.at))}${rel.nome ? ' · ' + esc(rel.nome) : ''}</small></div><span class="grow"></span><button type="button" class="btn rgap" data-act="ri-apfalta">✓ Marcar AP no que falta</button></div>`;
     const foot = `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button><button class="btn big" type="button" data-act="ri-print">Imprimir</button><button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'disabled' : ''}>Concluir e assinar</button>`;
     return `<div class="tbw rirt rdesk">${tbHead('Recebimento · RIR', ['NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb rdb"><div class="rdx0" id="rix"><input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden>${head}<div class="rdgrid"><div class="rdmain">${tabela}</div>${side}</div></div></div><div class="tbf">${foot}</div></div>`;
   }
@@ -26939,10 +26955,10 @@ ${trGuil(W, H, M, B)}
   const tbOffTxt = () => { const a = window.CQ_BANCO && window.CQ_BANCO.servAt && window.CQ_BANCO.servAt(); return '↻ Sem conexão com o banco' + (a ? ' · dados de ' + hhmm(a) : ''); };   /* v70: era "Sem internet", mas o aviso mede a conexão com o banco */
   const tbIni = () => ((myPessoa() || DB.meName || '?').split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('') || '?').toUpperCase();
   function tbHead(title, sub) {
-    const on = tbOn(), home = S.view === 'tabhome', troca = !home && tbDestinos().length > 1;
+    const on = tbOn(), home = S.view === 'tabhome', volta = S.view !== 'rirtab' && ['rnctab', 'riftab', 'manual', 'trein', 'mapa3d'].includes(S.view) && viewOk('rirtab');   /* v270: sem "Trocar ferramenta"; nas outras ferramentas, volta ao RIR */
     if (!home) sub = 'Área do Inspetor' + (sub ? ' · ' + sub : '');   /* v255: a versão do inspetor (antes "tablet") */
     return `<div class="tbhd"><button type="button" class="br" ${tbOnly() ? 'tabindex="-1" style="cursor:default"' : 'data-act="tb-sair" title="Voltar à Central"'}><img class="tblg" src="logo-branco.svg" alt="Aços Vital"><span class="ic" aria-hidden="true">CQ<i></i></span><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>
-      <div class="rt">${troca ? '<button type="button" class="swbtn" data-act="tb-trocar">Trocar<span class="lg"> ferramenta</span></button>' : ''}<span class="tbon ${on ? 'on' : 'off'}" id="tb-net" data-act="tb-reconn" title="Tocar para tentar de novo"><i></i>${on ? 'Conectado' : tbOffTxt()}</span><span class="nm">${esc(myPessoa() || DB.meName || '')}</span><button type="button" class="tbme" data-act="tb-conta" title="Sua conta" aria-label="Sua conta">${esc(tbIni())}</button></div></div>`;
+      <div class="rt">${volta ? '<button type="button" class="swbtn" data-act="tb-rir">‹ Voltar<span class="lg"> ao RIR</span></button>' : ''}<span class="tbon ${on ? 'on' : 'off'}" id="tb-net" data-act="tb-reconn" title="Tocar para tentar de novo"><i></i>${on ? 'Conectado' : tbOffTxt()}</span><span class="nm">${esc(myPessoa() || DB.meName || '')}</span><button type="button" class="tbme" data-act="tb-conta" title="Sua conta" aria-label="Sua conta">${esc(tbIni())}</button></div></div>`;
   }
   /* rodapé do tablet: os botões grandes do lado direito ficam do mesmo tamanho (o do texto maior manda) */
   function tbFootEq(root) {
@@ -27324,6 +27340,7 @@ ${trGuil(W, H, M, B)}
     if (a === 'diag-copiar') { const t = diagTexto(); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Diagnóstico copiado: cole numa mensagem para a Qualidade.')).catch(() => { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Diagnóstico copiado.'); } catch (e) { toast('Não deu para copiar: tire uma foto da tela.', true); } ta.remove(); }); return; }
     if (a === 'diag-recarregar') { location.reload(); return; }
     if (a === 'tb-reconn') { diagAbrir(); return; }   /* v71: o aviso de conexão abre o diagnóstico */
+    if (a === 'tb-rir') { if (S.view === 'riftab') rtSalvaAntes().catch(() => {}); closeLayer(); go('rirtab'); return true; }   /* v270 */
     if (a === 'tb-trocar') { if (viewOk('tabhome') && S.view !== 'tabhome') { if (S.view === 'riftab') rtSalvaAntes().catch(() => {}); if (S.view === 'rirtab' && RI.saveT) riGravar().catch(() => {}); go('tabhome'); } else tbTrocar(); return true; }
     if (a === 'tb-cache' && window.CQ_BANCO) {   /* v71: o inspetor escolhe se este aparelho guarda os dados */
       const sim = key === 'sim'; if ((window.CQ_BANCO.escolha() === 'sim') === sim) return true;
