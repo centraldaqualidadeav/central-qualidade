@@ -416,6 +416,15 @@ ul.dvdl, p.dvdl { display: none !important; } .dvdl { list-style: none; margin: 
 .ehaniv .ehfzh { display: inline-flex; align-items: center; gap: 6px; }
 .ehaniv .ehfzh svg { width: 14px; height: 14px; fill: none; stroke: var(--n-ouro); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ehanl { display: flex; flex-wrap: wrap; gap: 8px; }
+.ehanw { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }   /* v269: botão Parabenizar */
+.ehpar { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--av-lar, #e74516); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.ehpar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ehpar:hover, .ehpar.hj { background: var(--av-lar, #e74516); border-color: var(--av-lar, #e74516); color: #fff; }
+.modal.parmodal { width: min(980px, calc(100% - 32px)); }
+.parg { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.parcv canvas { width: 100%; height: auto; display: block; border-radius: 10px; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+.parf { display: grid; gap: 12px; } .parf textarea { min-height: 150px; resize: vertical; font: 400 14px/1.5 var(--f-body); }
+@media (max-width: 760px) { .parg { grid-template-columns: 1fr; } }
 .ehan { display: inline-grid; grid-template-columns: 30px minmax(0, auto) auto; align-items: center; gap: 9px; padding: 4px 12px 4px 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; max-width: 100%; }
 .ehan:hover { border-color: var(--ink-3); }
 .ehan > span:nth-child(2) { display: grid; min-width: 0; } .ehan b { font-size: 12.5px; font-weight: 600; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ehan > span small { font: 500 11px var(--f-mono); color: var(--ink-3); }
@@ -6693,7 +6702,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 268; window.CQ_V = APP_V;
+    const APP_V = 269; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -9382,8 +9391,63 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const MESX = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
     return `<div class="ehaniv"><span class="ehfzh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 7.5 21l4.5-2.5 4.5 2.5-1.5-7.5"/></svg>Aniversário de empresa · ${MESX[mes - 1]}</span><div class="ehanl">${L.map((x) => {
       const f = eqFoto(x.p), hj = x.d === dia, ja = x.d < dia;
-      return `<button type="button" class="ehan${hj ? ' hj' : ja ? ' ja' : ''}" data-act="eq-ver" data-key="${esc(x.p.id)}" title="${esc(x.p.nome + ' · admissão ' + eqDia(x.p.admissao) + ' · ' + x.a + (x.a === 1 ? ' ano' : ' anos') + ' de casa')}"><span class="ehav${f ? ' fo' : ''}">${f ? ehImg(f) : esc(ehIni(x.p.nome))}</span><span><b>${esc(nome(x.p.nome))}</b><small>${hj ? 'hoje' : 'dia ' + String(x.d).padStart(2, '0')}</small></span><em>${x.a}<small>${x.a === 1 ? 'ano' : 'anos'}</small></em></button>`;
+      return `<span class="ehanw"><button type="button" class="ehan${hj ? ' hj' : ja ? ' ja' : ''}" data-act="eq-ver" data-key="${esc(x.p.id)}" title="${esc(x.p.nome + ' · admissão ' + eqDia(x.p.admissao) + ' · ' + x.a + (x.a === 1 ? ' ano' : ' anos') + ' de casa')}"><span class="ehav${f ? ' fo' : ''}">${f ? ehImg(f) : esc(ehIni(x.p.nome))}</span><span><b>${esc(nome(x.p.nome))}</b><small>${hj ? 'hoje' : 'dia ' + String(x.d).padStart(2, '0')}</small></span><em>${x.a}<small>${x.a === 1 ? 'ano' : 'anos'}</small></em></button><button type="button" class="ehpar${hj ? ' hj' : ''}" data-act="eq-parab" data-key="${esc(x.p.id)}" title="Parabenizar ${esc(nome(x.p.nome))}: cartão para baixar ou compartilhar" aria-label="Parabenizar ${esc(nome(x.p.nome))}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8c-1.5-3.5-5.5-4-5.5-1.5S10 8 12 8zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 8 12 8z"/></svg></button></span>`;
     }).join('')}</div></div>`;
+  }
+  /* v269: cartão de aniversário de empresa (imagem 1080×1080 para baixar ou compartilhar; não cita a Central) */
+  const PAR_MES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const parMsg = (a) => `Parabéns pelos ${a} ${a === 1 ? 'ano' : 'anos'} com a gente! Obrigado pela dedicação, pelo cuidado com cada detalhe e por fazer parte da nossa história. Que venham muitos outros!`;
+  const parImg = (src, cors) => new Promise((ok) => { if (!src) return ok(null); const i = new Image(); if (cors && !/^data:|^blob:/.test(src)) i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  async function parDesenha(cv, o) {
+    const W = 1080, x = cv.getContext('2d'); cv.width = W; cv.height = W;
+    try { await Promise.all(['700 100px "Barlow Condensed"', '600 40px "Barlow Condensed"', '400 30px "IBM Plex Sans"', '600 22px "IBM Plex Sans"'].map((f) => document.fonts.load(f))); } catch (e) { /* usa a fonte reserva */ }
+    const BC = '"Barlow Condensed", "Arial Narrow", sans-serif', PS = '"IBM Plex Sans", "Segoe UI", Arial, sans-serif', LAR = '#e74516';
+    let g = x.createLinearGradient(0, 0, 0, W); g.addColorStop(0, '#141c35'); g.addColorStop(1, '#0b1020'); x.fillStyle = g; x.fillRect(0, 0, W, W);
+    g = x.createRadialGradient(162, 216, 0, 162, 216, 620); g.addColorStop(0, 'rgba(61,110,200,.35)'); g.addColorStop(1, 'rgba(61,110,200,0)'); x.fillStyle = g; x.fillRect(0, 0, W, W);
+    g = x.createRadialGradient(972, 1026, 0, 972, 1026, 520); g.addColorStop(0, 'rgba(231,69,22,.22)'); g.addColorStop(1, 'rgba(231,69,22,0)'); x.fillStyle = g; x.fillRect(0, 0, W, W);
+    x.save(); x.strokeStyle = 'rgba(111,160,255,.13)'; x.lineWidth = 1.4; const hw = 24.25, hh = 14;   /* colmeia */
+    for (let row = -1; row * 3 * hh < W + 2 * hh; row++) for (let col = -1; col * 2 * hw < W + 2 * hw; col++) {
+      const cx = col * 2 * hw + (row % 2 ? hw : 0), cy = row * 3 * hh + 2 * hh; x.beginPath();
+      [[0, -2], [1, -1], [1, 1], [0, 2], [-1, 1], [-1, -1]].forEach(([a, b], i) => { const px = cx + a * hw, py = cy + b * hh; if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.closePath(); x.stroke();
+    }
+    x.restore();
+    const logo = await parImg('logo-branco.svg'); if (logo) x.drawImage(logo, 80, 70, 62 * 922 / 206, 62);
+    const sp = (t, px, y, al, ls) => { x.textAlign = al || 'left'; if ('letterSpacing' in x) { x.letterSpacing = (ls || 0) + 'px'; x.fillText(t, px, y); x.letterSpacing = '0px'; } else x.fillText(t, px, y); };
+    x.textBaseline = 'middle'; x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '600 22px ' + PS; sp('ANIVERSÁRIO DE EMPRESA', 1000 + 4, 102, 'right', 4);
+    x.fillStyle = LAR; x.beginPath(); x.roundRect ? x.roundRect(80, 160, 120, 6, 3) : x.rect(80, 160, 120, 6); x.fill();
+    const fx = 245, fy = 395; g = x.createLinearGradient(fx - 165, fy - 165, fx + 165, fy + 165); g.addColorStop(0, LAR); g.addColorStop(.6, '#ff9a6b'); g.addColorStop(1, LAR);
+    x.fillStyle = g; x.beginPath(); x.arc(fx, fy, 165, 0, 7); x.fill(); x.fillStyle = '#0f1528'; x.beginPath(); x.arc(fx, fy, 155, 0, 7); x.fill();
+    const foto = await parImg(o.foto, true); x.save(); x.beginPath(); x.arc(fx, fy, 149, 0, 7); x.clip();
+    if (foto) { const k = Math.max(298 / foto.width, 298 / foto.height), w = foto.width * k, h = foto.height * k; x.drawImage(foto, fx - w / 2, fy - h / 2, w, h); }
+    else { g = x.createLinearGradient(0, fy - 149, 0, fy + 149); g.addColorStop(0, '#3a4770'); g.addColorStop(1, '#232c47'); x.fillStyle = g; x.fillRect(fx - 149, fy - 149, 298, 298); x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '700 120px ' + BC; x.textAlign = 'center'; x.fillText(eqIni(o.nome), fx, fy + 6); }
+    x.restore();
+    x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillStyle = LAR; x.font = `700 ${o.anos >= 10 ? 270 : 290}px ${BC}`; x.fillText(String(o.anos), 470, 485);
+    x.fillStyle = '#fff'; x.font = '700 76px ' + BC; sp(o.anos === 1 ? 'ANO' : 'ANOS', 470, 562, 'left', 1.5);
+    x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '600 34px ' + BC; sp('DE AÇOS VITAL', 470, 606, 'left', 2);
+    const nm = String(o.nome || '').toLocaleUpperCase('pt-BR'); let fs = 96; x.fillStyle = '#fff'; do { x.font = `700 ${fs}px ${BC}`; } while (x.measureText(nm).width > 920 && (fs -= 4) > 48); x.fillText(nm, 80, 752);
+    const wrap = (t, f) => { x.font = f; const out = []; String(t || '').split(/\n/).forEach((par) => { let ln = ''; par.split(/\s+/).filter(Boolean).forEach((w) => { const tt = ln ? ln + ' ' + w : w; if (x.measureText(tt).width > 920 && ln) { out.push(ln); ln = w; } else ln = tt; }); out.push(ln); }); return out; };
+    let ms = 31, L = wrap(o.msg, `400 ${ms}px ${PS}`); while (L.length > 4 && ms > 20) { ms -= 2; L = wrap(o.msg, `400 ${ms}px ${PS}`); }
+    x.fillStyle = 'rgba(255,255,255,.88)'; L.slice(0, 5).forEach((l, i) => x.fillText(l, 80, 826 + i * ms * 1.5));
+    x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(0, 970, W, 110); x.fillStyle = LAR; x.fillRect(0, 970, W, 4);
+    x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = '700 34px ' + BC; sp('A CONFIANÇA É O QUE NOS CONECTA!', 80, 1027, 'left', 1.3);
+    x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '400 24px ' + PS; sp(o.mes, 1000, 1027, 'right');
+  }
+  function eqParab(id) {
+    const p = eqAll().find((q) => q.id === id); if (!p || !/^\d{4}-\d{2}-\d{2}$/.test(p.admissao || '')) return;
+    const h = new Date(), a = h.getFullYear() - +p.admissao.slice(0, 4), w = String(p.nome || '').trim().split(/\s+/), nome = w.length > 2 ? w[0] + ' ' + w[w.length - 1] : w.join(' ');
+    const o = { nome, anos: Math.max(1, a), foto: eqFoto(p), msg: parMsg(Math.max(1, a)), mes: PAR_MES[+p.admissao.slice(5, 7) - 1] + ' de ' + h.getFullYear() };
+    const pode = !!(navigator.canShare && window.File);
+    openModal(`Cartão · ${nome}`, `<div class="parg"><div class="parcv"><canvas id="par-cv" width="1080" height="1080" aria-label="Cartão de aniversário de empresa de ${esc(nome)}"></canvas></div>
+      <div class="parf"><label class="field"><span>Mensagem</span><textarea class="inp" id="par-msg" rows="6">${esc(o.msg)}</textarea></label>
+        <p class="muted" style="margin:0;font-size:12.5px">${o.anos} ${o.anos === 1 ? 'ano' : 'anos'} de casa · admissão ${esc(eqDia(p.admissao))}${o.foto ? '' : ' · sem foto na Equipe: vão as iniciais'}</p>
+        <div class="formfoot" style="justify-content:flex-start"><button class="btn primary" type="button" id="par-down">Baixar imagem</button>${pode ? '<button class="btn" type="button" id="par-share">Compartilhar</button>' : ''}<button class="btn" type="button" data-act="close">Fechar</button></div></div></div>`);
+    const md = $('#layer .modal'); if (md) md.classList.add('wide', 'parmodal');
+    const cv = $('#par-cv'); let t = null, nomeArq = 'parabens-' + E.key(nome).replace(/\s+/g, '-').toLowerCase() + '-' + o.anos + '-anos.png';
+    const desenha = () => parDesenha(cv, o); desenha();
+    $('#par-msg').oninput = (e) => { o.msg = e.target.value; clearTimeout(t); t = setTimeout(desenha, 250); };
+    const blob = () => new Promise((ok, no) => { try { cv.toBlob((b) => (b ? ok(b) : no(new Error('imagem vazia'))), 'image/png'); } catch (e) { no(e); } });
+    $('#par-down').onclick = async () => { try { await desenha(); const b = await blob(), u = URL.createObjectURL(b), l = document.createElement('a'); l.href = u; l.download = nomeArq; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Imagem baixada.'); } catch (e) { toast('Não foi possível gerar a imagem (a foto pode estar bloqueada). ' + ((e && e.message) || ''), true); } };
+    const sh = $('#par-share'); if (sh) sh.onclick = async () => { try { await desenha(); const f = new File([await blob()], nomeArq, { type: 'image/png' }); if (!navigator.canShare({ files: [f] })) { toast('Este aparelho não compartilha imagens: use Baixar imagem.', true); return; } await navigator.share({ files: [f], text: o.msg }); } catch (e) { if (!e || e.name !== 'AbortError') toast('Não foi possível compartilhar: ' + ((e && e.message) || e), true); } };
   }
   function ehPainelHTML() {
     if (!S.model || !DB.db || !viewOk('historico')) return '';
@@ -23714,6 +23778,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   function eqAct(a, key) {
     if (a === 'eq-ver') { if (eqNivel() === 'tudo') eqFicha(key); return true; }
+    if (a === 'eq-parab') { if (eqNivel() === 'tudo') eqParab(key); return true; }   /* v269 */
     if (a === 'eq-novo') { eqEditar(null); return true; }
     if (a === 'eq-cfg') { closeLayer(); EQ.tab = 'cad'; if (S.view === 'equipe') render(); else go('equipe'); setTimeout(() => eqFicha(key), 350); return true; }   /* v221 */
     if (a === 'eq-ircad') { EQ.tab = 'cad'; go('equipe'); return true; }
