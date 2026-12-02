@@ -2876,6 +2876,10 @@ body.tbmini .ncsteps > * { font-size: 0; justify-content: center; padding: 0; }
 .rznm .ln { display: flex; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--ink-2); }
 .rznm.vz { cursor: default; background: none; border-style: dashed; justify-items: start; } .rznm.vz .muted { font-size: 12px; }
 .modal.rzmodal, .modal.nzmodal { width: min(1240px, calc(100% - 32px)); }
+.modal.nzfull { left: 0; top: 0; transform: none; width: 100%; height: 100%; max-height: 100%; border-radius: 0; border: 0; align-content: start; padding: 16px 20px; }   /* v267: normas em tela inteira */
+.modal.nzfull h2 { display: flex; align-items: center; gap: 14px; }
+.modal.nzfull .nzvoltar { font: 600 14px var(--f-body); text-transform: none; }
+.modal.nzfull .nztw { max-height: calc(100vh - 250px); }
 .rzsel { display: grid; grid-template-columns: 1.5fr 1.4fr .8fr .8fr .9fr .9fr; gap: 10px; align-items: end; margin-top: 10px; }
 .rzsel .field { margin: 0; } .rzpc { display: flex; align-items: center; gap: 10px; height: 38px; } .rzpc b { min-width: 18px; text-align: center; font-size: 15px; }
 .rzauto { margin: 8px 0 0; font: 600 12.5px var(--f-body); color: var(--ok); }
@@ -6689,7 +6693,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 261; window.CQ_V = APP_V;
+    const APP_V = 268; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -19284,7 +19288,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function riMotSug(rel, key) {
     const L = [];
     rel.itens.forEach((it) => { const a = riAns(rel, it, it.esc === 'nf' ? 'nf' : key); if (a.r === 'NC') L.push(it.t + (a.v ? ' (' + a.v + ')' : '') + (a.o ? ': ' + a.o : '')); });
-    { const z = rnzRes(rel, key); if (z && z.rp) L.push('Cotas pela norma (ASME B16.5-2025) fora da tolerância: ' + z.rpL.map((c) => `${c.cod} ${c.desc} (medido ${(c.medidas || []).filter((m) => m !== '' && RN.medida(c, m) === 'rp').join(' / ')}; aceito ${RN.faixa(c)})`).join('; ')); }   /* v259 */
+    { const z = rnzRes(rel, key); if (z && z.rp) L.push('Cotas pela norma (' + rzA(rel.cn[key].sel).nome + ') fora da tolerância: ' + z.rpL.map((c) => `${c.cod} ${c.desc} (medido ${(c.medidas || []).filter((m) => m !== '' && RN.medida(c, m) === 'rp').join(' / ')}; aceito ${RN.faixa(c)})`).join('; ')); }   /* v259 */
     return L.join('; ');
   }
   function riFalta(rel) {
@@ -19861,7 +19865,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
           return `<tr class="click" data-act="ri-abrir" data-key="${esc(c.id)}"><td class="mono">${esc(c.num || '')}</td><td class="nw">${esc(dmy(c.fin || c.at))}</td><td><span class="mono">${esc(c.nf || '—')}</span>${(() => { const tg = tagsHTML(lotsDe(c.lotes)); return tg ? '<br>' + tg : ''; })()}</td><td>${esc(c.forn || '')}</td><td class="mono nw" title="${esc(lotesResumo(c.ids).full)}">${esc(lotesResumo(c.ids).txt)}</td><td>${nr ? `<span class="chip crit"><i>✕</i>${nr} reprovado(s)</span>` : '<span class="chip ok"><i>✓</i>aprovado</span>'}</td><td>${esc(c.nome || '')}</td></tr>`;
         }).join('')}</tbody></table></div>` : '<div class="empty">Nenhum RIR concluído' + (filtra ? ' com esses filtros' : '') + '.</div>'}`;
     }
-    main.innerHTML = `<div class="view">${head(MOD.RIR.full, 'RIR · checklist da nota fiscal recebida, com o resultado de cada lote. Lote reprovado aqui vai sozinho para a fila da NCF.', ((DB.owner || DB.admin === true) ? '<button class="btn" type="button" data-act="ri-caneta">Imprimir folha à caneta</button>' : '') + (w ? '<button class="btn" type="button" data-go=\'{"v":"rirtab"}\'>Área do Inspetor</button>' : ''))}
+    main.innerHTML = `<div class="view">${head(MOD.RIR.full, 'RIR · checklist da nota fiscal recebida, com o resultado de cada lote. Lote reprovado aqui vai sozinho para a fila da NCF.', ((DB.owner || DB.admin === true) ? '<button class="btn" type="button" data-act="ri-caneta">Imprimir RIR manual</button>' : '') + (w ? '<button class="btn primary" type="button" data-go=\'{"v":"rirtab"}\'>' + NAV_ICO.rir.replace('<svg ', '<svg style="width:17px;height:17px;flex:none" ') + 'Área do Inspetor</button>' : ''))}
       ${riFaixa(P, ras, C, doMes, lotM, repM)}
       ${(() => { const PL = riPassouL(); return PL.length ? `<div class="ripass">${riPassouHTML(PL)}</div>` : ''; })()}
       ${RI.ready ? barra : ''}${body}</div>`;
@@ -19917,7 +19921,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       ${!(!RI.tk || RI.tk === 'ag') ? '' : (() => { const TR = riTravados(); RI.trav = TR; const tr = TR.map((o, i) => [o, i]).filter(([o]) => bate([o.nf, o.forn, o.lots.map((x) => x.id).join(' ')].join(' ')));
         return tr.length ? `<div class="tbcard"><div class="ch">Travados · sem inspeção<span class="cnt">${tr.length}</span></div>${tr.map(([o, i]) => `<div class="tblr"><div><div class="t"><b>NF ${esc(disp(o.nf) || '—')}</b><span class="risit ${SEMI_MOT[o.mot][3]}">${SEMI_MOT[o.mot][0]}</span></div>${tagsHTML(o.lots, o.lots.map((x) => x.key).filter(Boolean))}<div class="d">${esc(o.forn || 'sem fornecedor')}</div><div class="m">${o.lots.length} ${o.lots.length === 1 ? 'lote' : 'lotes'}: ${esc(lotTx(o.lots))}</div><div class="w">marcado ${esc(dmy(o.ev.at))} por ${esc(who(o.ev.by))}${o.ev.obs ? ' · ' + esc(o.ev.obs) : ''}</div></div>${w ? `<button class="btn big" type="button" data-act="ri-semix" data-key="${i}">Voltar para a fila</button>` : ''}</div>`).join('')}</div>` : ''; })()}
       ${meus.length && !q && !RI.tk ? `<div class="tbcard"><div class="ch gr">Seus RIR concluídos</div>${meus.map(finRow).join('')}</div>` : ''}`;
-    main.innerHTML = `<div class="tbw rirt${riDesk() ? ' rdlist' : ''}">${tbHead('Recebimento · RIR', 'Notas esperando inspeção')}<div class="tbb"><div class="tbtit"><div class="tbtith"><h1>RIR · Inspeção de recebimento</h1><button class="btn" type="button" data-act="ri-rznormas">Normas · ASME B16.5</button></div><p>Escolha a nota e clique em <b>Inspecionar esta nota</b>. Todos os lotes da nota entram no RIR; lote reprovado vai sozinho para a fila da NCF.</p></div>${body}</div><div class="tbf"><span class="tbnet"><i></i>a lista atualiza sozinha</span></div></div>`;
+    main.innerHTML = `<div class="tbw rirt${riDesk() ? ' rdlist' : ''}">${tbHead('Recebimento · RIR', 'Notas esperando inspeção')}<div class="tbb"><div class="tbtit"><div class="tbtith"><h1>RIR · Inspeção de recebimento</h1><button class="btn primary" type="button" data-act="ri-rznormas" title="Normas técnicas (cotas e tolerâncias)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:17px;height:17px;flex:none"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg>Normas técnicas</button></div><p>Escolha a nota e clique em <b>Inspecionar esta nota</b>. Todos os lotes da nota entram no RIR; lote reprovado vai sozinho para a fila da NCF.</p></div>${body}</div><div class="tbf"><span class="tbnet"><i></i>a lista atualiza sozinha</span></div></div>`;
     const qi = $('#rit-q'); if (qi) qi.oninput = () => { RI.tq = qi.value; clearTimeout(RI.tqT); RI.tqT = setTimeout(() => { render(); const j = $('#rit-q'); if (j) { j.focus(); j.setSelectionRange(j.value.length, j.value.length); } }, 250); };
   }
 
@@ -19961,10 +19965,117 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     RNZ.n = Object.assign({}, b, { id: RNZ_ID, edicao: '2025', nomeCompleto: 'ASME B16.5-2025', dados: RNZ_DADOS, chaveDados: ['classe', 'nps'], descricao: 'FLANGE {tipo} {nps}" CLASSE {classe} — ASME B16.5-2025' });
     return RNZ.n;
   }
+  /* v268: ASME B16.9-2007 (conexões para solda de topo) · tabelas 1 a 11 e 13 da norma, em mm (conferidas com o apêndice em polegadas) */
+  const RZ9_RAW = {"T1":[["1/2",38,16],["3/4",38,19],["1",38,22],["1-1/4",48,25],["1-1/2",57,29],["2",76,35],["2-1/2",95,44],["3",114,51],["3-1/2",133,57],["4",152,64],["5",190,79],["6",229,95],["8",305,127],["10",381,159],["12",457,190],["14",533,222],["16",610,254],["18",686,286],["20",762,318],["22",838,343],["24",914,381],["26",991,406],["28",1067,438],["30",1143,470],["32",1219,502],["34",1295,533],["36",1372,565],["38",1448,600],["40",1524,632],["42",1600,660],["44",1676,695],["46",1753,727],["48",1829,759]],"T3":[["1/2",76,48],["3/4",76,51],["1",76,56],["1-1/4",95,70],["1-1/2",114,83],["2",152,106],["2-1/2",190,132],["3",229,159],["3-1/2",267,184],["4",305,210],["5",381,262],["6",457,313],["8",610,414],["10",762,518],["12",914,619],["14",1067,711],["16",1219,813],["18",1372,914],["20",1524,1016],["22",1676,1118],["24",1829,1219]],"T4":[["1",25],["1-1/4",32],["1-1/2",38],["2",51],["2-1/2",64],["3",76],["3-1/2",89],["4",102],["5",127],["6",152],["8",203],["10",254],["12",305],["14",356],["16",406],["18",457],["20",508],["22",559],["24",610]],"T5":[["1",51,41],["1-1/4",64,52],["1-1/2",76,62],["2",102,81],["2-1/2",127,100],["3",152,121],["3-1/2",178,140],["4",203,159],["5",254,197],["6",305,237],["8",406,313],["10",508,391],["12",610,467],["14",711,533],["16",813,610],["18",914,686],["20",1016,762],["22",1118,838],["24",1219,914]],"T6":[["3/4",57,24],["1",76,31],["1-1/4",95,39],["1-1/2",114,47],["2",152,63],["2-1/2",190,79],["3",229,95],["3-1/2",267,111],["4",305,127],["5",381,157],["6",457,189],["8",610,252],["10",762,316],["12",914,378],["14",1067,441],["16",1219,505],["18",1372,568],["20",1524,632],["22",1676,694],["24",1829,757],["26",1981,821],["28",2134,883],["30",2286,964],["32",2438,1010],["34",2591,1073],["36",2743,1135],["38",2896,1200],["40",3048,1264],["42",3200,1326],["44",3353,1389],["46",3505,1453],["48",3658,1516]],"T7":[["1/2",25,25],["3/4",29,29],["1",38,38],["1-1/4",48,48],["1-1/2",57,57],["2",64,64],["2-1/2",76,76],["3",86,86],["3-1/2",95,95],["4",105,105],["5",124,124],["6",143,143],["8",178,178],["10",216,216],["12",254,254],["14",279,279],["16",305,305],["18",343,343],["20",381,381],["22",419,419],["24",432,432],["26",495,495],["28",521,521],["30",559,559],["32",597,597],["34",635,635],["36",673,673],["38",711,711],["40",749,749],["42",762,711],["44",813,762],["46",851,800],["48",889,838]],"T9":[["1/2",22.8,20.5,76,51,3,35],["3/4",28.1,25.9,76,51,3,43],["1",35.0,32.6,102,51,3,51],["1-1/4",43.6,41.4,102,51,5,64],["1-1/2",49.9,47.5,102,51,6,73],["2",62.4,59.5,152,64,8,92],["2-1/2",75.3,72.2,152,64,8,105],["3",91.3,88.1,152,64,10,127],["3-1/2",104.0,100.8,152,76,10,140],["4",116.7,113.5,152,76,11,157],["5",144.3,140.5,203,76,11,186],["6",171.3,167.5,203,89,13,216],["8",222.1,218.3,203,102,13,270],["10",277.2,272.3,254,127,13,324],["12",328.0,323.1,254,152,13,381],["14",359.9,354.8,305,152,13,413],["16",411.0,405.6,305,152,13,470],["18",462.0,456.0,305,152,13,533],["20",514.0,507.0,305,152,13,584],["22",565.0,558.0,305,152,13,641],["24",616.0,609.0,305,152,13,692]],"T10":[["1/2",25,4.57,25],["3/4",25,3.81,25],["1",38,4.57,38],["1-1/4",38,4.83,38],["1-1/2",38,5.08,38],["2",38,5.59,44],["2-1/2",38,7.11,51],["3",51,7.62,64],["3-1/2",64,8.13,76],["4",64,8.64,76],["5",76,9.65,89],["6",89,10.92,102],["8",102,12.7,127],["10",127,12.7,152],["12",152,12.7,178],["14",165,12.7,191],["16",178,12.7,203],["18",203,12.7,229],["20",229,12.7,254],["22",254,12.7,254],["24",267,12.7,305],["26",267,null,null],["28",267,null,null],["30",267,null,null],["32",267,null,null],["34",267,null,null],["36",267,null,null],["38",305,null,null],["40",305,null,null],["42",305,null,null],["44",343,null,null],["46",343,null,null],["48",343,null,null]],"H11":[["3/4",38],["1",51],["1-1/4",51],["1-1/2",64],["2",76],["2-1/2",89],["3",89],["3-1/2",102],["4",102],["5",127],["6",140],["8",152],["10",178],["12",203],["14",330],["16",356],["18",381],["20",508],["22",508],["24",508],["26",610],["28",610],["30",610],["32",610],["34",610],["36",610],["38",610],["40",610],["42",610],["44",610],["46",711],["48",711]],"t2":[["2","1-1/2"],["2","1-1/4"],["2","1"],["2-1/2","1-1/2"],["2-1/2","1-1/4"],["3","2-1/2"],["3","2"],["3","1-1/2"],["3-1/2","3"],["3-1/2","2-1/2"],["3-1/2","2"],["4","3-1/2"],["4","3"],["4","2-1/2"],["4","2"],["5","4"],["5","3-1/2"],["5","3"],["5","2-1/2"],["6","5"],["6","4"],["6","3-1/2"],["6","3"],["8","6"],["8","5"],["8","4"],["10","8"],["10","6"],["10","5"],["12","10"],["12","8"],["12","6"],["14","12"],["14","10"],["14","8"],["16","14"],["16","12"],["16","10"],["18","16"],["18","14"],["18","12"],["18","10"],["20","18"],["20","16"],["20","14"],["20","12"],["20","10"],["24","22"],["24","20"],["24","18"],["24","16"],["24","14"],["24","12"],["2-1/2","2"]],"t8":[["1/2","3/8",25],["1/2","1/4",25],["3/4","1/2",29],["3/4","3/8",29],["1","3/4",38],["1","1/2",38],["1-1/4","1",48],["1-1/4","3/4",48],["1-1/4","1/2",48],["1-1/2","1-1/4",57],["1-1/2","1",57],["1-1/2","3/4",57],["1-1/2","1/2",57],["2","1-1/2",60],["2","1-1/4",57],["2","1",51],["2","3/4",44],["2-1/2","2",70],["2-1/2","1-1/2",67],["2-1/2","1-1/4",64],["2-1/2","1",57],["3","2-1/2",83],["3","2",76],["3","1-1/2",73],["3","1-1/4",70],["3-1/2","3",92],["3-1/2","2-1/2",89],["3-1/2","2",83],["3-1/2","1-1/2",79],["4","3-1/2",102],["4","3",98],["4","2-1/2",95],["4","2",89],["4","1-1/2",86],["5","4",117],["5","3-1/2",114],["5","3",111],["5","2-1/2",108],["5","2",105],["6","5",137],["6","4",130],["6","3-1/2",127],["6","3",124],["6","2-1/2",121],["8","6",168],["8","5",162],["8","4",156],["8","3-1/2",152],["10","8",203],["10","6",194],["10","5",191],["10","4",184],["12","10",241],["12","8",229],["12","6",219],["12","5",216],["14","12",270],["14","10",257],["14","8",248],["14","6",238],["16","14",305],["16","12",295],["16","10",283],["16","8",273],["16","6",264],["18","16",330],["18","14",330],["18","12",321],["18","10",308],["18","8",298],["20","18",368],["20","16",356],["20","14",356],["20","12",346],["20","10",333],["20","8",324],["22","20",406],["22","18",394],["22","16",381],["22","14",381],["22","12",371],["22","10",359],["24","22",432],["24","20",432],["24","18",419],["24","16",406],["24","14",406],["24","12",397],["24","10",384],["26","24",483],["26","22",470],["26","20",457],["26","18",444],["26","16",432],["26","14",432],["26","12",422],["28","26",521],["28","24",508],["28","22",495],["28","20",483],["28","18",470],["28","16",457],["28","14",457],["28","12",448],["30","28",546],["30","26",546],["30","24",533],["30","22",521],["30","20",508],["30","18",495],["30","16",483],["30","14",483],["30","12",473],["30","10",460],["32","30",584],["32","28",572],["32","26",572],["32","24",559],["32","22",546],["32","20",533],["32","18",521],["32","16",508],["32","14",508],["34","32",622],["34","30",610],["34","28",597],["34","26",597],["34","24",584],["34","22",572],["34","20",559],["34","18",546],["34","16",533],["36","34",660],["36","32",648],["36","30",635],["36","28",622],["36","26",622],["36","24",610],["36","22",597],["36","20",584],["36","18",572],["36","16",559],["38","36",711],["38","34",698],["38","32",686],["38","30",673],["38","28",648],["38","26",648],["38","24",635],["38","22",622],["38","20",610],["38","18",597],["40","38",749],["40","36",737],["40","34",724],["40","32",711],["40","30",698],["40","28",673],["40","26",673],["40","24",660],["40","22",648],["40","20",635],["40","18",622],["42","40",711],["42","36",711],["42","34",711],["42","32",711],["42","30",711],["42","28",698],["42","26",698],["42","24",660],["42","22",660],["42","20",660],["42","18",648],["42","16",635],["44","42",762],["44","40",749],["44","38",737],["44","36",724],["44","34",724],["44","32",711],["44","30",711],["44","28",698],["44","26",698],["44","24",698],["44","22",686],["44","20",686],["46","44",800],["46","42",787],["46","40",775],["46","38",762],["46","36",762],["46","34",749],["46","32",749],["46","30",737],["46","28",737],["46","26",737],["46","24",724],["46","22",724],["48","46",838],["48","44",838],["48","42",813],["48","40",813],["48","38",813],["48","36",787],["48","34",787],["48","32",787],["48","30",762],["48","28",762],["48","26",762],["48","24",737],["48","22",737],["42","38",711]],"t11":[["3/4","1/2"],["3/4","3/8"],["1","3/4"],["1","1/2"],["1-1/4","1"],["1-1/4","3/4"],["1-1/4","1/2"],["1-1/2","1-1/4"],["1-1/2","1"],["1-1/2","3/4"],["1-1/2","1/2"],["2","1-1/2"],["2","1-1/4"],["2","1"],["2","3/4"],["2-1/2","2"],["2-1/2","1-1/2"],["2-1/2","1-1/4"],["2-1/2","1"],["3","2-1/2"],["3","2"],["3","1-1/2"],["3","1-1/4"],["3-1/2","3"],["3-1/2","2-1/2"],["3-1/2","2"],["3-1/2","1-1/2"],["3-1/2","1-1/4"],["4","3-1/2"],["4","3"],["4","2-1/2"],["4","2"],["4","1-1/2"],["5","4"],["5","3-1/2"],["5","3"],["5","2-1/2"],["5","2"],["6","5"],["6","4"],["6","3-1/2"],["6","3"],["6","2-1/2"],["8","6"],["8","5"],["8","4"],["8","3-1/2"],["10","8"],["10","6"],["10","5"],["10","4"],["12","10"],["12","8"],["12","5"],["14","12"],["14","10"],["14","8"],["14","6"],["16","14"],["16","12"],["16","10"],["16","8"],["18","16"],["18","14"],["18","10"],["20","18"],["20","16"],["20","14"],["20","12"],["22","20"],["22","18"],["22","16"],["22","14"],["24","22"],["24","20"],["24","18"],["24","16"],["26","24"],["26","22"],["26","20"],["26","18"],["28","26"],["28","24"],["28","20"],["28","18"],["30","28"],["30","26"],["30","24"],["30","20"],["32","30"],["32","28"],["32","26"],["32","24"],["34","32"],["34","30"],["34","26"],["34","24"],["36","34"],["36","32"],["36","30"],["36","26"],["36","24"],["38","36"],["38","34"],["38","32"],["38","30"],["38","28"],["38","26"],["40","38"],["40","36"],["40","34"],["40","32"],["40","30"],["42","40"],["42","38"],["42","36"],["42","34"],["42","32"],["42","30"],["44","42"],["44","40"],["44","38"],["44","36"],["46","44"],["46","42"],["46","40"],["46","38"],["48","46"],["48","44"],["48","42"],["48","40"],["12","6"],["18","12"]],"OD":[["1/4",13.7],["3/8",17.3],["1/2",21.3],["3/4",26.7],["1",33.4],["1-1/4",42.2],["1-1/2",48.3],["2",60.3],["2-1/2",73.0],["3",88.9],["3-1/2",101.6],["4",114.3],["5",141.3],["6",168.3],["8",219.1],["10",273.0],["12",323.8],["14",355.6],["16",406.4],["18",457.0],["20",508.0],["22",559.0],["24",610.0],["26",660.0],["28",711.0],["30",762.0],["32",813.0],["34",864.0],["36",914.0],["38",965.0],["40",1016.0],["42",1067.0],["44",1118.0],["46",1168.0],["48",1219.0]]};
+  function rz9Dados() {
+    const R = RZ9_RAW, OD = {}; R.OD.forEach(([k, v]) => { OD[k] = v; });
+    const M = (t) => Object.fromEntries(R[t].map((r) => [r[0], r.slice(1)]));
+    const tam = (n) => { let m = n.match(/^(\d+)-(\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; m = n.match(/^(\d+)\/(\d+)$/); return m ? m[1] / m[2] : +n; };
+    const fx = (n) => { const t = tam(n); return [2.5, 3.5, 4, 8, 18, 24, 30, 48].findIndex((l) => t <= l + 1e-9); };
+    const TD = [[1.6, 0.8], [1.6, 1.6], [1.6, 1.6], [2.4, 1.6], [4, 3.2], [6.4, 4.8], [6.4, 4.8], [6.4, 4.8]], TDI = [0.8, 1.6, 1.6, 1.6, 3.2, 4.8, 4.8, 4.8];
+    const TABC = [2, 2, 2, 2, 2, 2, 3, 5], T3D = [3, 3, 3, 3, 3, 3, 6, 6], TFH = [2, 2, 2, 2, 2, 2, 5, 5], TE = [3, 3, 3, 6, 6, 6, 10, 10];
+    const TO = [6, 6, 6, 6, 10, 10], TK = [6, 6, 6, 6, 6, 6], TU = [1, 1, 1, 1, 2, 2], TG = [1, 1, 1, 1, 2, 2], TR = [1, 1, 2, 2, 2, 2], TT = [1.6, 1.6, 1.6, 1.6, 3.2, 3.2];
+    const ang = (n) => { const t = tam(n); return [[4, 1, 2], [8, 2, 4], [12, 3, 5], [16, 3, 6], [24, 4, 10], [30, 5, 10], [42, 5, 13], [48, 5, 19]].find((x) => t <= x[0] + 1e-9).slice(1); };
+    const sym = (v) => [v, v], D = {}, put = (t, n, r) => { (D[t] = D[t] || {})[n] = r; };
+    const base = (n, s, a) => {
+      const f = fx(n), r = { D: OD[n], D_t: TD[f].slice(), Di_t: sym(TDI[f]) };
+      if (s) { const g = fx(s); Object.assign(r, { d: OD[s], d_t: TD[g].slice(), di_t: sym(TDI[g]) }); }
+      if (a) { const [q, p] = ang(n); if (a.includes('Q')) Object.assign(r, { Q: q, Q_t: [0, null] }); if (a.includes('P')) Object.assign(r, { P: p, P_t: [0, null] }); }
+      return r;
+    };
+    const lim = (v) => String(v).replace('.', ',');
+    R.T1.forEach(([n, a, b]) => { const f = fx(n); put('CL90', n, Object.assign(base(n, 0, 'QP'), { A: a, A_t: sym(TABC[f]) })); put('CL45', n, Object.assign(base(n, 0, 'QP'), { B: b, B_t: sym(TABC[f]) })); });
+    R.T4.forEach(([n, a]) => put('CR90', n, Object.assign(base(n, 0, 'QP'), { A: a, A_t: sym(TABC[fx(n)]) })));
+    R.T6.forEach(([n, a, b]) => { const f = fx(n); put('C3D90', n, Object.assign(base(n, 0, 'QP'), { A: a, A_t: sym(T3D[f]) })); put('C3D45', n, Object.assign(base(n, 0, 'QP'), { B: b, B_t: sym(T3D[f]) })); });
+    const T1 = M('T1'); R.t2.forEach(([a, b]) => put('CRED', a + 'x' + b, Object.assign(base(a, b, 'QP'), { A: T1[a][0], A_t: sym(TABC[fx(a)]) })));
+    [['R180L', 'T3'], ['R180C', 'T5']].forEach(([tp, t]) => R[t].forEach(([n, o, k]) => { const f = fx(n); put(tp, n, Object.assign(base(n), { O: o, O_t: sym(TO[f]), K: k, K_t: sym(TK[f]), U: TU[f], U_t: [0, null] })); }));
+    const T7 = M('T7');
+    R.T7.forEach(([n, c, m]) => { const f = fx(n), r = Object.assign(base(n, 0, 'QP'), { C: c, C_t: sym(TABC[f]), M: m, M_t: sym(TABC[f]) }); if (tam(n) >= 26) r.M_n = 'Na norma, M é recomendado (não obrigatório) a partir de NPS 26.'; put('TE', n, r); if (tam(n) <= 24) put('CRUZ', n, r); });
+    R.t8.forEach(([a, b, m]) => { const f = fx(a), r = Object.assign(base(a, b, 'QP'), { C: T7[a][0], C_t: sym(TABC[f]), M: m, M_t: sym(TABC[f]) }); if (tam(a) >= 14) r.M_n = 'Na norma, M é recomendado (não obrigatório) para corrida NPS 14 e maior.'; put('TER', a + 'x' + b, r); put('CRUZR', a + 'x' + b, r); });
+    const H11 = M('H11'); R.t11.forEach(([a, b]) => { const r = Object.assign(base(a, b, 'Q'), { H: H11[a][0], H_t: sym(TFH[fx(a)]) }); put('REDC', a + 'x' + b, r); put('REDE', a + 'x' + b, r); });
+    R.T10.forEach(([n, e, l, e1]) => { const f = fx(n), r = Object.assign(base(n), { E: e, E_t: sym(TE[f]) }); if (l) r.E_n = `Vale para parede até ${lim(l)} mm. Mais grossa: use o tipo "Tampão parede grossa".`; put('CAP', n, r); if (e1) put('CAPG', n, Object.assign(base(n), { E: e1, E_t: sym(TE[f]), E_n: `Para parede acima de ${lim(l)} mm.` })); });
+    R.T9.forEach(([n, mx, mn, fl, fs, rr, g]) => { const f = fx(n); [['STL', fl], ['STC', fs]].forEach(([tp, F]) => put(tp, n, { Gb: mn, Gb_t: [Math.round((mx - mn) * 10) / 10, 0], F, F_t: sym(TFH[f]), R: rr, R_t: [0, TR[f]], G: g, G_t: [0, TG[f]], Tl_t: [TT[f], 0] })); });
+    return D;
+  }
+  const RZ9_ID = 'ASME_B16_9_2007';
+  const rz9C = (() => {
+    const c = (cod, col, desc, o) => Object.assign({ cod, col, desc, tolCampo: col + '_t' }, o || {});
+    const Di = c('Di', 'Di', 'Ø interno na ponta', { editavel: true, opcional: true, nota9: 'Conforme o pedido (schedule): compare o medido com o Ø interno do pedido.' });
+    const di = c('di', 'di', 'Ø interno na ponta menor', { editavel: true, opcional: true, nota9: 'Conforme o pedido (schedule): compare o medido com o Ø interno do pedido.' });
+    const t = { cod: 't', col: 't', desc: 'Espessura de parede na ponta', criterio: 'min', editavel: true, opcional: true, nota9: 'Mínimo 87,5% da espessura nominal do pedido (seção 2.2 e fig. 1 da norma).' };
+    const Q = c('Q', 'Q', 'Fora de ângulo (esquadro)', { criterio: 'max' }), P = c('P', 'P', 'Fora de plano', { criterio: 'max' });
+    const D = (desc) => c('D', 'D', desc || 'Ø externo no bisel'), d = (desc) => c('d', 'd', desc || 'Ø externo no bisel · ponta menor');
+    return {
+      c90: [D(), Di, t, c('A', 'A', 'Centro à face (90°)'), Q, P], c45: [D(), Di, t, c('B', 'B', 'Centro à face (45°)'), Q, P],
+      cred: [D('Ø externo no bisel · ponta maior'), d(), Di, di, t, c('A', 'A', 'Centro à face (90°)'), Q, P],
+      ret: [D(), Di, t, c('O', 'O', 'Centro a centro'), c('K', 'K', 'Costas à face'), c('U', 'U', 'Alinhamento das pontas', { criterio: 'max' })],
+      te: [D(), Di, t, c('C', 'C', 'Centro à face · corrida'), c('M', 'M', 'Centro à face · derivação', { notaDe: 'M_n' }), Q, P],
+      ter: [D('Ø externo no bisel · corrida'), d('Ø externo no bisel · derivação'), Di, Object.assign({}, di, { desc: 'Ø interno na ponta da derivação' }), t, c('C', 'C', 'Centro à face · corrida'), c('M', 'M', 'Centro à face · derivação', { notaDe: 'M_n' }), Q, P],
+      red: [D('Ø externo no bisel · ponta maior'), d(), Di, di, t, c('H', 'H', 'Comprimento total (face a face)'), Q],
+      cap: [D(), Di, t, c('E', 'E', 'Comprimento', { notaDe: 'E_n' })],
+      st: [c('Gb', 'Gb', 'Ø externo do corpo (mín. a máx.)'), c('F', 'F', 'Comprimento'), c('G', 'G', 'Ø da aba'), c('R', 'R', 'Raio de concordância da aba'),
+        { cod: 'T', col: 'Tl', desc: 'Espessura da aba', criterio: 'min', editavel: true, opcional: true, tolCampo: 'Tl_t', nota9: 'Não pode ser menor que a espessura nominal do tubo (nota 2 da tabela 9).' }]
+    };
+  })();
+  const RZ9_TIPOS = [['CL90', 'Curva 90° raio longo (RL)', 'c90'], ['CL45', 'Curva 45° raio longo (RL)', 'c45'], ['CR90', 'Curva 90° raio curto (RC)', 'c90'], ['C3D90', 'Curva 90° 3D', 'c90'], ['C3D45', 'Curva 45° 3D', 'c45'],
+    ['CRED', 'Curva 90° de redução (RL)', 'cred'], ['R180L', 'Retorno 180° raio longo', 'ret'], ['R180C', 'Retorno 180° raio curto', 'ret'], ['TE', 'Tê reto', 'te'], ['TER', 'Tê de redução', 'ter'], ['CRUZ', 'Cruzeta reta', 'te'], ['CRUZR', 'Cruzeta de redução', 'ter'],
+    ['REDC', 'Redução concêntrica', 'red'], ['REDE', 'Redução excêntrica', 'red'], ['CAP', 'Tampão (cap)', 'cap'], ['CAPG', 'Tampão (cap) parede grossa', 'cap'], ['STL', 'Colarinho (stub end) longo', 'st'], ['STC', 'Colarinho (stub end) curto', 'st']];
+  function rz9Norma() {
+    if (RNZ.n9) return RNZ.n9;
+    RNZ.n9 = { id: RZ9_ID, sigla: 'ASME B16.9', edicao: '2007', nomeCompleto: 'ASME B16.9-2007', produto: 'Conexão', unidade: 'mm', seletores: [{ id: 'tipo', rotulo: 'Tipo' }, { id: 'nps', rotulo: 'NPS' }], chaveDados: ['tipo', 'nps'], seletorTamanho: 'nps', colunas: {},
+      dados: rz9Dados(), tipos: Object.fromEntries(RZ9_TIPOS.map(([k, nome, g]) => [k, { nome, cotas: rz9C[g] }])) };
+    return RNZ.n9;
+  }
+  const rz9Ord = (a, b) => { const x = a.split('x'), y = b.split('x'); return RN.tamanho(x[0]) - RN.tamanho(y[0]) || RN.tamanho(y[1] || 0) - RN.tamanho(x[1] || 0); };
+  const rz9Rot = (p, t) => { const s = String(p || '').split('x'); return !p ? '?' : s.length < 2 ? s[0] + '"' : (t === 'TER' || t === 'CRUZR' ? [s[0], s[0], s[1]] : s).map((v) => v + '"').join(' × '); };
+  const rz9Nome = (t) => (RZ9_TIPOS.find((x) => x[0] === t) || [0, t || '?'])[1];
+  /* lê a descrição do lote: "CURVA 90 RL 4\" SCH40", "TE RED 4X2", "RED CONC 6\" X 4\"", "CAP 8\"", "COLARINHO 2\""… */
+  function rz9Sugere(t) {
+    const tp = /\b(colarinho|stub[ -]?end|stub)\b/.test(t) ? (/\b(curto|short|mss)\b/.test(t) ? 'STC' : 'STL')
+      : /\b(cap|tampao|calota)\b/.test(t) ? 'CAP'
+      : /\b(cruzeta|cross)\b/.test(t) ? 'CRUZ'
+      : /\b(te|tee)\b/.test(t) ? 'TE'
+      : /\b(retorno|return)\b/.test(t) ? 'R180'
+      : /\b(curva|cotovelo|joelho|elbow)\b/.test(t) ? (/\b180\b/.test(t) ? 'R180' : 'C')
+      : /\b(reducao|red\.?|reducer|reduction|concentrica|excentrica)\b/.test(t) ? 'RED' : '';
+    if (!tp) return null;
+    const u = t.replace(/(\d+)\s*[.,]\s*(\d)\/(\d)/g, '$1-$2/$3').replace(/(\d+)\s+(\d)\/(\d)/g, '$1-$2/$3');
+    const S = '(\\d+-\\d\\/\\d|\\d\\/\\d|\\d{1,2})';
+    const ok = (v) => Object.prototype.hasOwnProperty.call(rz9Norma().dados.CL90, v) || v === '3/8' || v === '1/4';
+    let sz = [];
+    const mx = u.match(new RegExp(S + '\\s*(?:"|\'\'|pol)?\\s*[x×*]\\s*' + S + '(?:\\s*(?:"|\'\'|pol)?\\s*[x×*]\\s*' + S + ')?'));
+    if (mx) sz = [mx[1], mx[2], mx[3]].filter(Boolean);
+    else { const m1 = u.match(new RegExp(S + '\\s*(?:"|\'\'|pol\\b|polegadas?)')); if (m1) sz = [m1[1]]; }
+    sz = sz.filter(ok);
+    const big = sz[0] || '', small = sz.length > 1 ? sz[sz.length - 1] : '', red = small && small !== big;
+    let tipo = '';
+    if (tp === 'C') tipo = red ? 'CRED' : /\b45\s*(g|graus|°|º)?\b/.test(t) ? (/\b3\s*d\b/.test(t) ? 'C3D45' : 'CL45') : /\b3\s*d\b/.test(t) ? 'C3D90' : /\b(rc|raio curto|sr|short)\b/.test(t) ? 'CR90' : 'CL90';
+    else if (tp === 'R180') tipo = /\b(rc|raio curto|sr|short)\b/.test(t) ? 'R180C' : 'R180L';
+    else if (tp === 'TE') tipo = red || /\bred/.test(t) ? 'TER' : 'TE';
+    else if (tp === 'CRUZ') tipo = red || /\bred/.test(t) ? 'CRUZR' : 'CRUZ';
+    else if (tp === 'RED') tipo = /\b(exc|excentrica|ecc|eccentric)/.test(t) ? 'REDE' : 'REDC';
+    else tipo = tp;
+    const nps = ['CRED', 'TER', 'CRUZR', 'REDC', 'REDE'].includes(tipo) ? (red ? big + 'x' + small : '') : big;
+    return { norma: RZ9_ID, tipo, nps };
+  }
+  const RZN = {
+    [RNZ_ID]: { id: RNZ_ID, nome: 'ASME B16.5-2025', curto: 'ASME B16.5', grupo: 'flanges', classe: true, fonte: 'tabelas 4, 7 a 22 e seção 7 da norma',
+      n: () => rnzNorma(), tipos: () => rnzTipos(), tipoNome: (t) => { const n = rnzNorma(); return n && n.tipos[t] ? n.tipos[t].nome : t; },
+      key: (s) => [RNZ_ID, s.tipo, s.classe, s.nps].join('|'), completo: (s) => !!(s.tipo && s.classe && s.nps),
+      npsDe: (s) => (s.classe ? rnzNpsDe(s.classe, s.tipo) : []), existe: (s) => !!(s.tipo && s.classe && s.nps && rnzExiste(s.tipo, s.classe, s.nps)),
+      rot: (p) => (p ? p + '"' : '?'), titulo: (s) => `ASME B16.5 · ${s.tipo || '?'} ${s.nps ? s.nps + '"' : '?'} · ${s.classe || '?'}`, curtoSel: (s) => `${s.tipo} ${s.nps}" · Classe ${s.classe}` },
+    [RZ9_ID]: { id: RZ9_ID, nome: 'ASME B16.9-2007', curto: 'ASME B16.9', grupo: 'conexões', classe: false, fonte: 'tabelas 1 a 11 e 13 da norma',
+      n: () => rz9Norma(), tipos: () => RZ9_TIPOS.map((x) => x[0]), tipoNome: rz9Nome,
+      key: (s) => [RZ9_ID, s.tipo, s.nps].join('|'), completo: (s) => !!(s.tipo && s.nps),
+      npsDe: (s) => { const d = s.tipo && rz9Norma().dados[s.tipo]; return d ? Object.keys(d).sort(rz9Ord) : []; },
+      existe: (s) => !!(s.tipo && s.nps && (rz9Norma().dados[s.tipo] || {})[s.nps]),
+      rot: (p, t) => rz9Rot(p, t), titulo: (s) => `ASME B16.9 · ${rz9Nome(s.tipo)} ${rz9Rot(s.nps, s.tipo)}`, curtoSel: (s) => `${rz9Nome(s.tipo)} · ${rz9Rot(s.nps, s.tipo)}` }
+  };
+  const rzId = (s) => (s && RZN[s.norma] ? s.norma : RNZ_ID), rzA = (s) => RZN[rzId(s)];
   const rnzDoc = () => RNZ.doc || (RI.docs && RI.docs.normas) || {};
   async function rnzLoad() { try { const s = await DB.db.doc('rir/normas').get(); RNZ.doc = s.exists ? (s.data() || {}) : {}; } catch (e) { RNZ.doc = RNZ.doc || {}; } RNZ.lido = Date.now(); return RNZ.doc; }
   const rnzPode = () => !!(cw('rir') || bkPode());
-  const rnzKey = (sel) => [RNZ_ID, sel.tipo, sel.classe, sel.nps].join('|');
+  const rnzKey = (sel) => rzA(sel).key(sel);   /* v268: chave por norma (a da B16.5 continua igual) */
   const rnzNps = (v) => String(v).replace(/^(\d+)\/(\d+)$/, '$1/$2');
   const rnzTipoNome = (t) => { const n = rnzNorma(); return n && n.tipos[t] ? n.tipos[t].nome : t; };
   const rnzTipos = () => ['WN', 'SO', 'SW', 'TH', 'LAP', 'BL'];
@@ -19980,7 +20091,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function rnzSugere(x) {
     if (!x) return null;
     const t = E.low([x.desc, x.diam, x.esp, x.norma, x.liga].filter(Boolean).join(' ')).normalize('NFD').replace(/[̀-ͯ]/g, '');
-    if (!/flange|flang/.test(t)) return null;
+    if (!/flange|flang/.test(t)) return rz9Sugere(t);   /* v268: conexões pela ASME B16.9 */
     const tipo = /\b(wn|wnrf|weld(ing)?[ -]?neck|pescoco)\b/.test(t) ? 'WN' : /\b(so|sorf|slip[ -]?on|sobreposto)\b/.test(t) ? 'SO' : /\b(sw|socket|encaixe)\b/.test(t) ? 'SW'
       : /\b(th|rosca|roscado|threaded|npt|bsp)\b/.test(t) ? 'TH' : /\b(lap|lj|solto|lap[ -]?joint)\b/.test(t) ? 'LAP' : /\b(cego|bl|blind|blrf)\b/.test(t) ? 'BL' : '';
     let classe = ''; { const m = t.match(/(?:cl(?:asse|ass)?\.?\s*)(\d{3,4})\b/) || t.match(/\b(\d{3,4})\s*(?:#|lbs?\b|libras)/); if (m && RNZ_CLASSES.includes(m[1])) classe = m[1]; }
@@ -19990,13 +20101,14 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       else { const m2 = t.match(/\b(\d+\/\d|\d{1,2})\s*(?:"|''|pol\b|polegadas?)/); if (m2) nps = m2[1]; }
     }
     if (nps && !/^\d/.test(nps)) nps = '';
-    return { tipo, classe, nps };
+    return { norma: RNZ_ID, tipo, classe, nps };
   }
   /* cotas da combinação, com os ajustes da Qualidade aplicados */
   function rnzCotas(sel) {
-    const n = rnzNorma(); if (!n || !sel.tipo || !sel.classe || !sel.nps) return [];
-    const aj = rnzDoc().aj || {}, k0 = rnzKey(sel);
+    const A = rzA(sel), n = A.n(); if (!n || !A.completo(sel)) return [];
+    const aj = rnzDoc().aj || {}, k0 = rnzKey(sel), defs = (n.tipos[sel.tipo] || {}).cotas || [];
     return RN.cotas(n, sel).map((c) => {
+      const df = defs.find((q) => q.col === c.col); if (df && df.nota9) c.nota = df.nota9;   /* v268 */
       const a = aj[k0 + '|' + c.col];
       if (a && !a.off) {
         c.ajuste = { nominal: c.nominal, tolSup: c.tolSup, tolInf: c.tolInf, nome: a.nome || '', at: a.at || 0, motivo: a.motivo || '' };
@@ -20014,7 +20126,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     z.cotas.forEach((c) => { const r = RN.cota(c); if (r === 'na') return; o.tot++; if (r === 'ap') o.ap++; else if (r === 'rp') { o.rp++; o.rpL.push(c); } else o.falta++; });
     o.ok = !o.falta; return o;
   }
-  const rnzTitulo = (sel) => `ASME B16.5 · ${sel.tipo || '?'} ${sel.nps ? sel.nps + '"' : '?'} · ${sel.classe || '?'}`;
+  const rnzTitulo = (sel) => rzA(sel).titulo(sel);
   /* célula do lote na linha "Cotas pela norma" (computador) */
   function rnzCell(rel, k, ro) {
     const z = (rel.cn || {})[k], x = findRec('AV', k), s = z ? null : rnzSugere(x);
@@ -20023,8 +20135,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       return `<button type="button" class="rznm" data-act="ri-rzabrir" data-key="${esc(k)}"><b>${esc(rnzTitulo(z.sel))}</b><span class="bar"><i style="width:${pAp}%;background:var(--ok)"></i><i style="width:${pRp}%;background:var(--crit)"></i></span><span class="ln"><span>${o.tot} cotas · ${o.rp ? `<b class="tcrit">${o.rp} RP</b>` : o.falta ? `${o.ap} AP` : '<b style="color:var(--ok)">todas AP</b>'}</span><span>${o.falta ? o.falta + ' a medir' : z.pecas + (z.pecas === 1 ? ' peça' : ' peças')}</span></span></button>`;
     }
     if (ro) return '<span class="muted">—</span>';
-    const sug = s && s.tipo && s.classe && s.nps && rnzExiste(s.tipo, s.classe, s.nps);
-    return `<div class="rznm vz">${sug ? `<span class="muted">${esc(rnzTitulo(s))} (sugerido)</span>` : s ? '<span class="muted">flange · confira tipo, classe e NPS</span>' : '<span class="muted">sem norma</span>'}<button type="button" class="btn small${sug || s ? ' primary' : ''}" data-act="ri-rzabrir" data-key="${esc(k)}">${sug || s ? 'Medir cotas' : 'Medir pela norma'}</button></div>`;
+    const sug = s && rzA(s).existe(s);
+    return `<div class="rznm vz">${sug ? `<span class="muted">${esc(rnzTitulo(s))} (sugerido)</span>` : s ? `<span class="muted">${rzId(s) === RZ9_ID ? 'conexão · confira tipo e tamanho' : 'flange · confira tipo, classe e NPS'}</span>` : '<span class="muted">sem norma</span>'}<button type="button" class="btn small${sug || s ? ' primary' : ''}" data-act="ri-rzabrir" data-key="${esc(k)}">${sug || s ? 'Medir cotas' : 'Medir pela norma'}</button></div>`;
   }
   /* janela de medir as cotas de um lote */
   async function rnzModal(k) {
@@ -20032,15 +20144,15 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (!n) { toast('A tabela da norma não carregou. Recarregue a página.', true); return; }
     if (!RNZ.doc || Date.now() - RNZ.lido > 60000) await rnzLoad();
     const z0 = (rel.cn || {})[k], s0 = rnzSugere(x) || {};
-    const st = { sel: z0 ? Object.assign({}, z0.sel) : { tipo: s0.tipo || '', classe: s0.classe || '', nps: s0.nps || '' }, pecas: z0 ? z0.pecas : 2, med: {}, sit: {}, auto: !z0 && !!(s0.tipo || s0.classe || s0.nps), alt: null, iguais: true };
+    const st = { sel: z0 ? Object.assign({ norma: rzId(z0.sel) }, z0.sel) : { norma: rzId(s0), tipo: s0.tipo || '', classe: s0.classe || '', nps: s0.nps || '' }, pecas: z0 ? z0.pecas : 2, med: {}, sit: {}, auto: !z0 && !!(s0.tipo || s0.classe || s0.nps), alt: null, iguais: true };
     (z0 ? z0.cotas : []).forEach((c) => { st.med[c.col] = (c.medidas || []).slice(); if (c.sit) st.sit[c.col] = c.sit; });
     const lotId = (findRec('AV', k) || {}).id || k;
     const iguais = rel.lotes.filter((q) => q !== k && !(rel.cn || {})[q] && E.key(lotTxt(findRec('AV', q) || {})) === E.key(lotTxt(x || {})));
     const opt = (v, l, cur) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`;
     const cotasDe = () => rnzCotas(st.sel).map((c) => Object.assign(c, { medidas: Array.from({ length: st.pecas }, (_, i) => (st.med[c.col] || [])[i] || ''), sit: st.sit[c.col] || null }));
     const draw = () => {
-      const sel = st.sel, ok = sel.tipo && sel.classe && sel.nps && rnzExiste(sel.tipo, sel.classe, sel.nps), C = ok ? cotasDe() : [], conf = ok ? rnzConf(sel) : null;
-      const npsL = sel.classe ? rnzNpsDe(sel.classe, sel.tipo) : [];
+      const sel = st.sel, A = rzA(sel), ok = A.existe(sel), C = ok ? cotasDe() : [], conf = ok ? rnzConf(sel) : null;
+      const npsL = A.npsDe(sel);
       const fmt = (v) => (v === null || v === undefined || v === '' ? '—' : RN.fmt(+v));
       const row = (c) => {
         const r = RN.cota(c), na = c.sit === 'na', lim = RN.limites(c), aj = c.ajuste;
@@ -20054,14 +20166,14 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         return `<tr class="${na ? 'of' : r === 'rp' ? 'rp' : ''}${aj ? ' aj' : ''}"><td><input type="checkbox" data-rzna="${esc(c.col)}" ${na ? '' : 'checked'} ${ro ? 'disabled' : ''} aria-label="Medir ${esc(c.cod)}"></td><td class="cod">${esc(c.cod)}</td><td>${esc(c.desc)}${aj ? `<small class="rzajt">✎ alterada por ${esc(aj.nome)} · norma: ${esc(fmt(aj.nominal))}</small>` : c.nota ? `<small>${esc(c.nota)}</small>` : ''}</td><td class="num">${esc(fmt(c.nominal))}${c.criterio === 'min' ? ' <small>mín.</small>' : ''}</td><td>${esc(RN.textoTol(c))}${c.refTol ? `<small>${c.refTol === 'Qualidade' ? 'Qualidade' : '§ ' + esc(c.refTol)}</small>` : ''}</td><td class="muted">${lim ? esc(RN.faixa(c)) : 'você avalia'}</td>${ins}<td class="c">${res}</td><td class="c">${ro || !rnzPode() ? '' : `<button type="button" class="rzed" data-rzalt="${esc(c.col)}" title="Esta cota está errada? Alterar">✎</button>`}</td></tr>${altRow}`;
       };
       const tot = C.filter((c) => c.sit !== 'na'), nRp = tot.filter((c) => RN.cota(c) === 'rp'), nMed = tot.filter((c) => ['ap', 'rp'].includes(RN.cota(c))).length;
-      $('#rz-box').innerHTML = `<div class="rzsel"><label class="field"><span>Norma</span><input class="inp" value="ASME B16.5 · edição 2025" disabled></label>
-        <label class="field"><span>Tipo</span><select class="inp" data-rzs="tipo" ${ro ? 'disabled' : ''}>${opt('', 'escolha…', sel.tipo)}${rnzTipos().map((t) => opt(t, rnzTipoNome(t), sel.tipo)).join('')}</select></label>
-        <label class="field"><span>Classe</span><select class="inp" data-rzs="classe" ${ro ? 'disabled' : ''}>${opt('', '…', sel.classe)}${RNZ_CLASSES.map((c) => opt(c, c, sel.classe)).join('')}</select></label>
-        <label class="field"><span>NPS</span><select class="inp" data-rzs="nps" ${ro ? 'disabled' : ''}>${opt('', '…', sel.nps)}${npsL.map((p) => opt(p, p + '"', sel.nps)).join('')}</select></label>
-        <label class="field"><span>Face</span><input class="inp" value="RF · ${sel.classe && +sel.classe >= 400 ? '6,4' : '1,5'} mm" disabled></label>
+      $('#rz-box').innerHTML = `<div class="rzsel"><label class="field"><span>Norma</span><select class="inp" data-rzs="norma" ${ro ? 'disabled' : ''}>${Object.values(RZN).map((q) => opt(q.id, q.nome + ' · ' + q.grupo, A.id)).join('')}</select></label>
+        <label class="field"><span>Tipo</span><select class="inp" data-rzs="tipo" ${ro ? 'disabled' : ''}>${opt('', 'escolha…', sel.tipo)}${A.tipos().map((t) => opt(t, A.tipoNome(t), sel.tipo)).join('')}</select></label>
+        ${A.classe ? `<label class="field"><span>Classe</span><select class="inp" data-rzs="classe" ${ro ? 'disabled' : ''}>${opt('', '…', sel.classe)}${RNZ_CLASSES.map((c) => opt(c, c, sel.classe)).join('')}</select></label>` : ''}
+        <label class="field"><span>${A.classe ? 'NPS' : 'Tamanho (NPS)'}</span><select class="inp" data-rzs="nps" ${ro ? 'disabled' : ''}>${opt('', '…', sel.nps)}${npsL.map((p) => opt(p, A.rot(p, sel.tipo), sel.nps)).join('')}</select></label>
+        ${A.classe ? `<label class="field"><span>Face</span><input class="inp" value="RF · ${sel.classe && +sel.classe >= 400 ? '6,4' : '1,5'} mm" disabled></label>` : ''}
         <div class="field"><span>Peças medidas</span><div class="rzpc"><button type="button" class="btn small" data-rzp="-1" ${ro ? 'disabled' : ''}>−</button><b>${st.pecas}</b><button type="button" class="btn small" data-rzp="1" ${ro ? 'disabled' : ''}>+</button></div></div></div>
-        ${st.auto ? '<p class="rzauto">✓ Tipo, classe e NPS preenchidos pela descrição do lote. Confira antes de medir.</p>' : ''}
-        ${!ok ? `<div class="warnbox" style="margin:10px 0">${sel.tipo && sel.classe && sel.nps ? `A norma não tem ${esc(rnzTipoNome(sel.tipo))} de ${esc(sel.nps)}" na classe ${esc(sel.classe)}. Confira o pedido.` : 'Escolha o tipo, a classe e o NPS do flange.'}</div>`
+        ${st.auto ? `<p class="rzauto">✓ ${A.classe ? 'Tipo, classe e NPS preenchidos' : 'Tipo e tamanho preenchidos'} pela descrição do lote. Confira antes de medir.</p>` : ''}
+        ${!ok ? `<div class="warnbox" style="margin:10px 0">${A.classe ? (sel.tipo && sel.classe && sel.nps ? `A norma não tem ${esc(A.tipoNome(sel.tipo))} de ${esc(sel.nps)}" na classe ${esc(sel.classe)}. Confira o pedido.` : 'Escolha o tipo, a classe e o NPS do flange.') : (sel.tipo && sel.nps ? `A norma não tem ${esc(A.tipoNome(sel.tipo))} de ${esc(A.rot(sel.nps, sel.tipo))}. Confira o pedido.` : 'Escolha o tipo e o tamanho da conexão.')}</div>`
           : `<div class="rzconf">${conf ? `<span class="chip ok"><i>✓</i>Combinação conferida com a norma por ${esc(conf.nome)} em ${esc(dmy(conf.at))}</span>` : `<span class="chip warn"><i>!</i>Combinação ainda não conferida com a norma impressa</span>${ro || !rnzPode() ? '' : '<button type="button" class="btn small" id="rz-conf">✓ Conferi com a norma</button>'}`}</div>
           <div class="rztw"><table class="rzt"><thead><tr><th></th><th>Cota</th><th>O que medir</th><th class="num">Nominal</th><th>Tolerância</th><th>Aceito</th>${Array.from({ length: st.pecas }, (_, i) => `<th class="num">Peça ${i + 1}</th>`).join('')}<th class="c">Result.</th><th></th></tr></thead><tbody>${C.map(row).join('')}</tbody></table></div>`}
         <div class="rzft"><span><b>${nMed} de ${tot.length}</b> cotas medidas${nRp.length ? ` · <b class="tcrit">${nRp.length} RP</b> (${esc(nRp.map((c) => c.cod).join(', '))})` : ''}</span><span class="grow"></span>
@@ -20071,7 +20183,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     };
     const lerMed = () => { $$('#rz-box [data-rzc]').forEach((i) => { const col = i.dataset.rzc; (st.med[col] = st.med[col] || [])[+i.dataset.rzi] = i.value.trim(); }); };
     const wire = () => {
-      $$('#rz-box [data-rzs]').forEach((s) => { s.onchange = () => { lerMed(); st.sel[s.dataset.rzs] = s.value; st.auto = false; if (s.dataset.rzs !== 'nps' && st.sel.nps && !rnzNpsDe(st.sel.classe, st.sel.tipo).includes(st.sel.nps)) st.sel.nps = ''; draw(); }; });
+      $$('#rz-box [data-rzs]').forEach((s) => { s.onchange = () => { lerMed(); st.sel[s.dataset.rzs] = s.value; st.auto = false; if (s.dataset.rzs === 'norma') { st.sel.tipo = ''; st.sel.classe = ''; st.sel.nps = ''; st.med = {}; st.sit = {}; } if (s.dataset.rzs !== 'nps' && st.sel.nps && !rzA(st.sel).npsDe(st.sel).includes(st.sel.nps)) st.sel.nps = ''; draw(); }; });
       $$('#rz-box [data-rzp]').forEach((b) => { b.onclick = () => { lerMed(); st.pecas = Math.max(1, Math.min(10, st.pecas + +b.dataset.rzp)); draw(); }; });
       $$('#rz-box [data-rzna]').forEach((c) => { c.onchange = () => { lerMed(); if (c.checked) delete st.sit[c.dataset.rzna]; else st.sit[c.dataset.rzna] = 'na'; draw(); }; });
       $$('#rz-box [data-rzsit]').forEach((b) => { b.onclick = () => { lerMed(); st.sit[b.dataset.rzsit] = b.dataset.v; draw(); }; });
@@ -20098,12 +20210,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         const novo = { nominal: nn('#rz-an'), motivo: mot, nome: myPessoa() || DB.meName || '', at: Date.now(), off: false, norma: { nominal: base.nominal, tolSup: base.tolSup, tolInf: base.tolInf }, hist: (old.hist || []).concat([{ de: { nominal: c.nominal, tolSup: c.tolSup, tolInf: c.tolInf }, nominal: nn('#rz-an'), tolSup: nn('#rz-as'), tolInf: nn('#rz-ai'), motivo: mot, nome: myPessoa() || DB.meName || '', at: Date.now() }]).slice(-20) };
         if (c.criterio !== 'exato') { novo.tolSup = nn('#rz-as'); novo.tolInf = nn('#rz-ai'); }
         aok.disabled = true;
-        try { await DB.db.doc('rir/normas').merge({ aj: { [k2]: clean(novo) } }); RNZ.doc = null; await rnzLoad(); logEntry('RIR', 'normas', 'alterado', `ASME B16.5-2025 · ${rnzTitulo(st.sel)} · cota ${c.cod}: ${RN.fmt(c.nominal)} → ${RN.fmt(novo.nominal)} · ${mot}`, null); toast('Cota alterada. Vale para todos os RIRs a partir de agora.'); st.alt = null; draw(); }
+        try { await DB.db.doc('rir/normas').merge({ aj: { [k2]: clean(novo) } }); RNZ.doc = null; await rnzLoad(); logEntry('RIR', 'normas', 'alterado', `${rnzTitulo(st.sel)} · cota ${c.cod}: ${RN.fmt(c.nominal)} → ${RN.fmt(novo.nominal)} · ${mot}`, null); toast('Cota alterada. Vale para todos os RIRs a partir de agora.'); st.alt = null; draw(); }
         catch (err) { aok.disabled = false; toast('Não foi possível salvar: ' + ((err && (err.message || err.code)) || err), true); }
       };
       const cf = $('#rz-conf'); if (cf) cf.onclick = async () => {
         cf.disabled = true;
-        try { await DB.db.doc('rir/normas').merge({ conf: { [rnzKey(st.sel)]: { nome: myPessoa() || DB.meName || '', at: Date.now() } } }); RNZ.doc = null; await rnzLoad(); logEntry('RIR', 'normas', 'alterado', `ASME B16.5-2025 · ${rnzTitulo(st.sel)} conferida com a norma`, null); toast('Combinação marcada como conferida.'); draw(); }
+        try { await DB.db.doc('rir/normas').merge({ conf: { [rnzKey(st.sel)]: { nome: myPessoa() || DB.meName || '', at: Date.now() } } }); RNZ.doc = null; await rnzLoad(); logEntry('RIR', 'normas', 'alterado', `${rnzTitulo(st.sel)} conferida com a norma`, null); toast('Combinação marcada como conferida.'); draw(); }
         catch (err) { cf.disabled = false; toast('Não foi possível salvar: ' + ((err && (err.message || err.code)) || err), true); }
       };
       const ig = $('#rz-ig'); if (ig) ig.onchange = () => { st.iguais = ig.checked; };
@@ -20111,8 +20223,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const okb = $('#rz-ok'); if (okb) okb.onclick = () => {
         lerMed(); const r = RI.ed.rel; r.cn = r.cn || {};
         const cs = cotasDe().map((c) => { const o = Object.assign({}, c); delete o.ajuste; if (c.ajuste) o.ajustada = { nome: c.ajuste.nome, motivo: c.ajuste.motivo, norma: c.ajuste.nominal }; return clean(o); });
-        r.cn[k] = { norma: RNZ_ID, sel: Object.assign({}, st.sel), pecas: st.pecas, cotas: cs, at: Date.now(), by: myPessoa() || DB.meName || '' };
-        if (st.iguais && iguais.length) iguais.forEach((q) => { r.cn[q] = { norma: RNZ_ID, sel: Object.assign({}, st.sel), pecas: st.pecas, cotas: cotasDe().map((c) => { const o = Object.assign({}, c, { medidas: Array(st.pecas).fill(''), sit: c.sit === 'na' ? 'na' : null }); delete o.ajuste; return clean(o); }), at: Date.now(), by: myPessoa() || DB.meName || '' }; });
+        r.cn[k] = { norma: rzId(st.sel), sel: Object.assign({}, st.sel), pecas: st.pecas, cotas: cs, at: Date.now(), by: myPessoa() || DB.meName || '' };
+        if (st.iguais && iguais.length) iguais.forEach((q) => { r.cn[q] = { norma: rzId(st.sel), sel: Object.assign({}, st.sel), pecas: st.pecas, cotas: cotasDe().map((c) => { const o = Object.assign({}, c, { medidas: Array(st.pecas).fill(''), sit: c.sit === 'na' ? 'na' : null }); delete o.ajuste; return clean(o); }), at: Date.now(), by: myPessoa() || DB.meName || '' }; });
         riAgendar(); closeLayer(); riRender();
         const o = rnzRes(r, k); toast(o && o.rp ? `${lotId}: ${o.rp} cota(s) fora da tolerância · o lote fica sugerido como Reprovado.` : 'Cotas salvas no RIR.');
       };
@@ -20123,46 +20235,47 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   /* ---------- Normas (Configurações e Área do Inspetor): a tabela da norma, conferir e alterar ---------- */
   function rnzTabela(host, st) {
-    const n = rnzNorma(); if (!n) { host.innerHTML = '<div class="warnbox">A tabela da norma não carregou.</div>'; return; }
-    st.tipo = st.tipo || 'WN'; st.classe = st.classe || '150'; st.f = st.f || 'todas';
+    st.norma = RZN[st.norma] ? st.norma : RNZ_ID; const A = RZN[st.norma], n = A.n(); if (!n) { host.innerHTML = '<div class="warnbox">A tabela da norma não carregou.</div>'; return; }
+    if (!A.tipos().includes(st.tipo)) st.tipo = A.tipos()[0]; st.classe = st.classe || '150'; st.f = st.f || 'todas';
+    const mk = (p) => (A.classe ? { tipo: st.tipo, classe: st.classe, nps: p } : { norma: A.id, tipo: st.tipo, nps: p });   /* v268: várias normas */
     const doc = rnzDoc(), aj = doc.aj || {}, conf = doc.conf || {};
-    const P = Object.keys(n.dados[st.classe] || {}).filter((p) => rnzExiste(st.tipo, st.classe, p)).sort((a, b) => RN.tamanho(a) - RN.tamanho(b));
-    const pRef = sel0 => P.includes(sel0) ? sel0 : P[Math.min(P.length - 1, 5)], refN = P.length ? pRef(st.nps) : '', base = P.length ? rnzCotas({ tipo: st.tipo, classe: st.classe, nps: refN }) : [];
-    const sit = (p) => { const k = rnzKey({ tipo: st.tipo, classe: st.classe, nps: p }); return Object.keys(aj).some((q) => q.startsWith(k + '|') && !aj[q].off) ? 'al' : conf[k] ? 'ok' : 'no'; };
+    const P = A.classe ? Object.keys(n.dados[st.classe] || {}).filter((p) => rnzExiste(st.tipo, st.classe, p)).sort((a, b) => RN.tamanho(a) - RN.tamanho(b)) : A.npsDe({ tipo: st.tipo });
+    const pRef = sel0 => P.includes(sel0) ? sel0 : P[Math.min(P.length - 1, 5)], refN = P.length ? pRef(st.nps) : '', base = (P.length ? rnzCotas(mk(refN)) : []).filter((c) => !c.editavel || c.nominal !== null);
+    const sit = (p) => { const k = rnzKey(mk(p)); return Object.keys(aj).some((q) => q.startsWith(k + '|') && !aj[q].off) ? 'al' : conf[k] ? 'ok' : 'no'; };
     const L = P.filter((p) => st.f === 'todas' || (st.f === 'nao' && sit(p) === 'no') || (st.f === 'conf' && sit(p) === 'ok') || (st.f === 'alt' && sit(p) === 'al'));
-    const nConf = Object.keys(conf).filter((k) => k.startsWith(RNZ_ID + '|')).length, nAlt = Object.keys(aj).filter((k) => !aj[k].off).length;
+    const nConf = Object.keys(conf).filter((k) => k.startsWith(A.id + '|')).length, nAlt = Object.keys(aj).filter((k) => k.startsWith(A.id + '|') && !aj[k].off).length;
     const ST = { ok: '<span class="chip ok"><i>✓</i>conferida</span>', al: '<span class="chip warn"><i>✎</i>alterada</span>', no: '<span class="chip off">não conferida</span>' };
-    const cel = (p, c) => { const reg = rnzCotas({ tipo: st.tipo, classe: st.classe, nps: p }).find((q) => q.col === c.col); if (!reg) return '<td class="num muted">—</td>'; const v = reg.nominal; return `<td class="num${reg.ajuste ? ' alt' : ''}" title="${reg.ajuste ? 'alterada por ' + esc(reg.ajuste.nome) + ' · norma: ' + esc(RN.fmt(reg.ajuste.nominal)) : ''}">${v === null ? '—' : esc(c.col === 'dF' ? RN.fmt(v) : RN.fmt(v))}</td>`; };
-    const sel = st.nps && P.includes(st.nps) ? st.nps : null, sc = sel ? rnzCotas({ tipo: st.tipo, classe: st.classe, nps: sel }) : [], scK = sel ? rnzKey({ tipo: st.tipo, classe: st.classe, nps: sel }) : '';
-    host.innerHTML = `<div class="nzg"><div class="nzc"><div class="nzh"><b class="nzt">ASME B16.5-2025</b>
-      <label class="field"><span>Tipo</span><select class="inp" data-nz="tipo">${rnzTipos().map((t) => `<option value="${t}"${t === st.tipo ? ' selected' : ''}>${esc(rnzTipoNome(t))}</option>`).join('')}</select></label>
-      <label class="field"><span>Classe</span><select class="inp" data-nz="classe">${RNZ_CLASSES.map((c) => `<option${c === st.classe ? ' selected' : ''}>${c}</option>`).join('')}</select></label>
+    const cel = (p, c) => { const reg = rnzCotas(mk(p)).find((q) => q.col === c.col); if (!reg) return '<td class="num muted">—</td>'; const v = reg.nominal; return `<td class="num${reg.ajuste ? ' alt' : ''}" title="${reg.ajuste ? 'alterada por ' + esc(reg.ajuste.nome) + ' · norma: ' + esc(RN.fmt(reg.ajuste.nominal)) : ''}">${v === null ? '—' : esc(c.col === 'dF' ? RN.fmt(v) : RN.fmt(v))}</td>`; };
+    const sel = st.nps && P.includes(st.nps) ? st.nps : null, sc = sel ? rnzCotas(mk(sel)) : [], scK = sel ? rnzKey(mk(sel)) : '';
+    host.innerHTML = `<div class="nzg"><div class="nzc"><div class="nzh"><label class="field"><span>Norma</span><select class="inp" data-nz="norma">${Object.values(RZN).map((q) => `<option value="${q.id}"${q.id === A.id ? ' selected' : ''}>${esc(q.nome + ' · ' + q.grupo)}</option>`).join('')}</select></label>
+      <label class="field"><span>Tipo</span><select class="inp" data-nz="tipo">${A.tipos().map((t) => `<option value="${t}"${t === st.tipo ? ' selected' : ''}>${esc(A.tipoNome(t))}</option>`).join('')}</select></label>
+      ${A.classe ? `<label class="field"><span>Classe</span><select class="inp" data-nz="classe">${RNZ_CLASSES.map((c) => `<option${c === st.classe ? ' selected' : ''}>${c}</option>`).join('')}</select></label>` : ''}
       <span class="grow"></span><span class="muted">${nConf === 1 ? '1 combinação conferida' : nConf + ' combinações conferidas'} · ${nAlt === 1 ? '1 cota alterada' : nAlt + ' cotas alteradas'} · valores em mm · passe o mouse no código da cota para ver o nome</span></div>
-      <div class="nzf">${[['todas', 'Todas'], ['nao', 'Não conferidas'], ['conf', 'Conferidas'], ['alt', 'Alteradas']].map(([k, l]) => `<button type="button" class="chip2${st.f === k ? ' on' : ''}" data-nzf="${k}">${l}</button>`).join('')}<span class="grow"></span><span class="muted">Fonte: tabelas 4, 7 a 22 e seção 7 da norma</span></div>
-      <div class="nztw"><table class="nzt2"><thead><tr><th>NPS</th>${base.map((c) => `<th class="num" title="${esc(c.desc)}">${esc(c.cod)}</th>`).join('')}<th>Situação</th></tr>
-        <tr class="tol"><td title="A tolerância muda com o tamanho: esta linha mostra a do NPS escolhido">tolerância ${esc(refN)}"</td>${base.map((c) => `<td class="num">${esc(RN.textoTol(c))}</td>`).join('')}<td></td></tr></thead>
-        <tbody>${L.map((p) => `<tr class="${p === sel ? 'sel' : ''}" data-nzp="${esc(p)}" tabindex="0"><td class="nps">${esc(p)}"</td>${base.map((c) => cel(p, c)).join('')}<td>${ST[sit(p)]}</td></tr>`).join('') || `<tr><td colspan="${base.length + 2}" class="muted">Nenhuma combinação neste filtro.</td></tr>`}</tbody></table></div></div>
-      <div class="nzc nzd">${sel ? `<h4>Combinação escolhida</h4><div class="nztt"><b>${esc(st.tipo)} ${esc(sel)}" · Classe ${esc(st.classe)}</b></div>
+      <div class="nzf">${[['todas', 'Todas'], ['nao', 'Não conferidas'], ['conf', 'Conferidas'], ['alt', 'Alteradas']].map(([k, l]) => `<button type="button" class="chip2${st.f === k ? ' on' : ''}" data-nzf="${k}">${l}</button>`).join('')}<span class="grow"></span><span class="muted">Fonte: ${esc(A.fonte)}</span></div>
+      <div class="nztw"><table class="nzt2"><thead><tr><th>${A.classe ? 'NPS' : 'Tamanho'}</th>${base.map((c) => `<th class="num" title="${esc(c.desc)}">${esc(c.cod)}</th>`).join('')}<th>Situação</th></tr>
+        <tr class="tol"><td title="A tolerância muda com o tamanho: esta linha mostra a do NPS escolhido">tolerância ${esc(A.rot(refN, st.tipo))}</td>${base.map((c) => `<td class="num">${esc(RN.textoTol(c))}</td>`).join('')}<td></td></tr></thead>
+        <tbody>${L.map((p) => `<tr class="${p === sel ? 'sel' : ''}" data-nzp="${esc(p)}" tabindex="0"><td class="nps">${esc(A.rot(p, st.tipo))}</td>${base.map((c) => cel(p, c)).join('')}<td>${ST[sit(p)]}</td></tr>`).join('') || `<tr><td colspan="${base.length + 2}" class="muted">Nenhuma combinação neste filtro.</td></tr>`}</tbody></table></div></div>
+      <div class="nzc nzd">${sel ? `<h4>Combinação escolhida</h4><div class="nztt"><b>${esc(A.curtoSel(mk(sel)))}</b></div>
         ${conf[scK] ? `<span class="chip ok"><i>✓</i>Conferida por ${esc(conf[scK].nome)} em ${esc(dmy(conf[scK].at))}</span>` : '<span class="chip off">não conferida</span>'}
         ${sc.map((c) => { const a = aj[scK + '|' + c.col]; return `<div class="nzcr${c.ajuste ? ' al' : ''}"><span class="c">${esc(c.cod)}</span><span class="d">${esc(c.desc)}<small>${esc(RN.textoTol(c))}</small></span><span class="v">${esc(RN.fmt(c.nominal))}</span>
           ${c.ajuste ? `<div class="nzh2"><b>✎ Alterada por ${esc(c.ajuste.nome)} · ${esc(dmy(c.ajuste.at))}</b><span>Norma: ${esc(RN.fmt(c.ajuste.nominal))} · ${esc(RN.textoTol(Object.assign({}, c, c.ajuste)))}</span><span>Motivo: “${esc(c.ajuste.motivo)}”</span>${(a && a.hist && a.hist.length > 1) ? `<span>${a.hist.length} alterações nesta cota</span>` : ''}${bkPode() ? `<button type="button" class="btn small" data-nzvolta="${esc(c.col)}">Voltar ao valor da norma</button>` : ''}</div>` : ''}</div>`; }).join('')}
         ${rnzPode() ? `<div class="formfoot" style="justify-content:flex-start">${conf[scK] ? '' : '<button class="btn primary" type="button" data-nzconf="1">✓ Conferi esta combinação com a norma</button>'}</div><p class="muted" style="margin:0;font-size:12px">Para alterar uma cota, use o ✎ na janela de medir do RIR. Toda mudança fica com nome, data e motivo; voltar ao valor da norma é só para administrador.</p>` : '<p class="muted" style="margin:0;font-size:12px">Só consulta.</p>'}`
         : '<h4>Combinação escolhida</h4><p class="muted" style="margin:0">Clique numa linha da tabela para ver as cotas, quem conferiu e o que foi alterado.</p>'}</div></div>`;
-    $$('[data-nz]', host).forEach((s) => { s.onchange = () => { st[s.dataset.nz] = s.value; st.nps = null; rnzTabela(host, st); }; });
+    $$('[data-nz]', host).forEach((s) => { s.onchange = () => { st[s.dataset.nz] = s.value; st.nps = null; if (s.dataset.nz === 'norma') st.tipo = null; rnzTabela(host, st); }; });
     $$('[data-nzf]', host).forEach((b) => { b.onclick = () => { st.f = b.dataset.nzf; rnzTabela(host, st); }; });
     $$('[data-nzp]', host).forEach((tr) => { tr.onclick = () => { st.nps = tr.dataset.nzp; rnzTabela(host, st); }; tr.onkeydown = (e) => { if (e.key === 'Enter') tr.click(); }; });
-    const cf = $('[data-nzconf]', host); if (cf) cf.onclick = async () => { cf.disabled = true; try { await DB.db.doc('rir/normas').merge({ conf: { [scK]: { nome: myPessoa() || DB.meName || '', at: Date.now() } } }); await rnzLoad(); logEntry('RIR', 'normas', 'alterado', `ASME B16.5-2025 · ${st.tipo} ${sel}" · ${st.classe} conferida com a norma`, null); toast('Combinação marcada como conferida.'); rnzTabela(host, st); } catch (e) { cf.disabled = false; toast('Não foi possível salvar: ' + ((e && (e.message || e.code)) || e), true); } };
-    $$('[data-nzvolta]', host).forEach((b) => { b.onclick = () => confirmBox('Voltar ao valor da norma', 'A cota volta ao valor da norma para todos os RIRs a partir de agora. O histórico da alteração fica guardado.', 'Voltar', async () => { const k2 = scK + '|' + b.dataset.nzvolta; try { await DB.db.doc('rir/normas').merge({ aj: { [k2]: { off: true, offNome: myPessoa() || DB.meName || '', offAt: Date.now() } } }); await rnzLoad(); logEntry('RIR', 'normas', 'alterado', `ASME B16.5-2025 · ${k2.split('|').slice(1).join(' · ')}: voltou ao valor da norma`, null); toast('A cota voltou ao valor da norma.'); } catch (e) { toast('Não foi possível salvar: ' + ((e && (e.message || e.code)) || e), true); } }); });
+    const cf = $('[data-nzconf]', host); if (cf) cf.onclick = async () => { cf.disabled = true; try { await DB.db.doc('rir/normas').merge({ conf: { [scK]: { nome: myPessoa() || DB.meName || '', at: Date.now() } } }); await rnzLoad(); logEntry('RIR', 'normas', 'alterado', `${A.nome} · ${A.curtoSel(mk(sel))} conferida com a norma`, null); toast('Combinação marcada como conferida.'); rnzTabela(host, st); } catch (e) { cf.disabled = false; toast('Não foi possível salvar: ' + ((e && (e.message || e.code)) || e), true); } };
+    $$('[data-nzvolta]', host).forEach((b) => { b.onclick = () => confirmBox('Voltar ao valor da norma', 'A cota volta ao valor da norma para todos os RIRs a partir de agora. O histórico da alteração fica guardado.', 'Voltar', async () => { const k2 = scK + '|' + b.dataset.nzvolta; try { await DB.db.doc('rir/normas').merge({ aj: { [k2]: { off: true, offNome: myPessoa() || DB.meName || '', offAt: Date.now() } } }); await rnzLoad(); logEntry('RIR', 'normas', 'alterado', `${A.nome} · ${k2.split('|').slice(1).join(' · ')}: voltou ao valor da norma`, null); toast('A cota voltou ao valor da norma.'); } catch (e) { toast('Não foi possível salvar: ' + ((e && (e.message || e.code)) || e), true); } }); });
   }
   async function rnzNormasModal() {
     await rnzLoad();
-    openModal('Normas · ASME B16.5-2025', '<div id="nz-host"></div>');
-    const md = $('#layer .modal'); if (md) md.classList.add('wide', 'nzmodal');
+    openModal('Normas técnicas', '<div id="nz-host"></div>');
+    const md = $('#layer .modal'); if (md) { md.classList.add('wide', 'nzmodal', 'nzfull'); const h = md.querySelector('h2'); if (h) h.insertAdjacentHTML('afterbegin', '<button class="btn nzvoltar" type="button" data-act="close" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:16px;height:16px"><path d="M15 18l-6-6 6-6"/></svg>Voltar</button>'); }   /* v267: tela inteira com Voltar */
     rnzTabela($('#nz-host'), RNZ.st = RNZ.st || {});
   }
   function rnzPrint(rel, lotId, L) {
     const ks = rel.lotes.filter((k) => rnzRes(rel, k)); if (!ks.length) return '';
-    return `<div class="sec"><div class="sh">${L('Cotas pela norma')} · ASME B16.5-2025 <span>${L('medidas em mm')}</span></div>${ks.map((k) => { const z = rel.cn[k], pc = z.pecas || 1;
+    return `<div class="sec"><div class="sh">${L('Cotas pela norma')} <span>${L('medidas em mm')}</span></div>${ks.map((k) => { const z = rel.cn[k], pc = z.pecas || 1;
       return `<div class="fsub"><b>${esc(lotId(k))}</b><span>${esc(rnzTitulo(z.sel))}</span><span class="n">${esc(rnzRes(rel, k).rp ? rnzRes(rel, k).rp + ' RP' : 'todas AP')}</span></div><table><tr><td class="k" style="width:auto">${L('Cota')}</td><td class="k" style="width:auto">${L('Nominal')}</td><td class="k" style="width:auto">${L('Tolerância')}</td>${Array.from({ length: pc }, (_, i) => `<td class="k" style="width:auto;text-align:center">${L('Peça')} ${i + 1}</td>`).join('')}<td class="k" style="width:auto;text-align:center">${L('Resultado')}</td></tr>
         ${z.cotas.map((c) => { const r = RN.cota(c); return `<tr><td>${esc(c.cod)} · ${esc(c.desc)}${c.ajustada ? ' *' : ''}</td><td>${esc(RN.fmt(c.nominal))}</td><td>${esc(RN.textoTol(c))}</td>${Array.from({ length: pc }, (_, i) => `<td style="text-align:center">${esc((c.medidas || [])[i] || '—')}</td>`).join('')}<td style="text-align:center"><b${r === 'rp' ? ' style="color:#b3261e"' : ''}>${r === 'na' ? 'N/A' : r === 'ap' ? 'AP' : r === 'rp' ? 'RP' : '—'}</b></td></tr>`; }).join('')}</table>${z.cotas.some((c) => c.ajustada) ? `<div class="fsub" style="background:none;font-size:7.6pt">* ${esc(z.cotas.filter((c) => c.ajustada).map((c) => `${c.cod}: alterada pela Qualidade (${c.ajustada.nome}; norma ${RN.fmt(c.ajustada.norma)}) · ${c.ajustada.motivo}`).join(' · '))}</div>` : ''}`; }).join('')}</div>`;
   }
@@ -20207,7 +20320,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     };
     const secNorma = secs.find((sc) => rel.itens.some((it) => it.sec === sc && it.med)) || secs[secs.length - 1];   /* v259: cotas pela norma (flanges) */
     const temNorma = rel.lotes.some((k) => (rel.cn || {})[k] || rnzSugere(findRec('AV', k)));
-    const normaRow = temNorma ? `<tr class="rdr rznrow"><th scope="row" class="rdi"><span><b>Cotas pela norma</b></span><small>a Central traz o nominal e a tolerância da ASME B16.5-2025; você digita só o medido</small><button type="button" class="linkbtn rzver" data-act="ri-rznormas">Ver a norma</button></th>${cols.map((k) => `<td class="rdc">${rnzCell(rel, k, RI.ed.ro)}</td>`).join('')}</tr>` : '';
+    const normaRow = temNorma ? `<tr class="rdr rznrow"><th scope="row" class="rdi"><span><b>Cotas pela norma</b></span><small>a Central traz o nominal e a tolerância da norma (ASME B16.5 flanges · ASME B16.9 conexões); você digita só o medido</small><button type="button" class="linkbtn rzver" data-act="ri-rznormas">Ver a norma</button></th>${cols.map((k) => `<td class="rdc">${rnzCell(rel, k, RI.ed.ro)}</td>`).join('')}</tr>` : '';
     const lotHead = (k) => { const x = findRec('AV', k); return `<th class="rdlh"><b>${esc(lotId(k))}</b>${x ? `<span>${esc(lotTxt(x))}</span><small>${esc([E.filled(x.corrida) ? 'corrida ' + x.corrida : 'sem corrida', x.quant != null && x.quant !== '' ? x.quant + ' ' + (x.und || '') : '', E.filled(x.pc) ? 'PC ' + x.pc : ''].filter(Boolean).join(' · '))}</small>` : ''}${x && semCert(x) ? '<i class="rdsc">sem certificado</i>' : ''}</th>`; };
     const tabela = `<div class="rdtw"><table class="rdt" style="--n:${nL}"><colgroup><col class="ci">${cols.map(() => '<col>').join('')}</colgroup>
       <thead><tr><th class="rdih">Item do checklist</th>${cols.map(lotHead).join('')}</tr></thead>
@@ -20482,7 +20595,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       .tri{white-space:nowrap}.bx{display:inline-block;width:3.8mm;height:3.8mm;border:1.5px solid #000;border-radius:.6mm;margin-right:.8mm;vertical-align:-.8mm;background:#fff}.op{margin:0 1.1mm;font-size:8pt}
       .ln{display:inline-block;border-bottom:1px solid #444;width:20mm;height:4.2mm}.med{font-size:7.6pt;color:#444;margin-bottom:.8mm}.nt{color:#777;font-size:7.2pt;margin-left:1.5mm}
       .lt{width:31mm}.ln.lot{display:block;width:auto;margin:1.5mm 1mm 0;height:5mm}td.vz{height:7.2mm}`;   /* v77: linha da corrida (v74) cabendo em uma página */
-    return relDocHTML({ titulo: 'RIR-folha-caneta', cor: '#000', nome: 'RELATÓRIO DE INSPEÇÃO DE RECEBIMENTO', sub: 'Folha para anotar à caneta · depois passar para a Central', num: 'RIR',
+    return relDocHTML({ titulo: 'RIR-folha-caneta', cor: '#000', nome: 'RELATÓRIO DE INSPEÇÃO DE RECEBIMENTO', sub: 'Relatório manual · depois passar para a Central', num: 'RIR',
       linhas: '<div><span>Data</span><b>____/____/______</b></div>', corpo,
       aprov: '<div class="sec"><table class="apv"><tr><td class="k">Assinatura do inspetor</td><td><span class="ass"></span></td><td class="k" style="width:30mm">Passado para a Central em</td><td style="width:30mm">____/____/______</td></tr></table></div>',
       form: 'RIR', rodape: 'Aços Vital · Qualidade · Folha de anotação do RIR', rodNum: '', extra });
@@ -27560,7 +27673,7 @@ ${trGuil(W, H, M, B)}
   $$('#nav a').forEach((a) => { if (a.dataset.v === navOf(S.view)) a.setAttribute('aria-current', 'page'); });
   setInterval(() => { if (S.model && E.todaySerial() !== S.today) scheduleRebuild(); else refreshBanner(); }, 60000);
   boot();
-  window.__CQ = { S, DB, go, openRecord, lotSt, RI, T: { pubUrl, newToken, qrSvg, bdParte: (d, b, n) => bdParte(d, b, n), bdLista: () => bdLista(), cqCards: () => cqCards(), CQF, cqWsAcao: (k, v) => cqWsAcao(k, v), cqProd: (c) => cqProd(c), entDrawer, nfeFornCnpj, entPorCnpj, entPorRaiz, cqAbrirTeste: (k) => cqAbrir(cqFind(k)), abaEstado: () => abaEstado(), nomeArq, relEn, rcEn, avFind, normLotes, avIdFmt, caseVal, nomeProprio, listNorm, cqPlano, iqCalc, fornSit, cqConcluir, cqResumoDoc, cqApp, cqFind, lotCertAviso, numMax, insImpPend, nextRnc, nextRncc, createRecord, updateRecord, deleteRecord, addDecisions, addInsEvent, FT, docMatch, docList, entResolve, entPropagate, saveEnt, pesPropagate, corrGet, corrId, rncFotos, findRec, related, destDialog, cfgSeed } };
+  window.__CQ = { S, DB, go, openRecord, lotSt, RI, rnzSugere, T: { pubUrl, newToken, qrSvg, bdParte: (d, b, n) => bdParte(d, b, n), bdLista: () => bdLista(), cqCards: () => cqCards(), CQF, cqWsAcao: (k, v) => cqWsAcao(k, v), cqProd: (c) => cqProd(c), entDrawer, nfeFornCnpj, entPorCnpj, entPorRaiz, cqAbrirTeste: (k) => cqAbrir(cqFind(k)), abaEstado: () => abaEstado(), nomeArq, relEn, rcEn, avFind, normLotes, avIdFmt, caseVal, nomeProprio, listNorm, cqPlano, iqCalc, fornSit, cqConcluir, cqResumoDoc, cqApp, cqFind, lotCertAviso, numMax, insImpPend, nextRnc, nextRncc, createRecord, updateRecord, deleteRecord, addDecisions, addInsEvent, FT, docMatch, docList, entResolve, entPropagate, saveEnt, pesPropagate, corrGet, corrId, rncFotos, findRec, related, destDialog, cfgSeed } };
 })();
 
 </script>
