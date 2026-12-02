@@ -2545,6 +2545,8 @@ table.t tbody tr.sel td { background: color-mix(in srgb, var(--rif) 9%, var(--su
 .tbhd .br b { font: 700 25px/1 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tbhd .br small { font: 500 14.5px/1.2 var(--f-body); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tbhd .rt { display: flex; align-items: center; gap: 12px; flex: none; }
+.tbhd .tbtema { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.04); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; flex: none; }
+.tbhd .tbtema:hover { background: rgba(255,255,255,.12); } .tbhd .tbtema svg { width: 19px; height: 19px; }
 .tbhd .swbtn { height: 48px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font: 600 16px var(--f-body); cursor: pointer; white-space: nowrap; }
 .tbhd .tbon { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 20px; font: 600 15px var(--f-body); white-space: nowrap; }
 .tbhd .tbon i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; }
@@ -6718,7 +6720,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 272; window.CQ_V = APP_V;
+    const APP_V = 273; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -26958,7 +26960,7 @@ ${trGuil(W, H, M, B)}
     const on = tbOn(), home = S.view === 'tabhome', volta = S.view !== 'rirtab' && ['rnctab', 'riftab', 'manual', 'trein', 'mapa3d'].includes(S.view) && viewOk('rirtab');   /* v270: sem "Trocar ferramenta"; nas outras ferramentas, volta ao RIR */
     if (!home) sub = 'Área do Inspetor' + (sub ? ' · ' + sub : '');   /* v255: a versão do inspetor (antes "tablet") */
     return `<div class="tbhd"><button type="button" class="br" ${tbOnly() ? 'tabindex="-1" style="cursor:default"' : 'data-act="tb-sair" title="Voltar à Central"'}><img class="tblg" src="logo-branco.svg" alt="Aços Vital"><span class="ic" aria-hidden="true">CQ<i></i></span><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>
-      <div class="rt">${volta ? '<button type="button" class="swbtn" data-act="tb-rir">‹ Voltar<span class="lg"> ao RIR</span></button>' : ''}<span class="tbon ${on ? 'on' : 'off'}" id="tb-net" data-act="tb-reconn" title="Tocar para tentar de novo"><i></i>${on ? 'Conectado' : tbOffTxt()}</span><span class="nm">${esc(myPessoa() || DB.meName || '')}</span><button type="button" class="tbme" data-act="tb-conta" title="Sua conta" aria-label="Sua conta">${esc(tbIni())}</button></div></div>`;
+      <div class="rt">${volta ? '<button type="button" class="swbtn" data-act="tb-rir">‹ Voltar<span class="lg"> ao RIR</span></button>' : ''}${tbTemaBtn()}<span class="tbon ${on ? 'on' : 'off'}" id="tb-net" data-act="tb-reconn" title="Tocar para tentar de novo"><i></i>${on ? 'Conectado' : tbOffTxt()}</span><span class="nm">${esc(myPessoa() || DB.meName || '')}</span><button type="button" class="tbme" data-act="tb-conta" title="Sua conta" aria-label="Sua conta">${esc(tbIni())}</button></div></div>`;
   }
   /* rodapé do tablet: os botões grandes do lado direito ficam do mesmo tamanho (o do texto maior manda) */
   function tbFootEq(root) {
@@ -26972,6 +26974,7 @@ ${trGuil(W, H, M, B)}
   }
   /* tema do tablet: claro de fábrica; escuro é escolha de cada tablet (fica no aparelho) */
   const tabTema = () => (lsGet('cq-tab-tema', 'claro') === 'escuro' ? 'escuro' : 'claro');
+  const tbTemaBtn = () => { const d = tabTema() === 'escuro'; return `<button type="button" class="tbtema" data-act="tb-tema" data-key="${d ? 'claro' : 'escuro'}" title="${d ? 'Versão branca' : 'Versão preta'}" aria-label="${d ? 'Mudar para a versão branca' : 'Mudar para a versão preta'}">${AV_ICO[d ? 'sun' : 'moon']}</button>`; };   /* v273: lua/sol na faixa da Área do Inspetor (vale só neste aparelho) */
 
   /* ================= INÍCIO DO TABLET (#tabhome, P11) =================
      Para o inspetor com duas ou mais ferramentas: o que fazer agora (RIR, RIF, NCF), a fila (mais antigo primeiro),
@@ -27350,7 +27353,7 @@ ${trGuil(W, H, M, B)}
       }, !sim);
       return true;
     }
-    if (a === 'tb-tema') { lsSet('cq-tab-tema', key === 'escuro' ? 'escuro' : 'claro'); applyTheme(); $$('[data-act="tb-tema"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === tabTema()))); return true; }
+    if (a === 'tb-tema') { lsSet('cq-tab-tema', key === 'escuro' ? 'escuro' : 'claro'); applyTheme(); $$('.tbtema').forEach((b) => { b.outerHTML = tbTemaBtn(); }); $$('[data-act="tb-tema"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === tabTema()))); return true; }
     if (a === 'tb-conta') { tbConta(); return true; }
     if (a === 'tb-ir') { closeLayer(); if (key === 'central') go(firstView() || 'painel'); else go(key); return true; }
     if (a === 'tb-pc') { tbPedirCorr(key); return true; }
