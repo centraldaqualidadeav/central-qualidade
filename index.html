@@ -941,6 +941,7 @@ body.cq-wp .vhead h1 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0
 .rtorgs { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
 .rttags { margin-top: 5px; }   /* v248: tags na ordem RT */
 .rtorg { display: inline-flex; align-items: center; font: 600 11px/1.5 var(--f-body); border-radius: 5px; padding: 0 7px; border: 1px solid color-mix(in srgb, var(--k) 35%, transparent); color: var(--k); background: color-mix(in srgb, var(--k) 9%, transparent); white-space: nowrap; }
+.rtorg.rt-nova { --k: var(--av-lar, #e74516); }   /* v283 */
 .rtorg.rt-rir { --k: var(--rir); } .rtorg.rt-ncc { --k: var(--rncc); } .rtorg.rt-av { --k: var(--ink-3); } .rtorg.rt-prev { --k: var(--ret); } .rtorg.rt-def { --k: var(--crit); }
 .view > .seg.rtsub { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-self: stretch; width: 100%; } .rtsub button { text-align: center; }
 .rtsub small { font: 500 11.5px var(--f-mono); opacity: .75; margin-left: 3px; }
@@ -2879,7 +2880,7 @@ body.tbmini .ncsteps > * { font-size: 0; justify-content: center; padding: 0; }
 .tbw .btn.rirb, .tbw .thtask .btn.big { background: #e74516; border-color: #e74516; color: #fff; }
 .tbw.tbw .tbcard.tbret .ch.ch { border-bottom-color: var(--ret); } .tbw.tbw .tbcard.tbret .ch .cnt.cnt { background: var(--ret); }   /* retrabalho continua com a cor do módulo (índigo) */
 .tbw .btn.rirb:disabled { background: var(--sunken); border-color: var(--line-2); color: var(--ink-3); }
-body.tabmode [data-act="ri-print"] { display: none !important; }   /* v274: imprimir só na Central */
+body.tabmode:not(.rirc) [data-act="ri-print"] { display: none !important; }   /* v274: imprimir só na Central · v280: o RIR aberto pelo menu da Central (body.rirc) imprime */
 .rdesk .rdt td.rdc.rdfal { background: color-mix(in srgb, var(--crit) 16%, var(--surface)) !important; box-shadow: inset 0 0 0 2px var(--crit) !important; }   /* v277 */
 .rifalta { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 6px; } .rifalta li::marker { color: var(--crit); }
 .rirb[aria-disabled="true"] { background: var(--sunken); border-color: var(--line-2); color: var(--ink-3); }
@@ -2988,6 +2989,16 @@ body.rdmini .rdesk .rdgrid { grid-template-columns: minmax(0, 1fr) 64px; }
 .rdesk .rdt tr.rds > td.rdsl { background: var(--sunken); padding: 0; }
 .rdesk .rdt tr.rds > th.rdsth { padding: 5px 0; white-space: normal; position: sticky; left: 0; z-index: 4; background: var(--sunken); } .rdesk .rdt tr.rds .rdsh { flex-wrap: wrap; row-gap: 4px; }
 .rdesk .rdt tbody th.rdi, .rdesk .rdt thead th.rdih { padding-left: 16px; } .rdesk .rdsh { padding-left: 16px; }   /* v278: textos da coluna dos itens alinhados */
+.rdesk.rdro .rdseg button { cursor: default; } .rdesk.rdro .rdseg button:not([aria-pressed="true"]):hover { background: var(--surface); }   /* v280: só olhando */
+/* classe nova: .rdnc já existia (faixa antiga) */ .rdesk td.rdc.rdtnc { background: color-mix(in srgb, var(--crit) 10%, var(--surface)); }   /* v281: RP dentro da célula do lote */
+.rdesk .rdrp2 { display: flex; align-items: center; gap: 5px; margin-top: 6px; min-width: 0; } .rdesk .rdrpc { flex: 1 1 auto; min-width: 0; display: flex; }
+.rdesk .rdrpi { width: 100%; height: 30px; min-height: 0; padding: 0 8px; font-size: 12.5px; }
+.rdesk .rdrpt { width: 100%; min-width: 0; height: 30px; display: flex; align-items: center; gap: 5px; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--crit) 45%, var(--line)); border-radius: 7px; background: var(--surface); color: var(--crit); font: 600 12.5px var(--f-body); text-align: left; cursor: pointer; }
+.rdesk .rdrpt > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rdesk .rdrpt i { font-style: normal; flex: none; } .rdesk span.rdrpt { cursor: default; } .rdesk button.rdrpt:hover { border-color: var(--crit); }
+.rdesk .rdrpf { flex: none; height: 30px; min-width: 30px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 0 6px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--surface); color: var(--ink-2); font: 600 12px var(--f-body); cursor: pointer; }
+.rdesk .rdrpf svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; } .rdesk .rdrpf.tem { color: var(--crit); border-color: color-mix(in srgb, var(--crit) 45%, var(--line)); } .rdesk span.rdrpf { cursor: default; }
+.rdesk.rdro .inp:disabled { opacity: 1; color: var(--ink); -webkit-text-fill-color: var(--ink); cursor: default; } .rdesk .rdmfro { cursor: default; }
+.rdesk #rie-ro i { background: var(--ink-3); }
 .rdesk .rdt thead th, .rdesk .rdt thead th.rdih { background: var(--av-lar, #e74516); border-bottom: 1px solid #c23a10; color: #fff; }   /* v271: faixa do cabeçalho (Item do checklist e lotes) em laranja */
 .rdesk .rdt thead th + th { border-left-color: rgba(255,255,255,.28); }
 .rdesk .rdt thead .rdih, .rdesk .rdt thead .rdlh b { color: #fff; } .rdesk .rdt thead .rdlh span { color: rgba(255,255,255,.92); } .rdesk .rdt thead .rdlh small { color: rgba(255,255,255,.78); }
@@ -3497,7 +3508,7 @@ body.tabmode .avtopo, body.tvmode .avtopo, body.qcmini .avtopo, body.cqaba .avto
       <a href="#rir" data-v="rir" title="Relatório de Inspeção de Recebimento" style="--c:var(--rir)"><span class="sw"></span>RIR</a>
       <a href="#rnc" data-v="rnc" title="Registro de Não Conformidade de Fornecedor" style="--c:var(--rnc)"><span class="sw"></span>NCF</a>
       <a href="#rncc" data-v="rncc" title="Registro de Não Conformidade de Cliente" style="--c:var(--rncc)"><span class="sw"></span>NCC</a>
-      <a href="#ret" data-v="ret" title="Ordens de retrabalho interno: previsto e por defeito, com reinspeção no RIR" style="--c:var(--ret)"><span class="sw"></span>Retrabalho</a>
+      <a href="#ret" data-v="ret" title="Ordens de retrabalho interno: previsto e por defeito, com reinspeção no RIR" style="--c:var(--ret)"><span class="sw"></span>Retrabalho<span class="ct" id="ct-ret" hidden></span></a>
       <a href="#sold" data-v="sold" style="--c:var(--sold)"><span class="sw"></span>Soldagem</a>
       <a href="#trein" data-v="trein" title="Simuladores de instrumentos e leitura de certificado de usina: treino, exercício e prova do inspetor" style="--c:var(--trn)"><span class="sw"></span>Treinamento</a>
       <a href="#rif" data-v="rif" title="Relatório de Inspeção Final (Usinagem)" style="--c:var(--rif)"><span class="sw"></span>RIF</a>
@@ -6731,16 +6742,18 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 278; window.CQ_V = APP_V;
+    const APP_V = 283; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
       fetch('sw.js?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => {
         const m = /central-cq-v(\d+)/.exec(t || ''); if (!m || +m[1] <= APP_V || novaAvisada) return;
+        const alvo = +m[1], VK = 'cq-v-tentou';   /* v283: já clicou em Atualizar para esta versão e a página continuou antiga (o GitHub ainda publicando): não repete o aviso por 2 h */
+        try { const tv = JSON.parse(localStorage.getItem(VK) || 'null'); if (tv && tv.v === alvo && Date.now() - tv.at < 2 * 3600e3) return; } catch (e) { /* sem armazenamento */ }
         novaAvisada = true;
         const b = document.createElement('div'); b.className = 'cqnova'; b.setAttribute('role', 'status');
         b.innerHTML = '<span>Tem versão nova da Central.</span><button type="button" class="btn">Atualizar agora</button>';
-        b.querySelector('button').onclick = () => location.reload();
+        b.querySelector('button').onclick = () => { try { localStorage.setItem(VK, JSON.stringify({ v: alvo, at: Date.now() })); } catch (e) { /* sem armazenamento */ } location.reload(); };
         document.body.appendChild(b);
       }).catch(() => {});
     };
@@ -7764,7 +7777,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
     if (!LEVE && (accBanco('ret') !== 'nao' || accBanco('rir') !== 'nao')) db.collection('ret').onSnapshot((snap) => {   /* v160: Retrabalho */
       const o = {}; snap.docs.forEach((d) => { o[d.id] = d.data(); }); RTR.docs = o; RTR.ready = true; RTR.ver++;
       if (!S.model) return;
-      if (S.audit) { const sevO = { alta: 0, media: 1, baixa: 2 }; S.audit = S.audit.filter((a) => a.mod !== 'RET').concat(retAudit()).sort((a, b) => sevO[a.sev] - sevO[b.sev] || b.items.length - a.items.length); updateChrome(); }
+      if (S.audit) { const sevO = { alta: 0, media: 1, baixa: 2 }; S.audit = S.audit.filter((a) => a.mod !== 'RET').concat(retAudit()).sort((a, b) => sevO[a.sev] - sevO[b.sev] || b.items.length - a.items.length); updateChrome(); } else updateChrome();   /* v283: contador de RTs novas */
       const dr = $('#layer .drawer'); if (dr && dr.dataset.ret && retGet(dr.dataset.ret)) { retFicha(dr.dataset.ret); return; }
       if (S.view === 'ret' || (S.view === 'rir' && RI.sub !== 'ed')) { const ae = document.activeElement; if ($('#layer').innerHTML || (ae && ae.closest && ae.closest('#main') && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) S.stale = true; else render(); }
     }, (e) => { anotaErro('ret', e); RTR.ready = true; });
@@ -8346,6 +8359,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
       const al2 = al + vyAvisos().length + cqCritAtras().length; const ca = $('#ct-alertas'); ca.hidden = !al2; ca.textContent = al2; ca.classList.toggle('hot', al2 > 0);
       const AU = S.audit.filter((a) => visMod(a.mod)), hi = AU.filter((a) => a.sev === 'alta').length;
       const cu = $('#ct-aud'); cu.hidden = !AU.length; cu.textContent = AU.length; cu.classList.toggle('hot', hi > 0);
+      { const cr = $('#ct-ret'); if (cr) { let n = 0; if (vis('ret') && RTR.ready) { if (S.view === 'ret') lsSet(RT_VISTO, String(Date.now())); else { const v0 = retVisto(); n = retAll().filter((o) => retEhNova(o, v0)).length; } } cr.hidden = !n; cr.textContent = n; cr.classList.toggle('hot', n > 0); } }   /* v283 */
     }
     applyLogo();
     if (typeof window.CQ_ACCESS === 'function') {
@@ -8815,6 +8829,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
       v = firstView() || 'painel';
     }
     if (v !== 'cadastro') { S.editKey = null; S.linkBack = null; S.rncRir = null; }
+    if (v === 'ret' && S.view !== 'ret') S.retAntes = retVisto();   /* v283: o que chegou depois da última visita fica marcado "nova" */
     if (v === 'equipe' && S.view !== 'equipe') eqOrgReset();   /* v121: o organograma sempre abre só com a Qualidade */
     S.view = v; S.stale = false;
     try { if (replace) history.replaceState(null, '', '#' + v); else history.pushState(null, '', '#' + v); } catch (e) { /* sem histórico */ }
@@ -8842,7 +8857,8 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
     }
     const tabAntes = document.body.classList.contains('tabmode');
     document.body.classList.toggle('tbmini', lsGet('cq-tb-mini', '') === '1');
-    document.body.classList.toggle('tabmode', S.view === 'tabhome' || S.view === 'rnctab' || S.view === 'riftab' || S.view === 'rirtab' || ((S.view === 'manual' || S.view === 'mapa3d' || S.view === 'trein') && tbOnly()));
+    document.body.classList.toggle('tabmode', S.view === 'tabhome' || S.view === 'rnctab' || S.view === 'riftab' || S.view === 'rirtab' || (S.view === 'rir' && RI.sub === 'ed' && !!RI.ed) || ((S.view === 'manual' || S.view === 'mapa3d' || S.view === 'trein') && tbOnly()));
+    document.body.classList.toggle('rirc', S.view === 'rir' && RI.sub === 'ed' && !!RI.ed);   /* v280: RIR aberto pelo menu da Central */
     const tabAgora = document.body.classList.contains('tabmode'); if (tabAgora !== tabAntes) applyTheme();
     if (S.view === 'equipe' || S.view === 'sold') ouvePes();
     if (S.view === 'acomp' || S.view === 'trello') ouveJurong(S.view);
@@ -19696,8 +19712,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         await lock('RIR');
         const ano = new Date().getFullYear(), nref = DB.db.doc('rir/n-' + ano), ns = await nref.get(), seq = (ns.exists ? +(ns.data().ultimo || 0) : 0) + 1;
         const numero = 'RIR-' + ano + '-' + E.pad(seq, 5), at = Date.now();
-        const rtDocs = rel.lotes.some((k) => riRet(rel, k) === 'Sim') ? await retDocsFresh() : null;   /* v225 */
-        const lotRes = {}, rtNums = []; rel.lotes.forEach((k) => { const r = riRes(rel, k), o = (rel.lotRes || {})[k] || {}; lotRes[k] = clean({ res: r, mot: r === 'Reprovado' ? String(o.mot || riMotSug(rel, k)).trim() : null, man: o.man || null, rt: riRet(rel, k) === 'Sim' && o.rt ? Object.assign({}, o.rt, { num: (() => { const n = retNum(rtNums, rtDocs); rtNums.push(n); return n; })() }) : undefined }); });
+        const nRt = rel.lotes.filter((k) => riRet(rel, k) === 'Sim' && ((rel.lotRes || {})[k] || {}).rt).length;
+        let rtRes; try { rtRes = nRt ? await retReservar(nRt) : []; } catch (e) { throw new Error('o número da ordem de retrabalho não foi reservado (' + ((e && e.message) || e) + '). O RIR não foi concluído; nada se perdeu'); }   /* v282 */
+        const lotRes = {}, rtNums = []; rel.lotes.forEach((k) => { const r = riRes(rel, k), o = (rel.lotRes || {})[k] || {}; lotRes[k] = clean({ res: r, mot: r === 'Reprovado' ? String(o.mot || riMotSug(rel, k)).trim() : null, man: o.man || null, rt: riRet(rel, k) === 'Sim' && o.rt ? Object.assign({}, o.rt, { num: (() => { const n = rtRes[rtNums.length]; rtNums.push(n); return n; })() }) : undefined }); });
         const fin = Object.assign(JSON.parse(JSON.stringify(rel)), { status: 'finalizado', numero, ano, seq, lotRes, fin: at, inspetor: myPessoa() || DB.meName || '', assin: meSig(S.view === 'rirtab' ? 'tablet' : 'central') });
         { let outro = null; try { await DB.db.doc('rird/' + rel.id).setIf(fin, (cur) => { if (!cur) return true; if (cur.status === 'finalizado') return false; if ((cur.rev || 0) !== (rel.rev || 0)) { outro = cur.ed || {}; return false; } return true; }); }
           catch (e2) { if (e2 && e2.code === 'failed-precondition' && outro) { relConflito('RIR', { outro }, () => { RI.ed = null; riAbrir(rel.id); }); throw new Error('alterado em outro aparelho: abra a versão mais nova'); } throw e2; } }   /* v69 */
@@ -20043,7 +20060,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function riTabProgHTML(rel) { const n = riConta(rel), pc = n.tot ? Math.round((n.ok / n.tot) * 100) : 0; return `<span><b style="color:var(--ink)">${n.ok} de ${n.tot}</b> respostas</span><span class="bar"><i class="v" style="width:${pc}%"></i></span>`; }
   function riTabGoTxt(rel) { const n = riConta(rel), f = n.tot - n.ok; return f ? `Falta ${f} · continuar` : 'Continuar'; }
   function riTabSync() {
-    const ed = RI.ed; if (!ed || ed.ro || S.view !== 'rirtab') return;
+    const ed = RI.ed; if (!ed || ed.ro || (S.view !== 'rirtab' && S.view !== 'rir')) return;   /* v280 */
     const p = $('#ri-tprog'); if (p) p.innerHTML = riTabProgHTML(ed.rel);
     const g = $('[data-act="ri-tpasso"][data-key="2"]'); if (g) g.textContent = riTabGoTxt(ed.rel);
   }
@@ -20387,34 +20404,49 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const emInput = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName), [r, c] = td.dataset.cell.split(',').map(Number);
       const vai = (r2, c2) => { const x = cel(r2, c2) || cel(r2, 0); if (x) { x.focus(); RI.foco = [x.dataset.key, x.dataset.sc]; return true; } return false; };
       if (!emInput && /^[arnARN]$/.test(e.key)) { const v = { a: 'C', r: 'NC', n: 'NA' }[e.key.toLowerCase()], b = td.querySelector(`[data-act="ri-r"][data-v="${v}"]`); if (b) { e.preventDefault(); const nx = cel(r, c + 1) ? [r, c + 1] : [r + 1, 0]; if (b.getAttribute('aria-pressed') !== 'true') b.click(); if (v !== 'NC') setTimeout(() => { const nb = $('#rix'), x = nb && (nb.querySelector(`td.rdc[data-cell="${nx[0]},${nx[1]}"]`) || nb.querySelector(`td.rdc[data-cell="${nx[0]},0"]`)); if (x) { x.focus(); RI.foco = [x.dataset.key, x.dataset.sc]; } }, 0); } return; }
-      if (e.key === 'Enter' && !(emInput && e.target.dataset.rio)) { e.preventDefault(); if (!(cel(r, c + 1) && vai(r, c + 1))) vai(r + 1, 0); return; }
+      if (e.key === 'Enter' && emInput && e.target.dataset.rio && !e.target.value.trim()) { e.preventDefault(); return; }   /* v281: RP sem descrição não sai */
+      if (e.key === 'Enter') { e.preventDefault(); if (!(cel(r, c + 1) && vai(r, c + 1))) vai(r + 1, 0); return; }
       if (emInput && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
       const mv = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[e.key];
       if (mv) { e.preventDefault(); vai(r + mv[0], Math.max(0, c + mv[1])); }
     });
   }
+  /* v281: o RP fica dentro da célula do próprio lote: vazio = campo aberto; escrito = uma linha curta (passe o mouse para ler tudo; clique ou toque para editar) */
+  function riRpBox(rel, it, sc, ro) {
+    const a = riAns(rel, it, sc); if (!(a.r === 'NC' || a.o)) return '';
+    const o = String(a.o || '').trim(), k = it.id + '|' + sc, n = riMfN(rel, it.id, sc), cam = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/></svg>';
+    const foto = ro ? (n ? `<span class="rdrpf tem" data-tip="${n === 1 ? '1 foto' : n + ' fotos'} deste RP (veja no painel Fotos)">${cam}${n}</span>` : '')
+      : `<button type="button" class="rdrpf${n ? ' tem' : ''}" data-act="ri-rpfoto" data-key="${esc(it.id)}" data-sc="${esc(sc)}" data-tip="${n ? (n === 1 ? '1 foto' : n + ' fotos') + ' · tirar mais uma' : 'Tirar foto do RP'}">${cam}${n || ''}</button>`;
+    const aberto = !ro && (!o || RI.rpEd === k);
+    const corpo = aberto ? `<input class="inp rdrpi${RI.ed && RI.ed.falta && !o ? ' obr' : ''}" data-rio="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(String(a.o || ''))}" placeholder="o que foi encontrado" autocomplete="off">`
+      : ro ? `<span class="rdrpt" data-tip="${esc(o || 'sem descrição')}"><i>✎</i><span>${esc(o || 'sem descrição')}</span></span>`
+      : `<button type="button" class="rdrpt" data-act="ri-rped" data-key="${esc(k)}" data-tip="${esc(o)} · clique para editar"><i>✎</i><span>${esc(o)}</span></button>`;
+    return `<div class="rdrp2"><div class="rdrpc">${corpo}</div>${foto}</div>`;
+  }
   function riDeskHTML(o) {   /* v254 */
     const { rel, lotId, secs, insHTML, resHTML, falta } = o, cols = rel.lotes, nL = cols.length;
-    const seg = (it, sc, a) => `<div class="rdseg" role="group">${['C', 'NC', 'NA'].map((v) => `<button type="button" tabindex="-1" data-act="ri-r" data-key="${esc(it.id)}" data-sc="${esc(sc)}" data-v="${v}" aria-pressed="${a.r === v}" class="r${v}" title="${v === 'C' ? 'Aprovado (A)' : v === 'NC' ? 'Reprovado (R)' : 'Não aplicável (N)'}">${RI_MARCA[v]}</button>`).join('')}</div>`;
+    const ro = !!(RI.ed && RI.ed.ro), dis = ro ? ' disabled' : '', fin = rel.status === 'finalizado';   /* v280: só olhando (nota de outro inspetor, sem permissão ou RIR concluído) */
+    const seg = (it, sc, a) => `<div class="rdseg" role="group">${['C', 'NC', 'NA'].map((v) => `<button type="button" tabindex="-1"${dis} data-act="ri-r" data-key="${esc(it.id)}" data-sc="${esc(sc)}" data-v="${v}" aria-pressed="${a.r === v}" class="r${v}" title="${v === 'C' ? 'Aprovado (A)' : v === 'NC' ? 'Reprovado (R)' : 'Não aplicável (N)'}">${RI_MARCA[v]}</button>`).join('')}</div>`;
     let rI = 0;
     const cel = (it, sc, ci) => {
       const a = riAns(rel, it, sc), au = riAutoTxt(rel, it, sc), at = `data-cell="${rI},${ci}" data-key="${esc(it.id)}" data-sc="${esc(sc)}"`;
       if (au) return `<td class="rdc au"><span class="rdauto ${a.auto === 'sem' ? 'sem' : 'ok'}">${a.auto === 'sem' ? '⚠' : '✓'} ${esc(au)}</span></td>`;
-      const fal = RI.ed && RI.ed.falta && (!a.r || (it.med && a.r !== 'NA' && !String(a.v || '').trim()) || (riTipo(it) === 'corrida' && sc !== 'nf' && riPedeCorrida(rel, sc) && !String(a.v || '').trim())) ? ' rdfal' : '';   /* v277: vermelho até responder */
-      if (riTipo(it) === 'corrida' && sc !== 'nf' && riPedeCorrida(rel, sc)) return `<td class="rdc${fal}" tabindex="0" ${at}><div class="rdl">${seg(it, sc, a)}<input data-ricor="1" class="inp rdv rgcor${String(a.v || '').trim() ? '' : ' obr'}" autocomplete="off" autocapitalize="characters" data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="corrida"></div></td>`;
-      if (it.med) return `<td class="rdc${fal}" tabindex="0" ${at}><div class="rdl">${seg(it, sc, a)}<input class="inp rdv" inputmode="decimal" autocomplete="off" data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="medida" ${a.r === 'NA' ? 'disabled' : ''}>${riMfBtn(rel, it, sc)}</div></td>`;
-      return `<td class="rdc${fal}" tabindex="0" ${at}>${seg(it, sc, a)}</td>`;
+      const rpx = riRpBox(rel, it, sc, ro);   /* v281: RP dentro da célula */
+      const fal = (a.r === 'NC' ? ' rdtnc' : '') + (RI.ed && RI.ed.falta && (!a.r || (it.med && a.r !== 'NA' && !String(a.v || '').trim()) || (riTipo(it) === 'corrida' && sc !== 'nf' && riPedeCorrida(rel, sc) && !String(a.v || '').trim())) ? ' rdfal' : '');   /* v277: vermelho até responder */
+      if (riTipo(it) === 'corrida' && sc !== 'nf' && riPedeCorrida(rel, sc)) return `<td class="rdc${fal}" tabindex="0" ${at}><div class="rdl">${seg(it, sc, a)}<input data-ricor="1"${dis} class="inp rdv rgcor${String(a.v || '').trim() || ro ? '' : ' obr'}" autocomplete="off" autocapitalize="characters" data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="corrida"></div>${rpx}</td>`;
+      if (it.med) return `<td class="rdc${fal}" tabindex="0" ${at}><div class="rdl">${seg(it, sc, a)}<input class="inp rdv" inputmode="decimal" autocomplete="off" data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="${ro ? '' : 'medida'}" ${a.r === 'NA' || ro ? 'disabled' : ''}>${ro ? riMfVer(rel, it, sc) : riMfBtn(rel, it, sc)}</div>${rpx}</td>`;
+      return `<td class="rdc${fal}" tabindex="0" ${at}>${seg(it, sc, a)}${rpx}</td>`;
     };
     const row = (it) => {
       const nf = it.esc === 'nf', scs = nf ? ['nf'] : cols, tpx = riTipo(it), lgx = rel.itens.find((q) => riTipo(q) === 'legivel');
       const pede = tpx === 'corrida' ? scs.filter((sc) => sc !== 'nf' && riPedeCorrida(rel, sc)) : [], faltaC = pede.filter((sc) => !(lgx && riAns(rel, lgx, sc).r === 'NC') && !String(riAns(rel, it, sc).v || '').trim());
       const okC = tpx === 'corrida' ? scs.filter((sc) => sc !== 'nf' && !riPedeCorrida(rel, sc)) : [];
       const dica = tpx === 'cert' ? 'vem do lançamento do lote' : tpx === 'corrida' && okC.length ? 'confira com a corrida do certificado (no cabeçalho do lote)' : nf && nL > 1 ? 'vale para a nota inteira' : it.med ? 'digite a medida' : '';
-      const obr = faltaC.length ? `<div class="rdobr">⛔ Obrigatório: digite a corrida gravada na peça (${faltaC.some(riSemCert) ? 'o certificado não veio' : 'lote sem corrida no lançamento'}).</div>` : '';
-      const tds = nf ? `<td class="rdc${RI.ed && RI.ed.falta && !riAns(rel, it, 'nf').r ? ' rdfal' : ''}" tabindex="0" data-cell="${rI},0" data-key="${esc(it.id)}" data-sc="nf">${seg(it, 'nf', riAns(rel, it, 'nf'))}</td>${cols.slice(1).map(() => '<td class="rdnfx"></td>').join('')}` : scs.map((sc, ci) => cel(it, sc, ci)).join('');
+      const obr = faltaC.length && !ro ? `<div class="rdobr">⛔ Obrigatório: digite a corrida gravada na peça (${faltaC.some(riSemCert) ? 'o certificado não veio' : 'lote sem corrida no lançamento'}).</div>` : '';
+      const tds = nf ? `<td class="rdc${riAns(rel, it, 'nf').r === 'NC' ? ' rdtnc' : ''}${RI.ed && RI.ed.falta && !riAns(rel, it, 'nf').r ? ' rdfal' : ''}" tabindex="0" data-cell="${rI},0" data-key="${esc(it.id)}" data-sc="nf">${seg(it, 'nf', riAns(rel, it, 'nf'))}${riRpBox(rel, it, 'nf', ro)}</td>${cols.slice(1).map(() => '<td class="rdnfx"></td>').join('')}` : scs.map((sc, ci) => cel(it, sc, ci)).join('');
       const ncs = scs.filter((sc) => { const a = riAns(rel, it, sc); return a.r === 'NC' || a.o; });
-      const ex = ncs.length ? `<tr class="rdrp"><td></td><td colspan="${nL}">${ncs.map((sc) => `<div class="rdnc"><span>RP${nf ? '' : ' · ' + esc(lotId(sc))}</span><input class="inp${RI.ed && RI.ed.falta && !String(riAns(rel, it, sc).o || '').trim() ? ' obr' : ''}" data-rio="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(String(riAns(rel, it, sc).o || ''))}" placeholder="o que foi encontrado (vai para a NCF)" autocomplete="off"><button type="button" class="btn small" data-act="ri-rpfoto" data-key="${esc(it.id)}" data-sc="${esc(sc)}">${rel.nFotos ? 'Mais foto' : 'Tirar foto'}</button></div>`).join('')}</td></tr>` : '';
-      const tr = `<tr class="rdr${ncs.length ? ' nc' : ''}"><th scope="row" class="rdi"><span>${esc(it.t)}</span>${dica ? `<small>${esc(dica)}</small>` : ''}${it.extra ? `<button type="button" class="rgmdel" data-act="ri-mdel" data-key="${esc(it.id)}">remover</button>` : ''}${obr}</th>${tds}</tr>${ex}`;
+      const ex = '';   /* v281: a faixa do RP que atravessava todos os lotes saiu: o RP fica na célula do lote */
+      const tr = `<tr class="rdr${ncs.length ? ' nc' : ''}"><th scope="row" class="rdi"><span>${esc(it.t)}</span>${dica ? `<small>${esc(dica)}</small>` : ''}${it.extra && !ro ? `<button type="button" class="rgmdel" data-act="ri-mdel" data-key="${esc(it.id)}">remover</button>` : ''}${obr}</th>${tds}</tr>${ex}`;
       rI++; return tr;
     };
     const secNorma = secs.find((sc) => rel.itens.some((it) => it.sec === sc && it.med)) || secs[secs.length - 1];   /* v259: cotas pela norma (flanges) */
@@ -20423,82 +20455,29 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const lotHead = (k) => { const x = findRec('AV', k); return `<th class="rdlh"><b>${esc(lotId(k))}</b>${x ? `<span>${esc(lotTxt(x))}</span><small>${esc([E.filled(x.corrida) ? 'corrida ' + x.corrida : 'sem corrida', x.quant != null && x.quant !== '' ? x.quant + ' ' + (x.und || '') : '', E.filled(x.pc) ? 'PC ' + x.pc : ''].filter(Boolean).join(' · '))}</small>` : ''}${x && semCert(x) ? '<i class="rdsc">sem certificado</i>' : ''}</th>`; };
     const tabela = `<div class="rdtw"><table class="rdt" style="--n:${nL};--lw:${rel.itens.some((it) => it.med || riTipo(it) === 'corrida') ? 236 : 196}px"><colgroup><col class="ci">${cols.map(() => '<col>').join('')}</colgroup>
       <thead><tr><th class="rdih">Item do checklist</th>${cols.map(lotHead).join('')}</tr></thead>
-      <tbody>${secs.map((sc) => `<tr class="rds"><th class="rdsth"><div class="rdsh"><span>${esc(sc)}</span>${rel.itens.some((it) => it.sec === sc && it.med) ? `<button type="button" class="btn small" data-act="ri-madd" data-key="${esc(sc)}">+ Medida</button>` : ''}${rel.itens.some((it) => it.sec === sc && !it.med && riTipo(it) !== 'cert') ? `<button type="button" class="btn small" data-act="ri-secap" data-key="${esc(sc)}">todos AP</button>` : ''}</div></th>${cols.map(() => '<td class="rdsl"></td>').join('')}</tr>${rel.itens.filter((it) => it.sec === sc).map(row).join('')}${sc === secNorma ? normaRow : ''}`).join('')}</tbody></table>
-      <div class="rdkb">Teclado: <kbd>A</kbd> AP · <kbd>R</kbd> RP · <kbd>N</kbd> N/A · <kbd>←</kbd><kbd>→</kbd> lotes · <kbd>↑</kbd><kbd>↓</kbd> itens · <kbd>Enter</kbd> próximo · clique numa célula para começar</div></div>`;
+      <tbody>${secs.map((sc) => `<tr class="rds"><th class="rdsth"><div class="rdsh"><span>${esc(sc)}</span>${!ro && rel.itens.some((it) => it.sec === sc && it.med) ? `<button type="button" class="btn small" data-act="ri-madd" data-key="${esc(sc)}">+ Medida</button>` : ''}${!ro && rel.itens.some((it) => it.sec === sc && !it.med && riTipo(it) !== 'cert') ? `<button type="button" class="btn small" data-act="ri-secap" data-key="${esc(sc)}">todos AP</button>` : ''}</div></th>${cols.map(() => '<td class="rdsl"></td>').join('')}</tr>${rel.itens.filter((it) => it.sec === sc).map(row).join('')}${sc === secNorma ? normaRow : ''}`).join('')}</tbody></table>
+      ${ro ? '' : '<div class="rdkb">Teclado: <kbd>A</kbd> AP · <kbd>R</kbd> RP · <kbd>N</kbd> N/A · <kbd>←</kbd><kbd>→</kbd> lotes · <kbd>↑</kbd><kbd>↓</kbd> itens · <kbd>Enter</kbd> próximo · clique numa célula para começar</div>'}</div>`;
     const lt = rel.lotes.map((k) => findRec('AV', k)).filter(Boolean), tg = tagsHTML(lt, lt.map((x) => x.key));
     const nAp = rel.lotes.filter((k) => riRes(rel, k) === 'Reprovado').length, nF = rel.nFotos || 0, nI = (rel.ins || []).length;
     const card = (id, tit, corpo, ex) => `<section class="rdcard" id="rdc-${id}"><h4><span>${tit}</span>${ex || ''}</h4>${corpo}</section>`;
     const side = `<aside class="rdside"><div class="rdmz"><button type="button" class="btn small" data-act="rd-mini" title="Minimizar o painel">Minimizar ›</button></div>
       ${card('res', 'Resultado por lote', resHTML)}
       ${card('ins', 'Instrumentos', `<div class="rils" id="ri-ins">${insHTML}</div>`)}
-      ${card('fot', 'Fotos', `<div class="rphs" id="ri-fotos"><span class="muted">${nF ? 'Carregando fotos…' : 'Sem fotos.'}</span></div><div class="formfoot"><button class="btn small" type="button" data-act="ri-fadd">Tirar ou escolher fotos</button></div>`, nF ? `<em>${nF}</em>` : '')}
-      ${card('falta', 'Falta para concluir', falta.length ? `<ul class="rdpd">${falta.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : '<p class="rdok">✓ Tudo respondido. Pode concluir.</p>')}
-      ${card('obs', 'Observações', `<textarea class="inp" id="ri-obs" placeholder="opcional">${esc(rel.obs || '')}</textarea>`)}
-      <div class="rdsig"><i>✓</i><div><span>Assinatura eletrônica</span><b>${esc(myPessoa() || DB.meName || '')}</b><small>data e hora entram ao concluir · o número RIR sai na hora</small></div></div>
-      <div class="rdx"><button class="btn ghost tcrit small" type="button" data-act="ri-del">Excluir rascunho</button></div></aside>
+      ${card('fot', 'Fotos', `<div class="rphs" id="ri-fotos"><span class="muted">${nF ? 'Carregando fotos…' : 'Sem fotos.'}</span></div>${ro ? '' : '<div class="formfoot"><button class="btn small" type="button" data-act="ri-fadd">Tirar ou escolher fotos</button></div>'}`, nF ? `<em>${nF}</em>` : '')}
+      ${ro ? '' : card('falta', 'Falta para concluir', falta.length ? `<ul class="rdpd">${falta.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : '<p class="rdok">✓ Tudo respondido. Pode concluir.</p>')}
+      ${card('obs', 'Observações', `<textarea class="inp" id="ri-obs"${dis} placeholder="${ro ? 'sem observações' : 'opcional'}">${esc(rel.obs || '')}</textarea>`)}
+      ${fin ? `<div class="rdsig"><i>✓</i><div><span>Assinatura eletrônica${rel.numero ? ' · ' + esc(rel.numero) : ''}</span><b>${esc((rel.assin && rel.assin.nome) || rel.inspetor || rel.nome || '')}</b><small>${rel.assin && rel.assin.at ? `assinado em ${esc(dmy(rel.assin.at))} às ${esc(hhmm(rel.assin.at))}` : rel.fin ? `concluído em ${esc(dmy(rel.fin))} às ${esc(hhmm(rel.fin))}` : 'RIR concluído'}</small></div></div>`
+        : ro ? `<div class="rdsig"><i>◷</i><div><span>Com quem está a nota</span><b>${esc((RI.ed.perdeu && RI.ed.perdeu.paraNome) || rel.nome || 'outro inspetor')}</b><small>só olhando · a assinatura entra quando a nota for concluída</small></div></div>`
+        : `<div class="rdsig"><i>✓</i><div><span>Assinatura eletrônica</span><b>${esc(myPessoa() || DB.meName || '')}</b><small>data e hora entram ao concluir · o número RIR sai na hora</small></div></div>`}
+      ${ro ? '' : '<div class="rdx"><button class="btn ghost tcrit small" type="button" data-act="ri-del">Excluir rascunho</button></div>'}</aside>
       <nav class="rdrail" aria-label="Painel minimizado"><button type="button" class="rdrb" data-act="rd-mini" title="Abrir o painel">‹</button>${[['Lotes', nAp, 1, '<path d="M4 6h16M4 12h16M4 18h10"/>'], ['Instr.', nI, 0, '<path d="M4 18 18 4l2 2L6 20H4z"/>'], ['Fotos', nF, 0, '<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/>'], ['Falta', falta.length, 1, '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16v1"/>'], ['Obs.', 0, 0, '<path d="M5 4h14v12H9l-4 4z"/>']].map(([l, n, r, ic]) => `<button type="button" class="rdri" data-act="rd-mini" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${n ? `<em class="${r ? 'r' : ''}">${n}</em>` : ''}<small>${l}</small></button>`).join('')}</nav>`;
-    const head = `<div class="rdhd"><button type="button" class="btn rdvolta" data-act="ri-voltar" title="Voltar à lista de notas (o que você respondeu fica salvo)">‹ Voltar</button><div class="rdnf"><b>NF ${esc(rel.nf || '—')}</b><span>${esc(rel.forn || '')}</span>${riPcs(rel).length ? `<span class="mono">${riPcs(rel).length > 1 ? 'PCs' : 'PC'} ${esc(riPcTxt(rel))}</span>` : ''}${riSitForn(rel.forn)}${tg ? `<span class="rdtg">${tg}</span>` : ''}<small>começado ${esc(dmy(rel.at))} às ${esc(hhmm(rel.at))}${rel.nome ? ' · ' + esc(rel.nome) : ''}</small></div><span class="grow"></span><button type="button" class="btn rgap" data-act="ri-apfalta">✓ Marcar AP no que falta</button></div>`;
-    const foot = `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button><button class="btn big" type="button" data-act="ri-print">Imprimir</button><button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`;
-    return `<div class="tbw rirt rdesk">${tbHead('Recebimento · RIR', ['NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb rdb"><div class="rdx0" id="rix"><input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden>${head}<div class="rdgrid"><div class="rdmain">${tabela}</div>${side}</div></div></div><div class="tbf">${foot}</div></div>`;
+    const head = `<div class="rdhd"><button type="button" class="btn rdvolta" data-act="ri-voltar" title="Voltar à lista de notas (o que você respondeu fica salvo)">‹ Voltar</button><div class="rdnf"><b>NF ${esc(rel.nf || '—')}</b><span>${esc(rel.forn || '')}</span>${riPcs(rel).length ? `<span class="mono">${riPcs(rel).length > 1 ? 'PCs' : 'PC'} ${esc(riPcTxt(rel))}</span>` : ''}${riSitForn(rel.forn)}${tg ? `<span class="rdtg">${tg}</span>` : ''}<small>começado ${esc(dmy(rel.at))} às ${esc(hhmm(rel.at))}${rel.nome ? ' · ' + esc(rel.nome) : ''}</small></div><span class="grow"></span>${ro ? '' : '<button type="button" class="btn rgap" data-act="ri-apfalta">✓ Marcar AP no que falta</button>'}</div>`;
+    const foot = ro   /* v280: só olhando: sem rascunho e sem concluir; RIR concluído imprime (só na Central) */
+      ? `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo" id="rie-ro"><i></i>${fin ? 'concluído' : 'só olhando'}</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button>${fin && S.view !== 'rirtab' ? '<button class="btn big" type="button" data-act="ri-print">Imprimir</button>' : ''}`
+      : `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button><button class="btn big" type="button" data-act="ri-print">Imprimir</button><button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`;
+    return `<div class="tbw rirt rdesk${ro ? ' rdro' : ''}">${tbHead('Recebimento · RIR', ['NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb rdb"><div class="rdx0" id="rix"><input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden>${head}<div class="rdgrid"><div class="rdmain">${tabela}</div>${side}</div></div></div><div class="tbf">${foot}</div></div>`;
   }
-  function riTabHTML(o) {
-    if (riDesk()) return riDeskHTML(o);   /* v254: computador */
-    const { rel, lotId, secs, insHTML, resHTML, falta } = o;
-    const nL = rel.lotes.length, larga = riLarga(), porLote = nL > 3 || (!larga && nL > 1);
-    RI.larga = larga;
-    if (RI.tlote == null || RI.tlote >= nL) RI.tlote = 0;
-    const passo = RI.tpasso === 2 ? 2 : 1;
-    const cols = porLote ? [rel.lotes[RI.tlote]] : rel.lotes;
-    const resTxt = (k) => { const r = riRes(rel, k), o2 = (rel.lotRes || {})[k] || {}, mot = r === 'Reprovado' ? String(o2.mot || riMotSug(rel, k) || '') : ''; return [r, mot]; };
-    const left = `<aside class="rgside"><button type="button" class="tbsmin" data-act="tb-mini" aria-label="Recolher ou abrir o painel do lado" title="Recolher ou abrir o painel"><span class="a">«</span><span class="b">»</span></button><div class="rgnf"><b>NF ${esc(rel.nf || '—')}</b><span>${esc([rel.forn, riPcs(rel).length ? (riPcs(rel).length > 1 ? 'pedidos de compra ' : 'pedido de compra ') + riPcTxt(rel) : ''].filter(Boolean).join(' · '))}</span><span>começado ${esc(dmy(rel.at))} às ${esc(hhmm(rel.at))}${rel.nome ? ' · ' + esc(rel.nome) : ''}</span>${riSitForn(rel.forn)}${(() => { const lt = rel.lotes.map((k) => findRec('AV', k)).filter(Boolean), tg = tagsHTML(lt, lt.map((x) => x.key)); return tg ? `<div class="ritgs">${tg}</div>` : ''; })()}</div>
-      ${rel.lotes.map((k, i) => { const x = findRec('AV', k), [r, mot] = resTxt(k), man = ((rel.lotRes || {})[k] || {}).man, bt = porLote && passo === 1; return `<${bt ? 'button type="button"' : 'div'} class="rglot ${r === 'Aprovado' ? 'ap' : r === 'Reprovado' ? 'rp' : r ? 'av' : ''}${bt && i === RI.tlote ? ' on' : ''}" ${bt ? `data-act="ri-tlote" data-key="${i}"` : ''}><b>${esc(lotId(k))}</b><i class="rgmini">${esc(String(lotId(k)).split('-').pop())}</i><span>${x ? esc([lotTxt(x), E.filled(x.corrida) ? 'corrida ' + x.corrida : '', x.quant != null && x.quant !== '' ? x.quant + ' ' + (x.und || '') : ''].filter(Boolean).join(' · ')) : ''}</span>${x && semCert(x) ? '<i class="rgsemc">sem certificado</i>' : ''}<em>${r === 'Aprovado' ? '✓ Aprovado' + (man ? '' : ' (sai sozinho)') : r === 'Reprovado' ? '✕ Reprovado' + (mot ? ': ' + esc(mot.length > 70 ? mot.slice(0, 70) + '…' : mot) : '') : r ? esc(r) : 'falta responder'}</em></${bt ? 'button' : 'div'}>`; }).join('')}
-      <div class="rgins"><span>Instrumentos usados</span>${(rel.ins || []).map((i) => `<b><span class="mono">${esc(i.codigo)}</span> ${esc(i.desc || '')}${i.val ? ', válido até ' + esc(fD(E.fromIso(i.val)).slice(3)) : ''}</b>`).join('') || '<em>nenhum ainda · escolha na conclusão</em>'}</div></aside>`;
-    let main;
-    if (passo === 1) {
-      const cel = (it, sc) => {
-        const a = riAns(rel, it, sc), r = a.r || '', au = riAutoTxt(rel, it, sc);
-        if (au) return `<div class="rgauto ${a.auto === 'sem' ? 'sem' : 'ok'}"><b>${a.auto === 'sem' ? '⚠ ' : '✓ '}${esc(au.split(' · ')[0])}</b>${au.includes(' · ') ? `<small>${esc(au.split(' · ').slice(1).join(' · '))}</small>` : ''}</div>`;   /* v74 */
-        if (riTipo(it) === 'corrida' && sc !== 'nf' && riPedeCorrida(rel, sc)) {
-          const tg = `<button type="button" class="rgt r${r || '0'}" data-act="ri-cyc" data-key="${esc(it.id)}" data-sc="${esc(sc)}" aria-label="${esc(it.t)} · ${esc(lotId(sc))}: ${r ? RI_MARCA[r] : 'sem resposta'} (toque para trocar)">${r ? RI_MARCA[r] : '—'}</button>`;
-          return `<div class="rgm r${r || '0'}"><input data-ricor="1" class="rgv rgcor${String(a.v || '').trim() ? '' : ' obr'}" autocomplete="off" autocapitalize="characters" data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="corrida da peça" aria-label="Corrida da peça · ${esc(lotId(sc))}">${tg}</div>`;
-        }
-        const tog = `<button type="button" class="rgt r${r || '0'}" data-act="ri-cyc" data-key="${esc(it.id)}" data-sc="${esc(sc)}" aria-label="${esc(it.t)}${sc === 'nf' ? '' : ' · ' + esc(lotId(sc))}: ${r ? RI_MARCA[r] : 'sem resposta'} (toque para trocar)">${r ? RI_MARCA[r] : it.med ? '—' : 'tocar'}</button>`;
-        return it.med ? `<div class="rgm mf r${r || '0'}"><input class="rgv" inputmode="decimal" autocomplete="off" data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="medir" aria-label="${esc(it.t)} · ${esc(sc === 'nf' ? 'nota' : lotId(sc))}" ${r === 'NA' ? 'disabled' : ''}>${tog}${riMfBtn(rel, it, sc)}</div>` : tog;
-      };
-      const row = (it) => {
-        const nf = it.esc === 'nf', scs = nf ? ['nf'] : cols;
-        const ncs = scs.filter((sc) => { const a = riAns(rel, it, sc); return a.r === 'NC' || a.o; });
-        const nF = rel.nFotos || 0;
-        const ex = ncs.map((sc) => { const o = String(riAns(rel, it, sc).o || ''), ed = !o || RI.rpEd === it.id + '|' + sc, quem = nf || cols.length === 1 ? '' : ' · ' + esc(lotId(sc));
-          return ed ? `<div class="rgnc"><span>RP${quem}</span><input class="tbin" data-rio="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(o)}" placeholder="o que foi encontrado (vai para a NCF)" autocomplete="off"><button type="button" class="btn" data-act="ri-rpfoto" data-key="${esc(it.id)}" data-sc="${esc(sc)}">Tirar foto</button></div>`
-            : `<div class="rgnc rgnc2"><button type="button" class="rgph${nF ? ' tem' : ''}" data-act="ri-rpfoto" data-key="${esc(it.id)}" data-sc="${esc(sc)}" aria-label="Tirar foto"><span aria-hidden="true">${nF ? '' : '＋'}</span></button><button type="button" class="rgmo" data-act="ri-rped" data-key="${esc(it.id + '|' + sc)}">RP${quem} pede foto: ${nF ? nF + (nF === 1 ? ' foto tirada' : ' fotos tiradas') : 'nenhuma foto ainda'} · motivo “${esc(o.length > 90 ? o.slice(0, 90) + '…' : o)}”</button></div>`; }).join('');
-        const tpx = riTipo(it), lgx = rel.itens.find((o) => riTipo(o) === 'legivel');
-        const pede = tpx === 'corrida' ? scs.filter((sc) => sc !== 'nf' && riPedeCorrida(rel, sc)) : [], faltaC = pede.filter((sc) => !(lgx && riAns(rel, lgx, sc).r === 'NC') && !String(riAns(rel, it, sc).v || '').trim());
-        const okC = tpx === 'corrida' ? scs.filter((sc) => sc !== 'nf' && !riPedeCorrida(rel, sc)) : [];
-        const dica = tpx === 'cert' ? '<small>vem do lançamento do lote (operadora)</small>' : tpx === 'corrida' && okC.length ? `<small>${okC.length === 1 && scs.length === 1 ? `no certificado: <span class="rgcv">${esc(disp((findRec('AV', okC[0]) || {}).corrida))}</span> · confira com a peça` : `confira com a corrida do certificado: ${okC.map((k) => `${esc(lotId(k))} <span class="rgcv">${esc(disp((findRec('AV', k) || {}).corrida))}</span>`).join(' · ')}`}</small>` : '';
-        const obr = faltaC.length ? `<div class="riobrig"><b>⛔ Obrigatório</b><span>${faltaC.some(riSemCert) ? 'O certificado não veio' : 'Lote sem corrida no lançamento'}: digite a corrida gravada na peça.</span><small>Sem a corrida, este RIR não pode ser concluído. Ela vai para o lote. Se a peça não tem corrida legível, marque RP em “${esc((lgx || {}).t || 'Corrida / marcação legível no material')}”.</small></div>` : pede.length ? '<div class="riobrok">✓ Corrida da peça anotada · vai para o lote ao concluir</div>' : '';
-        return `<div class="rgr${ncs.length || faltaC.length ? ' nc' : ''}"><div class="rgi"><b>${esc(it.t)}${it.extra ? ` <button type="button" class="rgmdel" data-act="ri-mdel" data-key="${esc(it.id)}" aria-label="Remover a medida ${esc(it.t)}">remover</button>` : ''}</b>${dica || (nf && nL > 1 ? '<small>vale para a nota inteira</small>' : it.med ? '<small>digite a medida · ＋ tira a foto da medida</small>' : '')}${obr}</div><div class="rgcs${nf && cols.length > 1 ? ' nf' : ''}" style="--c:${cols.length}">${nf && cols.length > 1 ? cel(it, 'nf') : scs.map((sc) => cel(it, sc)).join('')}</div>${ex}</div>`;
-      };
-      const tabs = porLote ? `<div class="rgtabs">${rel.lotes.map((k, i) => `<button type="button" class="chip2${i === RI.tlote ? ' on' : ''}" data-act="ri-tlote" data-key="${i}">${esc(lotId(k))}</button>`).join('')}</div>` : '';
-      main = `<div class="rghd"><h2>Checklist da nota</h2><span class="grow"></span>${porLote && RI.tlote > 0 ? `<button type="button" class="btn big" data-act="ri-copia">Copiar do lote ${esc(lotId(rel.lotes[RI.tlote - 1]))}</button>` : ''}<button type="button" class="btn big rgap" data-act="ri-apfalta">✓ Marcar AP no que falta</button></div>${tabs}
-        <div class="rgt-w"><div class="rgr rgh"><div class="rgi"><b>Item</b></div><div class="rgcs" style="--c:${cols.length}">${cols.map((k) => `<b class="mono">${esc(lotId(k))}</b>`).join('')}</div></div>
-        ${secs.map((s) => `<div class="rgs"><span>${esc(s)}</span>${!RI.ed.ro && rel.itens.some((it) => it.sec === s && it.med) ? `<button type="button" class="btn rgmais" data-act="ri-madd" data-key="${esc(s)}">+ Medida</button>` : ''}</div>${rel.itens.filter((it) => it.sec === s).map(row).join('')}`).join('')}</div>
-        <p class="tbnote" style="margin:0">Toque para trocar: AP → RP → N/A → em branco. RP pede o que foi encontrado; vai para a NCF do lote.</p>`;
-    } else {
-      main = `<div class="rghd"><h2>Conclusão</h2></div>
-        <div class="fsec"><h3>Instrumentos usados nas medidas</h3><div class="rils" id="ri-ins">${insHTML}</div></div>
-        <div class="fsec"><h3>Fotos</h3><div class="rphs" id="ri-fotos"><span class="muted">${rel.nFotos ? 'Carregando fotos…' : 'Sem fotos.'}</span></div><div class="formfoot"><button class="btn big" type="button" data-act="ri-fadd">Tirar ou escolher fotos</button></div></div>
-        <div class="fsec"><h3>Resultado por lote</h3>${resHTML}</div>
-        <div class="fsec"><h3>Observações</h3><textarea class="inp tbta" id="ri-obs" style="width:100%" placeholder="opcional">${esc(rel.obs || '')}</textarea></div>
-        ${falta.length ? `<div class="tbwarn"><b>Falta para concluir:</b> ${esc(falta.join('; '))}.</div>` : ''}
-        <div class="tbsig"><i>✓</i><div><span>Assinatura eletrônica</span><b>${esc(myPessoa() || DB.meName || '')}</b><small>conta de quem está conectado · data e hora entram ao concluir · o número RIR-AAAA-NNNNN sai na hora</small></div></div>
-        <div class="formfoot"><button class="btn ghost tcrit" type="button" data-act="ri-del">Excluir rascunho</button></div>`;
-    }
-    const foot = passo === 1
-      ? `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button><button class="btn rirb big" type="button" data-act="ri-tpasso" data-key="2">${riTabGoTxt(rel)}</button>`
-      : `<span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-tpasso" data-key="1">Voltar ao checklist</button><button class="btn big" type="button" data-act="ri-print">Imprimir</button><button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`;
-    return `<div class="tbw rirt">${tbHead('Recebimento · RIR', ['NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb rgb"><div class="rgx" id="rix">${left}<section class="rgmain riv"><input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden>${main}</section></div></div><div class="tbf">${foot}</div></div>`;
-  }
+  function riTabHTML(o) { return riDeskHTML(o); }   /* v280: a tela antiga do tablet saiu; o RIR tem uma tela só */
 
   /* ---------- tela: relatório ---------- */
   function riEdView(main, tab) {
@@ -20510,24 +20489,6 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (!ro) { const n0 = (rel.itens || []).map(riItNorm); if (n0.some((o, i) => o !== rel.itens[i])) { rel.itens = n0; RI.autoMud = true; } if (riAuto(rel) || RI.autoMud) { RI.autoMud = false; riAgendar(); } }   /* v74 */
     const lotId = (k) => ((findRec('AV', k) || {}).id || (rel.ids || [])[rel.lotes.indexOf(k)] || k);
     const secs = []; rel.itens.forEach((it) => { if (!secs.includes(it.sec)) secs.push(it.sec); });
-    /* AP = aprovado · RP = reprovado · N/A = não aplicável (gravado como C / NC / NA) */
-    const rbtn = (it, sc) => { const a = riAns(rel, it, sc); return `<div class="seg riseg" role="group">${['C', 'NC', 'NA'].map((v) => `<button type="button" ${ro ? 'disabled' : ''} data-act="ri-r" data-key="${esc(it.id)}" data-sc="${esc(sc)}" data-v="${v}" aria-pressed="${a.r === v}" class="r${v}" title="${v === 'C' ? 'Aprovado' : v === 'NC' ? 'Reprovado' : 'Não aplicável'}">${RI_MARCA[v]}</button>`).join('')}</div>`; };
-    const linha = (it, sc) => {
-      const pcL = sc !== 'nf' && riEhPc(it) ? (findRec('AV', sc) || {}).pc : null;   /* v125: o pedido de compra de cada lote embaixo do lote */
-      const a = riAns(rel, it, sc), lab = sc === 'nf' ? '<span class="muted">nota inteira</span>' : `<b class="mono">${esc(lotId(sc))}</b>${E.filled(pcL) ? `<small class="ripc">PC <span class="mono">${esc(pcL)}</span></small>` : ''}`, tp = riTipo(it), au = riAutoTxt(rel, it, sc);
-      if (au) return `<div class="rirow"><div class="ril">${lab}</div><span class="chip ${a.auto === 'sem' ? 'warn' : 'ok'} riauto"><i>${a.auto === 'sem' ? '!' : '✓'}</i>${esc(au)}</span><span class="muted riautot">${a.auto === 'sem' && tp === 'cert' ? 'lançado sem certificado · não abre NCF' : 'vem do lançamento do lote'}</span></div>`;   /* v74 */
-      if (tp === 'corrida' && sc !== 'nf') {
-        const x = findRec('AV', sc) || {};
-        if (riPedeCorrida(rel, sc)) return `<div class="rirow${a.r === 'NC' ? ' nc' : ''}"><div class="ril">${lab}</div>${rbtn(it, sc)}<input data-ricor="1" class="inp rimed mono${String(a.v || '').trim() ? '' : ' riobr'}" ${ro ? 'disabled' : ''} data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="corrida da peça" autocomplete="off"><span class="riautot s1 tcrit">${riSemCert(sc) ? 'sem certificado' : 'sem corrida no lançamento'}</span>${a.r === 'NC' || a.o ? `<input class="inp rio" ${ro ? 'disabled' : ''} data-rio="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.o || '')}" placeholder="o que foi encontrado" autocomplete="off">` : ''}</div>`;
-        return `<div class="rirow${a.r === 'NC' ? ' nc' : ''}"><div class="ril">${lab}</div>${rbtn(it, sc)}<span class="riautot">no certificado: <b class="mono">${esc(disp(x.corrida))}</b> · confira com a peça</span>${a.r === 'NC' || a.o ? `<input class="inp rio" ${ro ? 'disabled' : ''} data-rio="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.o || '')}" placeholder="o que foi encontrado" autocomplete="off">` : ''}</div>`;
-      }
-      return `<div class="rirow${a.r === 'NC' ? ' nc' : ''}"><div class="ril">${lab}</div>${rbtn(it, sc)}
-        ${it.med ? `<input class="inp rimed mono" ${ro ? 'disabled' : ''} data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="medida" inputmode="decimal" autocomplete="off">${ro && !riMfN(rel, it.id, sc) ? '' : `<button type="button" class="btn small rimf" data-act="ri-mfoto" data-key="${esc(it.id)}" data-sc="${esc(sc)}">${riMfN(rel, it.id, sc) ? (riMfN(rel, it.id, sc) === 1 ? '1 foto' : riMfN(rel, it.id, sc) + ' fotos') : '+ Foto'}</button>`}` : ''}
-        ${a.r === 'NC' || a.o ? `<input class="inp rio" ${ro ? 'disabled' : ''} data-rio="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.o || '')}" placeholder="o que foi encontrado" autocomplete="off">` : ''}</div>`;
-    };
-    const riObrHTML = (it, cols) => { if (riTipo(it) !== 'corrida' || ro) return ''; const fl = cols.filter((k) => k !== 'nf' && riPedeCorrida(rel, k)); if (!fl.length) return ''; const lg = rel.itens.find((o) => riTipo(o) === 'legivel'); const falta = fl.filter((k) => !(lg && riAns(rel, lg, k).r === 'NC') && !String(riAns(rel, it, k).v || '').trim()); const sem = fl.some(riSemCert);
-      return falta.length ? `<div class="riobrig"><b>⛔ Obrigatório</b><span>${sem ? 'Lote sem certificado' : 'Lote sem corrida no lançamento'}: digite a corrida gravada na peça.</span><small>Sem a corrida, este RIR não pode ser concluído. Ela vai para o lote. Se a peça não tem corrida legível, marque RP em “${esc((lg || {}).t || 'Corrida / marcação legível no material')}”.</small></div>` : '<div class="riobrok">✓ Corrida da peça anotada · vai para o lote ao concluir</div>'; };
-    const item = (it) => `<div class="riit">${riObrHTML(it, riEscopos(rel, it))}<div class="rit"><span>${esc(it.t)}</span>${it.med ? '<small>medida</small>' : ''}${it.extra && !ro ? `<button class="btn small ghost" type="button" data-act="ri-mdel" data-key="${esc(it.id)}">Remover medida</button>` : ''}${!ro && it.esc !== 'nf' && rel.lotes.length > 1 && riTipo(it) !== 'cert' ? `<button class="btn small ghost" type="button" data-act="ri-todos" data-key="${esc(it.id)}">todos AP</button>` : ''}</div>${riEscopos(rel, it).map((sc) => linha(it, sc)).join('')}</div>`;
     if (!ro && (rel.ins || []).length) {   /* v249: instrumento do rascunho que ficou fora de uso (ou bloqueado, manutenção…) sai sozinho */
       const fm = new Map(rfInsFora().map((x) => [x.id, x])), sai = rel.ins.filter((i) => fm.has(i.id));
       if (sai.length) { rel.ins = rel.ins.filter((i) => !fm.has(i.id)); riAgendar(); setTimeout(() => toast(`${sai.map((i) => i.codigo + ' (' + fm.get(i.id).mot + ')').join(', ')} ${sai.length === 1 ? 'saiu' : 'saíram'} do relatório: não pode ser usado. Escolha outro instrumento.`, true), 300); }
@@ -20544,33 +20505,16 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         ${riRet(rel, k) === 'Sim' ? `<div class="rirtb" data-rtlot="${esc(k)}"><b>↻ Mandar para retrabalho · ${r === 'Reprovado' ? 'por defeito' : 'previsto'}<small>${o.rt && o.rt.num ? esc(o.rt.num) : r === 'Reprovado' ? 'em vez da fila da NCF · o lote fica bloqueado até a reinspeção' : 'a compra já sabia · o lote fica bloqueado até a reinspeção'}</small></b>${retCamposHTML('rib' + rel.lotes.indexOf(k), o.rt || {}, ro, 'ri-rtoq', k, true)}</div>` : ''}</div>`;
     }).join('');
     const falta = ro ? [] : riFalta(rel);
-    /* no tablet do inspetor (sem acesso aos Lotes) o lote aparece sem abrir a ficha */
-    const lotBtn = (k, inner) => (tab && !vis('av') ? `<span class="lchip">${inner}</span>` : `<button type="button" class="lchip" data-open="AV:${esc(k)}">${inner}</button>`);
-    const corpo = `
-      <div class="cqfrom">${tab ? '' : '<button class="btn ghost small" type="button" data-act="ri-voltar">‹ RIR</button>'}<b class="cqpv">${esc(rel.numero || 'RIR em andamento')}</b><span class="cqnf mono">NF ${esc(rel.nf || '—')}</span><span class="clip">${esc(rel.forn || '')}</span>${riSitForn(rel.forn)}${ro || tab ? '' : '<span class="chip ok" id="rie-salvo">rascunho</span>'}</div>
-      ${rel.status === 'finalizado' ? `<div class="okbox" style="margin:8px 0">Concluído em ${esc(dmy(rel.fin))} às ${esc(hhmm(rel.fin))} · ${sigLine(rel.assin)}</div>` : ''}
-      <div class="fsec"><h3>Lotes desta nota</h3>${(() => { const lt = rel.lotes.map((k) => findRec('AV', k)).filter(Boolean), tg = tagsHTML(lt, lt.map((x) => x.key)); return tg ? `<div class="ritgs">${tg}</div>` : ''; })()}<div class="rils">${rel.lotes.map((k) => { const x = findRec('AV', k); return x ? lotBtn(k, `${esc(x.id)} <small>${esc(lotTxt(x))}${E.filled(x.corrida) ? ' · corrida ' + esc(x.corrida) : ''}${x.quant != null && x.quant !== '' ? ' · ' + esc(x.quant) + ' ' + esc(x.und || '') : ''}</small>`) : `<span class="lchip">${esc(lotId(k))}</span>`; }).join('')}</div>
-        ${riPcs(rel).length ? `<p class="muted" style="margin:6px 0 0;font-size:12.5px">${riPcs(rel).length > 1 ? 'Pedidos de compra' : 'Pedido de compra'} ${riPcs(rel).map((v) => `<span class="mono">${esc(v)}</span>`).join(' · ')}</p>` : ''}</div>
-      ${secs.map((s) => `<div class="fsec"><h3 class="rih3"><span>${esc(s)}</span>${!ro && rel.itens.some((it) => it.sec === s && it.med) ? `<button type="button" class="btn small" data-act="ri-madd" data-key="${esc(s)}">+ Medida</button>` : ''}</h3>${rel.itens.filter((it) => it.sec === s).map(item).join('')}</div>`).join('')}
-      <div class="fsec"><h3>Instrumentos usados nas medidas</h3><div class="rils" id="ri-ins">${insHTML}</div></div>
-      <div class="fsec"><h3>Fotos</h3><div class="rphs" id="ri-fotos"><span class="muted">${rel.nFotos ? 'Carregando fotos…' : 'Sem fotos.'}</span></div>
-        ${ro ? '' : '<input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden><div class="formfoot"><button class="btn" type="button" data-act="ri-fadd">Tirar ou escolher fotos</button></div>'}</div>
-      <div class="fsec"><h3>Resultado por lote</h3>${resHTML}</div>
-      <div class="fsec"><h3>Observações</h3><textarea class="inp" id="ri-obs" ${ro ? 'disabled' : ''} style="min-height:70px;width:100%" placeholder="opcional">${esc(rel.obs || '')}</textarea></div>
-      ${falta.length ? `<div class="warnbox" style="margin-top:10px"><b>Falta para concluir:</b> ${esc(falta.join('; '))}.</div>` : ''}
-      ${tab ? (ro ? '' : '<div class="formfoot rifoot"><button class="btn ghost tcrit push" type="button" data-act="ri-del">Excluir rascunho</button></div>') : `<div class="formfoot rifoot">${ro ? '' : `<button class="btn primary big" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`}<button class="btn" type="button" data-act="ri-print">Imprimir</button>${ro ? '' : '<button class="btn ghost tcrit push" type="button" data-act="ri-del">Excluir rascunho</button>'}</div>`}`;
     const novos = ro ? [] : riNovosDe(rel);
     const novosHTML = novos.length ? `<div class="warnbox rinovo"><b>${novos.length === 1 ? 'Chegou 1 lote novo' : 'Chegaram ' + novos.length + ' lotes novos'} desta nota:</b> ${novos.map((x) => esc(x.id)).join(', ')}. <button class="btn small" type="button" data-act="ri-puxar">Puxar para este RIR</button></div>` : '';
-    main.innerHTML = tab && !ro ? riTabHTML({ rel, lotId, secs, insHTML, resHTML, falta }) : tab
-      ? `<div class="tbw rirt">${tbHead('Recebimento · RIR', [rel.numero, 'NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb"><div class="riv" id="rix">${corpo}</div></div><div class="tbf"><button class="btn big" type="button" data-act="ri-voltar">← Notas</button>${ro ? '' : '<span class="chip ok" id="rie-salvo">rascunho</span>'}<span class="grow"></span><button class="btn big" type="button" data-act="ri-print">Imprimir</button>${ro ? '' : `<button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`}</div></div>`
-      : `<div class="view riv" id="rix">${corpo}</div>`;
+    main.innerHTML = riTabHTML({ rel, lotId, secs, insHTML, resHTML, falta });   /* v280: uma tela só (a tela antiga saiu) */
     if (!ro) riSalvoTxt();
     riMfThumbs();   /* v73 */
-    if (tab && !ro && riDesk()) {   /* v254: computador */
+    {   /* v254 · v280: a tela nova vale também para o "só olhando", o RIR concluído e o menu RIR da Central */
       { const esc0 = lsGet('cq-rd-mini', ''); document.body.classList.toggle('rdmini', esc0 === '1' || (esc0 === '' && window.innerWidth < 1350)); }   /* v258: janela estreita abre com o painel minimizado (até a pessoa escolher) */
       if (rel.nFotos) riFotosShow();
       if (RI.foco) { const c = $(`#rix td.rdc[data-key="${RI.foco[0]}"][data-sc="${RI.foco[1]}"]`); if (c) c.focus({ preventScroll: true }); }
-      riDeskTeclado();
+      if (!ro) riDeskTeclado();   /* v280: só olhando: as teclas não marcam nada */
     }
     if (novosHTML) { const host = $('.tbw.rirt .tbb') || $('#rix'); if (host) host.insertAdjacentHTML('afterbegin', novosHTML); }
     { const ban = riBanner(ed); if (ban) { const host = $('.tbw.rirt .tbb') || $('#rix'); if (host) host.insertAdjacentHTML('afterbegin', ban); } }
@@ -20593,6 +20537,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       else if (t.closest && t.closest('[data-rtlot]') && /-instr$/.test(t.id)) { const k = t.closest('[data-rtlot]').dataset.rtlot; r.lotRes = r.lotRes || {}; const lr = r.lotRes[k] = Object.assign({}, r.lotRes[k] || {}); lr.rt = Object.assign({}, lr.rt || {}, { instr: t.value.trim() }); }   /* v161 */
       else return;
       riAgendar(); riTabSync();
+    });
+    box.addEventListener('focusout', (e) => {   /* v281: RP escrito vira uma linha curta ao sair do campo */
+      const t = e.target; if (!t.classList || !t.classList.contains('rdrpi') || !RI.ed || RI.ed.ro || !t.value.trim()) return;
+      const sc = t.dataset.sc, it = RI.ed.rel.itens.find((q) => q.id === t.dataset.rio), c = t.closest('.rdrpc'); if (!it || !c) return;
+      if (RI.rpEd === it.id + '|' + sc) RI.rpEd = null;
+      const w = document.createElement('div'); w.innerHTML = riRpBox(RI.ed.rel, it, sc, false); const nc = w.querySelector('.rdrpc'); if (nc) c.replaceWith(nc);
     });
     box.addEventListener('change', (e) => {
       const t = e.target, r = RI.ed && RI.ed.rel; if (!r || RI.ed.ro) return;
@@ -20640,6 +20590,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     return it ? [it.t, riLotId(rel, f.sc), it.med ? a.v : a.r === 'NC' ? 'RP' + (a.o ? ': ' + a.o : '') : ''].filter(Boolean).join(' · ') : (f.leg || '');
   }
   const riMfN = (rel, it, sc) => ((rel.fotMed || {})[it + '|' + sc] || 0);
+  function riMfVer(rel, it, sc) {   /* v280: só olhando: mostra quantas fotos a medida tem, sem botão */
+    const n = riMfN(rel, it.id, sc); return n ? `<span class="rgph rgmf tem rdmfro" title="${n === 1 ? '1 foto' : n + ' fotos'} desta medida (veja no painel Fotos)"><b class="n">${n}</b><span class="t">${n === 1 ? '1 foto' : n + ' fotos'}</span></span>` : '';
+  }
   function riMfBtn(rel, it, sc) {
     const n = riMfN(rel, it.id, sc), lab = esc(it.t) + ' · ' + esc(riLotId(rel, sc));
     return `<button type="button" class="rgph rgmf${n ? ' tem' : ''}" data-act="ri-mfoto" data-key="${esc(it.id)}" data-sc="${esc(sc)}" aria-label="${n ? `Ver as fotos da medida ${lab}` : `Tirar foto da medida ${lab}`}">${n ? `<b class="n">${n}</b><span class="t">${n === 1 ? '1 foto' : n + ' fotos'}</span>` : '<span class="p" aria-hidden="true">＋</span><span class="t">foto</span>'}</button>`;
@@ -20775,7 +20728,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'ri-r') {
       const sc = el.dataset.sc, v = el.dataset.v; rel.ck = rel.ck || {}; rel.ck[key] = rel.ck[key] || {};
       const cur = rel.ck[key][sc] || {}; rel.ck[key][sc] = Object.assign({}, cur, { r: cur.r === v ? null : v });
-      if (v === 'NC' && cur.r !== 'NC') RI.rpEd = key + '|' + sc;
+      if (v === 'NC' && cur.r !== 'NC') RI.rpEd = key + '|' + sc; else RI.rpEd = null;   /* v281 */
       riAgendar(); riRender(); if (v === 'NC' && cur.r !== 'NC') setTimeout(() => { const i = $(`[data-rio="${key}"][data-sc="${sc}"]`); if (i) i.focus(); }, 30); return true;
     }
     if (a === 'ri-todos') { rel.ck = rel.ck || {}; rel.ck[key] = rel.ck[key] || {}; const itT = rel.itens.find((o) => o.id === key); rel.lotes.forEach((k) => { if (riTipo(itT) === 'corrida' && riPedeCorrida(rel, k)) return; if (!(rel.ck[key][k] || {}).r) rel.ck[key][k] = Object.assign({}, rel.ck[key][k] || {}, { r: 'C' }); }); riAgendar(); riRender(); return true; }
@@ -24610,6 +24563,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   const RET_ST = { em: 'Em retrabalho', rec: 'Recebido · aguardando reinspeção', enc: 'Encerrada', canc: 'Cancelada' };
   const RET_EV = { cria: 'Mandado para retrabalho', rec: 'Recebido do retrabalho', lib: 'Liberado sem reinspeção', reap: 'Reinspeção aprovada · lote liberado', rerep: 'Reinspeção reprovada · volta para retrabalho', ncf: 'Reinspeção reprovada · lote vai para a NCF', dados: 'Dados alterados', canc: 'Ordem cancelada', tags: 'Tags' };
   const retStN = (st) => (st === 'afazer' || st === 'pronto' ? 'em' : st);   /* ordens da v160 */
+  /* v283: RTs novas no menu (conta por computador): criadas por outras pessoas depois da última vez que o Retrabalho foi aberto aqui */
+  const RT_VISTO = 'cq-ret-visto';
+  function retVisto() { let v = +lsGet(RT_VISTO, 0) || 0; if (!v) { v = Date.now(); lsSet(RT_VISTO, String(v)); } return v; }
+  const retEhNova = (o, desde) => (o.at || 0) > desde && o.by !== DB.me;
   function retAll() {
     const L = [];
     Object.keys(RTR.docs).forEach((docId) => {
@@ -24673,6 +24630,22 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   /* v225: o número sai do banco lido na hora (no tablet/aba leve o Retrabalho não fica carregado e todas saíam RT-…-0001) */
   async function retDocsFresh() { try { const q = await DB.db.collection('ret').get(), o = {}; (q.docs || []).forEach((d) => { o[d.id] = d.data(); }); return o; } catch (e) { return null; } }
+  /* v282: o número da RT sai de um contador do ano no banco (ret/n-ANO), reservado numa transação: não repete nem com duas pessoas gravando juntas.
+     O contador nunca fica abaixo do maior número que já existe. Se não der para ler, não inventa número (antes começava do zero e saía RT-…-0001 de novo). */
+  function retMax(docs) { const m = /^RT-\d{4}-(\d+)$/.exec(retNum([], docs)); return m ? +m[1] - 1 : 0; }
+  async function retReservar(qtd) {
+    const y = E.ymd(S.today).y, ref = DB.db.doc('ret/n-' + y);
+    const docs = await retDocsFresh();
+    for (let t = 0; t < 6; t++) {
+      const s = await ref.get(), cur = s.exists ? +(s.data().ultimo || 0) : null;
+      if (cur == null && !docs) throw new Error('não foi possível ler os números das ordens de retrabalho. Confira a internet e tente de novo');
+      const base = Math.max(cur || 0, retMax(docs)), fim = base + qtd;
+      try { await ref.setIf({ ano: y, ultimo: fim, _u: Date.now(), _ub: DB.me || null }, (c) => (c ? +(c.ultimo || 0) : null) === cur); }
+      catch (e) { if (e && e.code === 'failed-precondition') continue; throw e; }
+      return Array.from({ length: qtd }, (_, i) => `RT-${y}-${String(base + 1 + i).padStart(4, '0')}`);
+    }
+    throw new Error('outra pessoa estava gravando ordens de retrabalho ao mesmo tempo. Tente de novo');
+  }
   function retNum(extra, docs) {
     const y = E.ymd(S.today).y; let mx = 0;
     const todos = docs ? [].concat(...Object.values(docs).map((d) => Object.values((d && d.items) || {}).map((r) => r && r.num))) : retAll().map((o) => o.num);
@@ -24681,8 +24654,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   /* cria a ordem (de qualquer origem) e bloqueia o lote; d = { tipo, orig, ref, loteK, lote, desc, forn, nf, qtd, motivo, oque, setor, resp, prazo, instr } */
   async function retCriar(d, usados, docs) {
-    if (!d.num && !docs) docs = await retDocsFresh();
-    const at = Date.now(), id = 'R' + at.toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), mes = mesId(at), num = d.num || retNum(usados, docs), nome = myPessoa() || DB.meName || null;
+    const num = d.num || (await retReservar(1))[0];   /* v282: contador do banco */
+    const at = Date.now(), id = 'R' + at.toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), mes = mesId(at), nome = myPessoa() || DB.meName || null;
     const nova = clean(Object.assign({}, d, { num, st: 'em', tent: 1, at, envAt: at, by: DB.me || null, criNome: nome, h: { [at.toString(36)]: { t: 'cria', at, by: DB.me || null, nome, txt: `${RET_TIPO[d.tipo]} · ${d.oque} · ${d.setor}${d.ref ? ' · ' + d.ref : ''}` } } }));
     await soldWrite('ret/m-' + mes, { items: { [id]: nova } });
     if (d.loteK) await addDecisions([{ k: d.loteK, ev: { t: 'rtb', ord: num, oid: id } }]);
@@ -24696,12 +24669,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const docs = await retDocsFresh(), A = retAll(), mud = retDup(A).sort((a, b) => (a.envAt || a.at || 0) - (b.envAt || b.at || 0)), usados = [];
     if (!mud.length) { toast('Nenhum número repetido.'); return; }
     const L = mud.map((o) => { const n = retNum(usados, docs); usados.push(n); return [o, n]; });
-    openModal('Corrigir números repetidos', `<p style="margin:0">A ordem mais antiga fica com o número; as outras recebem os próximos, pela data de envio. Fica anotado no histórico de cada ordem.</p>
+    openModal('Corrigir números repetidos', `<p style="margin:0">A ordem mais antiga fica com o número; as outras recebem os próximos, pela data de envio. Fica anotado no histórico de cada ordem.</p><p class="muted" style="margin:6px 0 0;font-size:12.5px">Os números novos são reservados no banco na hora de corrigir: se outra ordem for criada antes, eles andam um passo.</p>
       <div class="twrap"><table class="tmt"><thead><tr><th>Lote</th><th>Enviado em</th><th>Número</th></tr></thead><tbody>${L.map(([o, n]) => `<tr><td class="mono">${esc(o.lote || '—')}</td><td class="mono">${retEnvTxt(o)}</td><td class="mono"><s class="muted">${esc(o.num)}</s> → <b>${esc(n)}</b></td></tr>`).join('')}</tbody></table></div>
       <div class="formfoot"><button class="btn primary" type="button" id="rn-ok">Corrigir</button><button class="btn" type="button" data-act="close">Cancelar</button></div>`);
     $('#rn-ok').onclick = async () => {
       $('#rn-ok').disabled = true;
-      try { for (const [o, n] of L) { await retWrite(o, { num: n }, { t: 'dados', txt: `número corrigido: ${o.num} → ${n} (estava repetido)` }); logEntry('RET', o.key, 'alterado', `${o.num} → ${n} · número repetido corrigido`, null); }
+      try { const R = await retReservar(L.length); L.forEach((x, i) => { x[1] = R[i]; });   /* v282: os números corrigidos também saem do contador */
+        for (const [o, n] of L) { await retWrite(o, { num: n }, { t: 'dados', txt: `número corrigido: ${o.num} → ${n} (estava repetido)` }); logEntry('RET', o.key, 'alterado', `${o.num} → ${n} · número repetido corrigido`, null); }
         closeLayer(); toast(`${L.length} ${L.length === 1 ? 'número corrigido' : 'números corrigidos'}.`); }
       catch (e) { toast('Não foi possível corrigir: ' + ((e && e.message) || e), true); $('#rn-ok').disabled = false; }
     };
@@ -24734,7 +24708,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       if (sub === 'em') rows.sort((a, b) => b.fora - a.fora);   /* o que está fora há mais tempo primeiro */
       mountTable($('#rt-tbl'), { id: 'ret-' + sub, rows, total: A.length, noun: 'ordens', open: true, export: 'Retrabalho', cols: [
         { k: 'st', l: 'Situação', f: retChip, x: (o) => RET_ST[o.st] || '' },
-        { k: 'num', l: 'Ordem · origem', f: (o) => `<span class="mono">${esc(o.num || '')}</span><div class="rtorgs">${retOrigTag(o)}</div>${retTagsHTML(o, true)}`, x: (o) => `${o.num || ''} · ${o.orig === 'AV' ? 'Avulso' : o.ref || RET_ORIG[o.orig] || ''} · ${RET_TIPO[o.tipo] || ''}${retTagsDe(o).length ? ' · ' + retTagsDe(o).map((q) => q.t.nome).join(', ') : ''}` },
+        { k: 'num', l: 'Ordem · origem', f: (o) => `<span class="mono">${esc(o.num || '')}</span><div class="rtorgs">${retOrigTag(o)}${retEhNova(o, S.retAntes == null ? (S.retAntes = retVisto()) : S.retAntes) ? '<span class="rtorg rt-nova">nova</span>' : ''}</div>${retTagsHTML(o, true)}`, x: (o) => `${o.num || ''} · ${o.orig === 'AV' ? 'Avulso' : o.ref || RET_ORIG[o.orig] || ''} · ${RET_TIPO[o.tipo] || ''}${retTagsDe(o).length ? ' · ' + retTagsDe(o).map((q) => q.t.nome).join(', ') : ''}` },
         { k: 'lote', l: 'Lote · o que fazer', f: (o) => `${o.lote ? `<span class="mono" style="color:var(--av)">${esc(o.lote)}</span>` : '<span class="muted">sem lote</span>'}<div class="muted">${esc([o.oque, o.qtd].filter(Boolean).join(' · '))}</div>`, x: (o) => [o.lote, o.oque, o.qtd].filter(Boolean).join(' · ') },
         { k: 'setor', l: 'Filial', f: (o) => `${o.setor ? esc(o.setor) : (o.aberta ? `<button type="button" class="chip crit rtnagc" data-act="ret-ed" data-key="${esc(o.key)}"><i>!</i>definir filial</button>` : '<span class="muted">—</span>')}${o.resp ? `<div class="muted">${esc(o.resp)}</div>` : ''}`, x: (o) => [o.setor, o.resp].filter(Boolean).join(' · ') },
         { k: 'fora', l: 'Fora há', r: 1, f: (o) => `<span class="mono">${NF.format(o.fora)} ${o.fora === 1 ? 'dia' : 'dias'}</span>`, x: (o) => o.fora },
@@ -26980,7 +26954,7 @@ ${trGuil(W, H, M, B)}
   const tbIni = () => ((myPessoa() || DB.meName || '?').split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('') || '?').toUpperCase();
   function tbHead(title, sub) {
     const on = tbOn(), home = S.view === 'tabhome', volta = S.view !== 'rirtab' && ['rnctab', 'riftab', 'manual', 'trein', 'mapa3d'].includes(S.view) && viewOk('rirtab');   /* v270: sem "Trocar ferramenta"; nas outras ferramentas, volta ao RIR */
-    if (!home) sub = 'Área do Inspetor' + (sub ? ' · ' + sub : '');   /* v255: a versão do inspetor (antes "tablet") */
+    if (!home && S.view !== 'rir') sub = 'Área do Inspetor' + (sub ? ' · ' + sub : '');   /* v280: o RIR aberto pelo menu da Central não é a Área do Inspetor */   /* v255: a versão do inspetor (antes "tablet") */
     return `<div class="tbhd"><button type="button" class="br" ${tbOnly() ? 'tabindex="-1" style="cursor:default"' : 'data-act="tb-sair" title="Voltar à Central"'}><img class="tblg" src="logo-branco.svg" alt="Aços Vital"><span class="ic" aria-hidden="true">CQ<i></i></span><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>
       <div class="rt">${volta ? '<button type="button" class="swbtn" data-act="tb-rir">‹ Voltar<span class="lg"> ao RIR</span></button>' : ''}${tbTemaBtn()}<span class="tbon ${on ? 'on' : 'off'}" id="tb-net" data-act="tb-reconn" title="Tocar para tentar de novo"><i></i>${on ? 'Conectado' : tbOffTxt()}</span><span class="nm">${esc(myPessoa() || DB.meName || '')}</span><button type="button" class="tbme" data-act="tb-conta" title="Sua conta" aria-label="Sua conta">${esc(tbIni())}</button></div></div>`;
   }
@@ -27358,6 +27332,7 @@ ${trGuil(W, H, M, B)}
   function tbAct(a, key) {
     const d = TB.d;
     if (a === 'tb-sair' && S.view === 'riftab') { rtSalvaAntes().catch(() => {}).then(() => { RFI.ed = null; RT.pk = RT.it = RT.rel = null; RT.step = 0; go('rif'); }); return true; }
+    if (a === 'tb-sair' && S.view === 'rir') { if (RI.saveT) riGravar().catch(() => {}); RI.ed = null; RI.sub = 'ag'; render(); window.scrollTo(0, 0); return true; }   /* v280 */
     if (a === 'tb-sair' && S.view === 'rirtab') { if (!tbOnly()) { if (RI.saveT) riGravar().catch(() => {}); RI.ed = null; RI.sub = 'ag'; go('rir'); } return true; }
     if (a === 'tb-sair') { if (!tbOnly()) go(S.view === 'tabhome' ? 'painel' : cw('rnc') ? 'rnc' : 'painel'); return true; }
     if (a === 'rd-mini') { const on = !document.body.classList.contains('rdmini'); document.body.classList.toggle('rdmini', on); lsSet('cq-rd-mini', on ? '1' : '0'); return true; }   /* v254 */
