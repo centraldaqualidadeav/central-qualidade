@@ -2879,6 +2879,8 @@ body.tbmini .ncsteps > * { font-size: 0; justify-content: center; padding: 0; }
 .tbw .btn.rirb, .tbw .thtask .btn.big { background: #e74516; border-color: #e74516; color: #fff; }
 .tbw.tbw .tbcard.tbret .ch.ch { border-bottom-color: var(--ret); } .tbw.tbw .tbcard.tbret .ch .cnt.cnt { background: var(--ret); }   /* retrabalho continua com a cor do módulo (índigo) */
 .tbw .btn.rirb:disabled { background: var(--sunken); border-color: var(--line-2); color: var(--ink-3); }
+body.tabmode [data-act="ri-print"] { display: none !important; }   /* v274: imprimir só na Central */
+body.tabmode .rirb:disabled, body.tabmode .btn.big:disabled { background: var(--surface-2) !important; border: 1px dashed var(--line-2) !important; color: var(--ink-2) !important; opacity: 1; cursor: not-allowed; }   /* v274: "Concluir e assinar" apagado continua legível (no preto sumia) */
 /* v259: cotas pela norma no RIR e tela das normas */
 .tbtith { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; } .tbtith h1 { flex: 1 1 auto; }
 .rdesk .rznrow .rdi .rzver { display: inline-block; margin-top: 4px; font-size: 12px; }
@@ -6720,7 +6722,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 273; window.CQ_V = APP_V;
+    const APP_V = 275; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -10005,12 +10007,15 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const andP = P.cur ? andAgora : andEm(P.b), penP = P.cur ? penAgora : penEm(P.b);
     const H = P.hist, serie = (f) => H.map((h) => f(h.a, h.b));
     const quando = { m: 'no mês', t: 'no trimestre', a: 'em 12 meses' }[P.m];
+    /* v275: Fechadas e Abertas (com %), atrasadas há 48 h ou mais e há mais de 30 dias (dias corridos depois do prazo final) */
+    const fechL = A.filter((x) => x.status === 'Concluida'), fechP = Ap.filter((x) => x.status === 'Concluida').length, abL = A.length - fechL.length;
+    const atrDias = (t, n) => R.filter((x) => fl(x.data) <= t && (x.conclusao == null || fl(x.conclusao) > t) && x.prazoFinal != null && t - x.prazoFinal >= n).length;
+    const a2 = atrDias(fimP, 2), a30 = atrDias(fimP, 31), totAb = P.cur ? abertasAgora.length : R.filter((x) => fl(x.data) <= fimP && (x.conclusao == null || fl(x.conclusao) > fimP)).length;
     const ks = [
-      { l: 'NCF ' + quando, v: NF.format(A.length), sub: `abertas · ${esc(P.label)}`, dl: nxDl(A.length, Ap.length, P, 'desce', NF.format), serie: serie((a, b) => ab(a, b).length), pct: A.length ? [A.filter((x) => x.status === 'Concluida').length, A.length, 'concluídas', 'ok'] : null, go: goR({ de: E.isoDate(P.a), ate: E.isoDate(P.b) }) },
-      /* v211: no lugar de "NCF por 100 lotes" e "Tempo de fechamento": Em andamento e Pendentes (mesma regra da situação da NCF) */
-      { l: P.cur ? 'Em andamento · agora' : 'Em andamento no fim', v: NF.format(andP), sub: 'dentro do prazo da disposição', dl: nxDl(andP, andEm(P.prev.b), P, 'desce', NF.format), serie: H.map((h) => (h.b >= hoje ? andAgora : andEm(h.b))), pct: andP && P.cur && abertasAgora.length ? [andP, abertasAgora.length, 'das abertas', 'ok'] : null, go: goR({ status: ['Em Andamento'] }) },
-      { l: P.cur ? 'Pendentes · agora' : 'Pendentes no fim', v: NF.format(penP), sub: 'passaram do prazo da disposição', dl: nxDl(penP, penEm(P.prev.b), P, 'desce', NF.format), serie: H.map((h) => (h.b >= hoje ? penAgora : penEm(h.b))), pct: penP && P.cur && abertasAgora.length ? [penP, abertasAgora.length, 'das abertas', 'warn'] : null, cls: penP ? 'warn' : '', go: goR({ status: ['Pendente'] }) },
-      { l: P.cur ? 'Atrasadas · agora' : 'Atrasadas no fim', v: NF.format(atrP), sub: 'passaram do prazo final', dl: nxDl(atrP, atrAnt, P, 'desce', NF.format), serie: H.map((h) => (h.b >= hoje ? atrAgora.length : atrEm(h.b))), pct: atrP && (P.cur ? abertasAgora.length : 0) ? [atrP, abertasAgora.length, 'das abertas', 'crit'] : null, cls: atrP ? 'crit' : '', go: goR({ status: ['Atrasado'] }) },
+      { l: 'Fechadas ' + quando, v: NF.format(fechL.length), sub: `de ${NF.format(A.length)} NCF registradas · ${esc(P.label)}`, dl: nxDl(fechL.length, fechP, P, 'sobe', NF.format), serie: serie((a, b) => ab(a, b).filter((x) => x.status === 'Concluida').length), pct: A.length ? [fechL.length, A.length, 'fechadas', 'ok'] : null, go: goR({ de: E.isoDate(P.a), ate: E.isoDate(P.b), status: ['Concluida'] }) },
+      { l: 'Ainda abertas', v: NF.format(abL), sub: `das NCF ${quando} · sem conclusão`, dl: nxDl(abL, Ap.length - fechP, P, 'desce', NF.format), serie: serie((a, b) => ab(a, b).filter((x) => x.status !== 'Concluida').length), pct: A.length ? [abL, A.length, 'abertas', abL ? 'warn' : 'ok'] : null, cls: abL ? 'warn' : '', go: goR({ de: E.isoDate(P.a), ate: E.isoDate(P.b), status: ['Em Andamento', 'Pendente', 'Atrasado'] }) },
+      { l: 'Atrasadas há 48 h ou mais', v: NF.format(a2), sub: '2 dias ou mais depois do prazo final', dl: nxDl(a2, atrDias(P.prev.b, 2), P, 'desce', NF.format), serie: H.map((h) => atrDias(Math.min(h.b, hoje), 2)), pct: a2 && totAb ? [a2, totAb, 'das abertas', 'crit'] : null, cls: a2 ? 'crit' : '', go: goR({ status: ['Atrasado'] }) },
+      { l: 'Atrasadas há mais de 30 dias', v: NF.format(a30), sub: 'mais de 30 dias depois do prazo final', dl: nxDl(a30, atrDias(P.prev.b, 31), P, 'desce', NF.format), serie: H.map((h) => atrDias(Math.min(h.b, hoje), 31)), pct: a30 && totAb ? [a30, totAb, 'das abertas', 'crit'] : null, cls: a30 ? 'crit' : '', go: goR({ status: ['Atrasado'] }) },
       { l: 'Reincidências', v: NF.format(rein), sub: 'mesmo fornecedor e motivo', dl: nxDl(rein, reinP, P, 'desce', NF.format), serie: serie((a, b) => ab(a, b).filter((x) => x.reinc === 'Sim').length), pct: A.length && rein ? [rein, A.length, 'das NCF', 'warn'] : null, cls: rein ? 'warn' : '', go: goR({ reinc: 'Sim' }) }
     ];
     /* gráfico principal: NCF abertas por dia (Mês), por semana (Trimestre) ou por mês (12 meses), pela situação de agora */
@@ -20746,7 +20751,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'ri-full') { riAbrir(key, true); return true; }
     if (a === 'ri-apagar') { riApagar(); return true; }
     const ed = RI.ed, rel = ed && ed.rel; if (!rel) return false;
-    if (a === 'ri-print') { riPrint(); return true; }
+    if (a === 'ri-print') { if (S.view === 'rirtab') { toast('Imprimir o RIR é só pela Central.', true); return true; } riPrint(); return true; }   /* v274: na Área do Inspetor não imprime */
     if (a === 'ri-rzabrir') { rnzModal(key); return true; }   /* v259 */
     if (ed.ro) return a.startsWith('ri-');
     if ((a === 'ri-r' || a === 'ri-cyc') && riAutoTxt(rel, rel.itens.find((o) => o.id === key), el.dataset.sc)) return true;   /* v74: vem do lote */
