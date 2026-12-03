@@ -20620,7 +20620,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     else { const vis = grupos.slice(0, max), n = grupos.slice(max).reduce((k, g) => k + (g.fim.n - g.ini.n + 1 || 1), 0); txt = vis.map(txtG).join(', ') + ` + ${NF.format(n)} ${n === 1 ? 'lote' : 'lotes'}`; }
     return { txt, full: L.join(', ') };
   }
-  function riRender() { const y = window.scrollY; render(); window.scrollTo(0, y); }
+  function riRender() {   /* v279: guarda também a rolagem de dentro da tabela (para baixo e para o lado) e dos painéis laterais; antes, marcar AP fazia a tabela voltar ao topo */
+    const y = window.scrollY, ROL = ['.rdesk .rdtw', '.rdesk .rdside', '.rgside'];
+    const pos = ROL.map((s) => Array.from(document.querySelectorAll(s)).map((e) => [e.scrollTop, e.scrollLeft]));
+    render(); window.scrollTo(0, y);
+    ROL.forEach((s, i) => Array.from(document.querySelectorAll(s)).forEach((e, j) => { const p = pos[i][j]; if (p) { e.scrollTop = p[0]; e.scrollLeft = p[1]; } }));
+  }
   function riFaltaSync() { const ed = RI.ed; if (!ed || ed.ro) return; const f = riFalta(ed.rel); $$('[data-act="ri-fin"]').forEach((b) => { b.disabled = false; if (f.length) { b.setAttribute('aria-disabled', 'true'); b.title = 'Toque para ver o que falta'; } else { b.removeAttribute('aria-disabled'); b.title = ''; } }); }   /* v276: o botão não trava: mostra o que falta */
   async function riFotosShow() {
     const ed = RI.ed; if (!ed) return; if (!ed.fotos) ed.fotos = await FT.list('rirf', ed.rel.id);
