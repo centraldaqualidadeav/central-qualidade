@@ -2880,6 +2880,10 @@ body.tbmini .ncsteps > * { font-size: 0; justify-content: center; padding: 0; }
 .tbw.tbw .tbcard.tbret .ch.ch { border-bottom-color: var(--ret); } .tbw.tbw .tbcard.tbret .ch .cnt.cnt { background: var(--ret); }   /* retrabalho continua com a cor do módulo (índigo) */
 .tbw .btn.rirb:disabled { background: var(--sunken); border-color: var(--line-2); color: var(--ink-3); }
 body.tabmode [data-act="ri-print"] { display: none !important; }   /* v274: imprimir só na Central */
+.rdesk .rdt td.rdc.rdfal { background: color-mix(in srgb, var(--crit) 16%, var(--surface)) !important; box-shadow: inset 0 0 0 2px var(--crit) !important; }   /* v277 */
+.rifalta { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 6px; } .rifalta li::marker { color: var(--crit); }
+.rirb[aria-disabled="true"] { background: var(--sunken); border-color: var(--line-2); color: var(--ink-3); }
+body.tabmode .rirb[aria-disabled="true"] { background: var(--surface-2) !important; border: 1px dashed var(--line-2) !important; color: var(--ink-2) !important; cursor: pointer; }
 body.tabmode .rirb:disabled, body.tabmode .btn.big:disabled { background: var(--surface-2) !important; border: 1px dashed var(--line-2) !important; color: var(--ink-2) !important; opacity: 1; cursor: not-allowed; }   /* v274: "Concluir e assinar" apagado continua legível (no preto sumia) */
 /* v259: cotas pela norma no RIR e tela das normas */
 .tbtith { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; } .tbtith h1 { flex: 1 1 auto; }
@@ -6722,7 +6726,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 275; window.CQ_V = APP_V;
+    const APP_V = 277; window.CQ_V = APP_V;
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -19676,7 +19680,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function riSalvoTxt(t) { const el = $('#rie-salvo'); if (el && el.classList.contains('tbsalvo')) { el.innerHTML = `<i></i>${esc(t || (RI.salvo ? 'enviado às ' + hhmm(RI.salvo) : 'rascunho'))}`; el.className = 'tbsalvo ' + (t === 'não salvo' || /não (enviado|gravado)/.test(t || '') ? 'crit' : t ? 'off' : 'ok'); return; } if (el) { el.textContent = t || (RI.salvo ? 'rascunho enviado às ' + hhmm(RI.salvo) : 'rascunho'); el.className = 'chip ' + (t === 'não salvo' || /não (enviado|gravado)/.test(t || '') ? 'crit' : t ? 'off' : 'ok'); } }
   async function riFinalizar() {
     const ed = RI.ed; if (!ed || ed.ro) return; const rel = ed.rel, f = riFalta(rel);
-    if (f.length) { toast('Falta para concluir: ' + f.join('; ') + '.', true); return; }
+    if (f.length) { ed.falta = true; riRender(); setTimeout(() => { const c = $('.rdesk td.rdfal'); if (c) c.scrollIntoView({ block: 'center', inline: 'center' }); }, 60);
+      if (!window.__rdfalIn) { window.__rdfalIn = true; document.addEventListener('input', (e) => { const t = e.target; if (t && t.matches && t.matches('.rdesk .rdv, .rdesk [data-rio]') && String(t.value || '').trim()) { const td = t.closest('td.rdfal'); if (td) td.classList.remove('rdfal'); t.classList.remove('obr'); } }); }
+      openModal('Falta para concluir', `<p class="muted" style="margin:0">Para concluir e assinar este RIR, ainda falta:</p><ul class="rifalta">${f.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted" style="margin:0;font-size:12.5px">Os quadros que faltam ficam em vermelho até você responder.</p><div class="formfoot"><button class="btn primary" type="button" data-act="close">Entendi</button></div>`); return; }   /* v276: lista do que falta (antes o botão ficava travado) */
     const rep = rel.lotes.filter((k) => riRes(rel, k) === 'Reprovado' && riRet(rel, k) !== 'Sim').map((k) => (findRec('AV', k) || {}).id || k);
     const rtL = rel.lotes.filter((k) => riRet(rel, k) === 'Sim').map((k) => (findRec('AV', k) || {}).id || k);   /* v161 */
     confirmBox('Concluir e assinar o RIR', `${rtL.length ? (rtL.length === 1 ? 'O lote ' + rtL[0] + ' vai' : 'Os lotes ' + rtL.join(', ') + ' vão') + ' para o retrabalho e fica' + (rtL.length === 1 ? '' : 'm') + ' bloqueado' + (rtL.length === 1 ? '' : 's') + ' até a reinspeção. ' : ''}O resultado vai para cada lote${rep.length ? ` e ${rep.length === 1 ? 'o lote reprovado ' + rep[0] + ' entra' : 'os lotes reprovados (' + rep.join(', ') + ') entram'} na fila da NCF` : ''}. O relatório sai com a sua assinatura eletrônica (${myPessoa() || DB.meName || 'você'}) e não pode mais ser alterado.`, 'Concluir e assinar', async () => {
@@ -20389,9 +20395,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const cel = (it, sc, ci) => {
       const a = riAns(rel, it, sc), au = riAutoTxt(rel, it, sc), at = `data-cell="${rI},${ci}" data-key="${esc(it.id)}" data-sc="${esc(sc)}"`;
       if (au) return `<td class="rdc au"><span class="rdauto ${a.auto === 'sem' ? 'sem' : 'ok'}">${a.auto === 'sem' ? '⚠' : '✓'} ${esc(au)}</span></td>`;
-      if (riTipo(it) === 'corrida' && sc !== 'nf' && riPedeCorrida(rel, sc)) return `<td class="rdc" tabindex="0" ${at}><div class="rdl">${seg(it, sc, a)}<input data-ricor="1" class="inp rdv rgcor${String(a.v || '').trim() ? '' : ' obr'}" autocomplete="off" autocapitalize="characters" data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="corrida"></div></td>`;
-      if (it.med) return `<td class="rdc" tabindex="0" ${at}><div class="rdl">${seg(it, sc, a)}<input class="inp rdv" inputmode="decimal" autocomplete="off" data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="medida" ${a.r === 'NA' ? 'disabled' : ''}>${riMfBtn(rel, it, sc)}</div></td>`;
-      return `<td class="rdc" tabindex="0" ${at}>${seg(it, sc, a)}</td>`;
+      const fal = RI.ed && RI.ed.falta && (!a.r || (it.med && a.r !== 'NA' && !String(a.v || '').trim()) || (riTipo(it) === 'corrida' && sc !== 'nf' && riPedeCorrida(rel, sc) && !String(a.v || '').trim())) ? ' rdfal' : '';   /* v277: vermelho até responder */
+      if (riTipo(it) === 'corrida' && sc !== 'nf' && riPedeCorrida(rel, sc)) return `<td class="rdc${fal}" tabindex="0" ${at}><div class="rdl">${seg(it, sc, a)}<input data-ricor="1" class="inp rdv rgcor${String(a.v || '').trim() ? '' : ' obr'}" autocomplete="off" autocapitalize="characters" data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="corrida"></div></td>`;
+      if (it.med) return `<td class="rdc${fal}" tabindex="0" ${at}><div class="rdl">${seg(it, sc, a)}<input class="inp rdv" inputmode="decimal" autocomplete="off" data-riv="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(a.v || '')}" placeholder="medida" ${a.r === 'NA' ? 'disabled' : ''}>${riMfBtn(rel, it, sc)}</div></td>`;
+      return `<td class="rdc${fal}" tabindex="0" ${at}>${seg(it, sc, a)}</td>`;
     };
     const row = (it) => {
       const nf = it.esc === 'nf', scs = nf ? ['nf'] : cols, tpx = riTipo(it), lgx = rel.itens.find((q) => riTipo(q) === 'legivel');
@@ -20399,9 +20406,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const okC = tpx === 'corrida' ? scs.filter((sc) => sc !== 'nf' && !riPedeCorrida(rel, sc)) : [];
       const dica = tpx === 'cert' ? 'vem do lançamento do lote' : tpx === 'corrida' && okC.length ? 'confira com a corrida do certificado (no cabeçalho do lote)' : nf && nL > 1 ? 'vale para a nota inteira' : it.med ? 'digite a medida' : '';
       const obr = faltaC.length ? `<div class="rdobr">⛔ Obrigatório: digite a corrida gravada na peça (${faltaC.some(riSemCert) ? 'o certificado não veio' : 'lote sem corrida no lançamento'}).</div>` : '';
-      const tds = nf ? `<td class="rdc" colspan="${nL}" tabindex="0" data-cell="${rI},0" data-key="${esc(it.id)}" data-sc="nf">${seg(it, 'nf', riAns(rel, it, 'nf'))}</td>` : scs.map((sc, ci) => cel(it, sc, ci)).join('');
+      const tds = nf ? `<td class="rdc${RI.ed && RI.ed.falta && !riAns(rel, it, 'nf').r ? ' rdfal' : ''}" colspan="${nL}" tabindex="0" data-cell="${rI},0" data-key="${esc(it.id)}" data-sc="nf">${seg(it, 'nf', riAns(rel, it, 'nf'))}</td>` : scs.map((sc, ci) => cel(it, sc, ci)).join('');
       const ncs = scs.filter((sc) => { const a = riAns(rel, it, sc); return a.r === 'NC' || a.o; });
-      const ex = ncs.length ? `<tr class="rdrp"><td></td><td colspan="${nL}">${ncs.map((sc) => `<div class="rdnc"><span>RP${nf ? '' : ' · ' + esc(lotId(sc))}</span><input class="inp" data-rio="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(String(riAns(rel, it, sc).o || ''))}" placeholder="o que foi encontrado (vai para a NCF)" autocomplete="off"><button type="button" class="btn small" data-act="ri-rpfoto" data-key="${esc(it.id)}" data-sc="${esc(sc)}">${rel.nFotos ? 'Mais foto' : 'Tirar foto'}</button></div>`).join('')}</td></tr>` : '';
+      const ex = ncs.length ? `<tr class="rdrp"><td></td><td colspan="${nL}">${ncs.map((sc) => `<div class="rdnc"><span>RP${nf ? '' : ' · ' + esc(lotId(sc))}</span><input class="inp${RI.ed && RI.ed.falta && !String(riAns(rel, it, sc).o || '').trim() ? ' obr' : ''}" data-rio="${esc(it.id)}" data-sc="${esc(sc)}" value="${esc(String(riAns(rel, it, sc).o || ''))}" placeholder="o que foi encontrado (vai para a NCF)" autocomplete="off"><button type="button" class="btn small" data-act="ri-rpfoto" data-key="${esc(it.id)}" data-sc="${esc(sc)}">${rel.nFotos ? 'Mais foto' : 'Tirar foto'}</button></div>`).join('')}</td></tr>` : '';
       const tr = `<tr class="rdr${ncs.length ? ' nc' : ''}"><th scope="row" class="rdi"><span>${esc(it.t)}</span>${dica ? `<small>${esc(dica)}</small>` : ''}${it.extra ? `<button type="button" class="rgmdel" data-act="ri-mdel" data-key="${esc(it.id)}">remover</button>` : ''}${obr}</th>${tds}</tr>${ex}`;
       rI++; return tr;
     };
@@ -20426,7 +20433,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <div class="rdx"><button class="btn ghost tcrit small" type="button" data-act="ri-del">Excluir rascunho</button></div></aside>
       <nav class="rdrail" aria-label="Painel minimizado"><button type="button" class="rdrb" data-act="rd-mini" title="Abrir o painel">‹</button>${[['Lotes', nAp, 1, '<path d="M4 6h16M4 12h16M4 18h10"/>'], ['Instr.', nI, 0, '<path d="M4 18 18 4l2 2L6 20H4z"/>'], ['Fotos', nF, 0, '<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/>'], ['Falta', falta.length, 1, '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16v1"/>'], ['Obs.', 0, 0, '<path d="M5 4h14v12H9l-4 4z"/>']].map(([l, n, r, ic]) => `<button type="button" class="rdri" data-act="rd-mini" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${n ? `<em class="${r ? 'r' : ''}">${n}</em>` : ''}<small>${l}</small></button>`).join('')}</nav>`;
     const head = `<div class="rdhd"><button type="button" class="btn rdvolta" data-act="ri-voltar" title="Voltar à lista de notas (o que você respondeu fica salvo)">‹ Voltar</button><div class="rdnf"><b>NF ${esc(rel.nf || '—')}</b><span>${esc(rel.forn || '')}</span>${riPcs(rel).length ? `<span class="mono">${riPcs(rel).length > 1 ? 'PCs' : 'PC'} ${esc(riPcTxt(rel))}</span>` : ''}${riSitForn(rel.forn)}${tg ? `<span class="rdtg">${tg}</span>` : ''}<small>começado ${esc(dmy(rel.at))} às ${esc(hhmm(rel.at))}${rel.nome ? ' · ' + esc(rel.nome) : ''}</small></div><span class="grow"></span><button type="button" class="btn rgap" data-act="ri-apfalta">✓ Marcar AP no que falta</button></div>`;
-    const foot = `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button><button class="btn big" type="button" data-act="ri-print">Imprimir</button><button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'disabled' : ''}>Concluir e assinar</button>`;
+    const foot = `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button><button class="btn big" type="button" data-act="ri-print">Imprimir</button><button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`;
     return `<div class="tbw rirt rdesk">${tbHead('Recebimento · RIR', ['NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb rdb"><div class="rdx0" id="rix"><input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden>${head}<div class="rdgrid"><div class="rdmain">${tabela}</div>${side}</div></div></div><div class="tbf">${foot}</div></div>`;
   }
   function riTabHTML(o) {
@@ -20484,7 +20491,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     }
     const foot = passo === 1
       ? `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button><button class="btn rirb big" type="button" data-act="ri-tpasso" data-key="2">${riTabGoTxt(rel)}</button>`
-      : `<span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-tpasso" data-key="1">Voltar ao checklist</button><button class="btn big" type="button" data-act="ri-print">Imprimir</button><button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'disabled' : ''}>Concluir e assinar</button>`;
+      : `<span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-tpasso" data-key="1">Voltar ao checklist</button><button class="btn big" type="button" data-act="ri-print">Imprimir</button><button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`;
     return `<div class="tbw rirt">${tbHead('Recebimento · RIR', ['NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb rgb"><div class="rgx" id="rix">${left}<section class="rgmain riv"><input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden>${main}</section></div></div><div class="tbf">${foot}</div></div>`;
   }
 
@@ -20546,11 +20553,11 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <div class="fsec"><h3>Resultado por lote</h3>${resHTML}</div>
       <div class="fsec"><h3>Observações</h3><textarea class="inp" id="ri-obs" ${ro ? 'disabled' : ''} style="min-height:70px;width:100%" placeholder="opcional">${esc(rel.obs || '')}</textarea></div>
       ${falta.length ? `<div class="warnbox" style="margin-top:10px"><b>Falta para concluir:</b> ${esc(falta.join('; '))}.</div>` : ''}
-      ${tab ? (ro ? '' : '<div class="formfoot rifoot"><button class="btn ghost tcrit push" type="button" data-act="ri-del">Excluir rascunho</button></div>') : `<div class="formfoot rifoot">${ro ? '' : `<button class="btn primary big" type="button" data-act="ri-fin" ${falta.length ? 'disabled' : ''}>Concluir e assinar</button>`}<button class="btn" type="button" data-act="ri-print">Imprimir</button>${ro ? '' : '<button class="btn ghost tcrit push" type="button" data-act="ri-del">Excluir rascunho</button>'}</div>`}`;
+      ${tab ? (ro ? '' : '<div class="formfoot rifoot"><button class="btn ghost tcrit push" type="button" data-act="ri-del">Excluir rascunho</button></div>') : `<div class="formfoot rifoot">${ro ? '' : `<button class="btn primary big" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`}<button class="btn" type="button" data-act="ri-print">Imprimir</button>${ro ? '' : '<button class="btn ghost tcrit push" type="button" data-act="ri-del">Excluir rascunho</button>'}</div>`}`;
     const novos = ro ? [] : riNovosDe(rel);
     const novosHTML = novos.length ? `<div class="warnbox rinovo"><b>${novos.length === 1 ? 'Chegou 1 lote novo' : 'Chegaram ' + novos.length + ' lotes novos'} desta nota:</b> ${novos.map((x) => esc(x.id)).join(', ')}. <button class="btn small" type="button" data-act="ri-puxar">Puxar para este RIR</button></div>` : '';
     main.innerHTML = tab && !ro ? riTabHTML({ rel, lotId, secs, insHTML, resHTML, falta }) : tab
-      ? `<div class="tbw rirt">${tbHead('Recebimento · RIR', [rel.numero, 'NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb"><div class="riv" id="rix">${corpo}</div></div><div class="tbf"><button class="btn big" type="button" data-act="ri-voltar">← Notas</button>${ro ? '' : '<span class="chip ok" id="rie-salvo">rascunho</span>'}<span class="grow"></span><button class="btn big" type="button" data-act="ri-print">Imprimir</button>${ro ? '' : `<button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'disabled' : ''}>Concluir e assinar</button>`}</div></div>`
+      ? `<div class="tbw rirt">${tbHead('Recebimento · RIR', [rel.numero, 'NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb"><div class="riv" id="rix">${corpo}</div></div><div class="tbf"><button class="btn big" type="button" data-act="ri-voltar">← Notas</button>${ro ? '' : '<span class="chip ok" id="rie-salvo">rascunho</span>'}<span class="grow"></span><button class="btn big" type="button" data-act="ri-print">Imprimir</button>${ro ? '' : `<button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`}</div></div>`
       : `<div class="view riv" id="rix">${corpo}</div>`;
     if (!ro) riSalvoTxt();
     riMfThumbs();   /* v73 */
@@ -20609,7 +20616,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     return { txt, full: L.join(', ') };
   }
   function riRender() { const y = window.scrollY; render(); window.scrollTo(0, y); }
-  function riFaltaSync() { const ed = RI.ed; if (!ed || ed.ro) return; const f = riFalta(ed.rel), b = $('[data-act="ri-fin"]'); if (b) b.disabled = !!f.length; }
+  function riFaltaSync() { const ed = RI.ed; if (!ed || ed.ro) return; const f = riFalta(ed.rel); $$('[data-act="ri-fin"]').forEach((b) => { b.disabled = false; if (f.length) { b.setAttribute('aria-disabled', 'true'); b.title = 'Toque para ver o que falta'; } else { b.removeAttribute('aria-disabled'); b.title = ''; } }); }   /* v276: o botão não trava: mostra o que falta */
   async function riFotosShow() {
     const ed = RI.ed; if (!ed) return; if (!ed.fotos) ed.fotos = await FT.list('rirf', ed.rel.id);
     const el = $('#ri-fotos'); if (!el || !RI.ed || RI.ed.rel.id !== ed.rel.id) return;
