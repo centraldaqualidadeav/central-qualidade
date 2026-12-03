@@ -6748,7 +6748,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 288; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 290; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -12630,7 +12630,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const tok = await insEnsurePub(x);
       bt.disabled = false; bt.textContent = 'Imprimir etiqueta';
       if (PUB() && !tok) toast('Sem permissão para criar a página do instrumento: o QR code sai só com o código.', true);
-      printHTML(`<!doctype html><html><head><meta charset="utf-8"><title>Etiqueta ${esc(x.codigo)}</title><style>${LABEL_CSS(W, H)}</style></head><body>${insLabelHTML(x, W, H, tok)}</body></html>`);
+      printHTML(`<!doctype html><html><head><meta charset="utf-8"><title>Etiqueta ${esc(x.codigo)}</title><style>${LABEL_CSS(W, H)}</style></head><body>${insLabelHTML(x, W, H, tok)}</body></html>`, { semRodape: true });   /* v289: etiqueta e crachá não levam a linha "Impresso em" */
     };
   }
   /* depois de gravar uma calibração pelo formulário: histórico, situação automática e próximos passos */
@@ -13177,7 +13177,28 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
      então o título da Central vira o nome do documento enquanto a janela de impressão está aberta */
   const nomeArq = (t) => String(t || '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
     .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').replace(/^[\s.-]+|[\s.-]+$/g, '').slice(0, 120);
-  function printHTML(html) {
+  /* v289: linha "Impresso em … por …" e "v. NNN - Powered by Central da Qualidade © ano" no pé de todas as páginas dos documentos (não entra em etiquetas e crachás)
+     · documento paginado pela Central (.pgA4): a linha vai no pé de cada folha, embaixo do rodapé do documento
+     · documento com margem na página (@page margin): a linha vai na margem de baixo (caixas de margem do Chrome)
+     · página sem margem e sem paginação (certificado de treinamento): a linha fica fixa no pé da folha */
+  function cqRodapeIns(html) {
+    const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), quem = (typeof myPessoa === 'function' && myPessoa()) || DB.meName || '';
+    const L = `Impresso em ${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} às ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}${quem ? ' por ' + quem : ''}`;
+    const R = `v. ${window.CQ_V || ''} - Powered by Central da Qualidade © ${d.getFullYear()}`;
+    const F = 'font:italic 6.6pt "Courier New",Courier,monospace;color:#777', css = (t) => '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+    const pg = /<style[\s\S]*?@page\s*\{([^}]*)\}/i.exec(html), mg = pg && /margin\s*:\s*([^;]+)/i.exec(pg[1]), mm = mg ? mg[1].trim().split(/\s+/) : [], baixo = mm.length ? (mm[2] || mm[0]) : '0';
+    let add;
+    if (/class="pgA4|\.pgA4|pgA4/.test(html)) {
+      add = `<style>.cqimp{position:absolute;bottom:2.2mm;display:flex;justify-content:space-between;gap:4mm;white-space:nowrap;${F}}</style><script>window.__cqRod=function(){document.querySelectorAll('.pgA4').forEach(function(p){if(p.querySelector('.cqimp'))return;var s=getComputedStyle(p),d=document.createElement('div');d.className='cqimp';d.style.left=s.paddingLeft;d.style.right=s.paddingRight;var a=document.createElement('span'),b=document.createElement('span');a.textContent=${JSON.stringify(L)};b.textContent=${JSON.stringify(R)};d.appendChild(a);d.appendChild(b);p.appendChild(d);});};<\/script>`;
+    } else if (parseFloat(baixo) > 0) {
+      add = `<style>@page{@bottom-left{content:${css(L)};${F};vertical-align:bottom;padding-bottom:2.5mm}@bottom-right{content:${css(R)};${F};vertical-align:bottom;padding-bottom:2.5mm}}</style>`;
+    } else {
+      add = `<style>.cqimp{position:fixed;left:6mm;right:6mm;bottom:.9mm;display:flex;justify-content:space-between;gap:4mm;white-space:nowrap;${F}}</style><div class="cqimp"><span>${esc(L)}</span><span>${esc(R)}</span></div>`;
+    }
+    return /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, add + '</body>') : html + add;
+  }
+  function printHTML(html, op) {
+    if (!(op && op.semRodape)) html = cqRodapeIns(html);   /* v289 */
     const fr = document.createElement('iframe'), m = /<title>([^<]*)<\/title>/i.exec(html), nome = m ? nomeArq(m[1]) : '';
     fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
     document.body.appendChild(fr);
@@ -13187,6 +13208,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         let w = null; try { w = fr.contentWindow; if (w.__pgEspera && !w.__pgPronto && n++ < 40) { setTimeout(go, 100); return; } } catch (e) { /* segue */ }
         const t0 = document.title; let volta = false; const devolve = () => { if (!volta) { volta = true; document.title = t0; } };
         if (nome) { document.title = nome; try { w.addEventListener('afterprint', devolve); } catch (e) { /* segue */ } setTimeout(devolve, 60000); }
+        try { if (w.__cqRod) w.__cqRod(); } catch (e) { /* segue */ }   /* v289: a linha "Impresso em" depois de paginar */
         try { w.focus(); w.print(); } catch (e) { devolve(); toast('Este visualizador não permite imprimir.', true); } setTimeout(() => fr.remove(), 60000);
       };
       setTimeout(go, 250);
@@ -13229,7 +13251,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const toks = await ensurePub(lots);
       bt.disabled = false; bt.textContent = lbl;
       if (PUB() && lots.some((x) => !toks[x.key])) toast('Sem permissão para criar a página do lote: o QR code sai só com o código do lote.', true);
-      printHTML(`<!doctype html><html><head><meta charset="utf-8"><title>Etiquetas</title><style>${LABEL_CSS(W, H)}</style></head><body>${lots.map((x) => labelHTML(x, W, H, toks[x.key], mod, colaOp(false))).join('')}</body></html>`);
+      printHTML(`<!doctype html><html><head><meta charset="utf-8"><title>Etiquetas</title><style>${LABEL_CSS(W, H)}</style></head><body>${lots.map((x) => labelHTML(x, W, H, toks[x.key], mod, colaOp(false))).join('')}</body></html>`, { semRodape: true });   /* v289: etiqueta e crachá não levam a linha "Impresso em" */
     };
   }
   VIEWS.alertas = (main) => {
@@ -24043,7 +24065,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       .c{position:relative;width:86mm;height:54mm;padding:3mm;display:grid;grid-template-columns:22mm 1fr;gap:3mm;overflow:hidden}.ft{display:grid;gap:2.5mm;align-content:start}.ft .ph{width:22mm;height:27.5mm;object-fit:cover;border-radius:1mm;background:#e8e8e8;display:grid;place-items:center;font:700 9mm Arial}
       .lg{display:block;width:22mm;height:auto;max-height:15mm;object-fit:contain}.t{font:700 2mm/1.3 Arial;text-transform:uppercase;letter-spacing:.08em;color:#444}.n{font:700 4.2mm/1.15 Arial;margin:2mm 0 1.5mm}.cg{font:700 2.9mm/1.25 Arial}.st{font-size:2.5mm;color:#444;margin-top:1mm}
       .bar{position:absolute;left:0;right:0;bottom:0;height:2.2mm;background:#1b211e}</style></head><body><div class="c"><div class="ft">${f ? `<img class="ph" src="${f}" alt="">` : `<span class="ph">${esc(eqIni(p.nome))}</span>`}${logo}</div>
-      <div><div class="t">Aços Vital · Qualidade</div><div class="n">${esc(p.nome)}</div><div class="cg">${esc(p.cargo || '')}</div><div class="st">${esc([p.setor, p.filial].filter(Boolean).join(' · '))}</div></div><div class="bar"></div></div></body></html>`);
+      <div><div class="t">Aços Vital · Qualidade</div><div class="n">${esc(p.nome)}</div><div class="cg">${esc(p.cargo || '')}</div><div class="st">${esc([p.setor, p.filial].filter(Boolean).join(' · '))}</div></div><div class="bar"></div></div></body></html>`, { semRodape: true });   /* v289: etiqueta e crachá não levam a linha "Impresso em" */
   }
   function eqPrint(id) {
     const p = eqBy(id); if (!p) return;
@@ -24516,7 +24538,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         .info{min-width:0}.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:2mm;min-height:7mm}${css}
         .s{font:700 7mm/1 Arial;letter-spacing:.02em;margin-top:.5mm}.n{font:700 2.9mm/1.2 Arial;margin:1mm 0 1.5mm}.t{font:700 2mm/1.3 Arial;text-transform:uppercase;letter-spacing:.08em;color:#444;padding-top:.5mm}
         ul{margin:.8mm 0 0;padding:0;list-style:none;font-size:2.35mm;line-height:1.35}li b{font-weight:700}li.sem{color:#b3261e;font-weight:700;font-size:2.6mm;letter-spacing:.03em;border:.3mm solid #b3261e;border-radius:.8mm;padding:.6mm 1.2mm;display:inline-block}</style></head><body><div class="c"><div class="ft">${foto}${lay === 'a' ? logo : ''}</div><div class="info">${hd}<div class="s">${esc(w.sinete || '')}</div><div class="n">${esc(w.nome)}</div>
-        <ul>${ok ? vale.slice(0, 5).map((q) => `<li><b>${esc(soldQLabel(q))}</b>${q.eps ? ' · EPS ' + esc(q.eps) : ''} · até ${fD(q.validade)}</li>`).join('') : '<li class="sem">SEM QUALIFICAÇÃO VÁLIDA</li>'}</ul></div>${lay === 'b' ? selo : ''}</div></body></html>`);
+        <ul>${ok ? vale.slice(0, 5).map((q) => `<li><b>${esc(soldQLabel(q))}</b>${q.eps ? ' · EPS ' + esc(q.eps) : ''} · até ${fD(q.validade)}</li>`).join('') : '<li class="sem">SEM QUALIFICAÇÃO VÁLIDA</li>'}</ul></div>${lay === 'b' ? selo : ''}</div></body></html>`, { semRodape: true });   /* v289: etiqueta e crachá não levam a linha "Impresso em" */
       return;
     }
     const row = (l, v) => (v ? `<tr><th>${l}</th><td>${v}</td></tr>` : '');

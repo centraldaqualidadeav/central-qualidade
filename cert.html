@@ -5353,7 +5353,28 @@ function hexRgb(hex) {
 }
 
 /* um PDF com uma ou mais folhas (cada folha começa numa página nova) */
+/* Central v290: linha "Impresso em …" no pé de cada página do certificado (PDF e impressão pelo navegador).
+   Só data e hora, sem o nome de quem gerou (o certificado vai para o cliente). À direita: versão da Central (vem no endereço ?v=) e "Powered by Central da Qualidade". */
+const CQ_VER = (() => { try { const v = new URLSearchParams(location.search).get('v') || (window.parent !== window && window.parent.CQ_V) || ''; return /^\d+$/.test(String(v)) ? String(v) : ''; } catch (e) { return ''; } })();
+let CQ_IMP = null;
+function cqImpTextos() {
+  const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
+  return [`Impresso em ${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} às ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`, `${CQ_VER ? 'v. ' + CQ_VER + ' - ' : ''}Powered by Central da Qualidade © ${d.getFullYear()}`];
+}
+function cqImpPdf(pdf, xl, xr, PH) {
+  const [a, b] = CQ_IMP || cqImpTextos();
+  pdf.setFont('courier', 'italic'); pdf.setFontSize(6.6); pdf.setTextColor(119, 119, 119);
+  pdf.text(pdfSafe(a), xl, PH - 9, { baseline: 'alphabetic' });
+  pdf.text(pdfSafe(b), xr, PH - 9, { baseline: 'alphabetic', align: 'right' });
+}
+window.addEventListener('beforeprint', () => {
+  const [a, b] = cqImpTextos(), q = (t) => '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"', F = 'font:italic 6.6pt "Courier New",Courier,monospace;color:#777;vertical-align:bottom;padding-bottom:2.5mm';
+  let st = document.getElementById('cq-imp'); if (!st) { st = document.createElement('style'); st.id = 'cq-imp'; document.head.appendChild(st); }
+  st.textContent = `@media print{@page{@bottom-left{content:${q(a)};${F}}@bottom-right{content:${q(b)};${F}}}}`;
+});
+
 function buildPdf(certs = [state]) {
+  CQ_IMP = cqImpTextos();   /* Central v290: a mesma hora em todas as páginas do PDF */
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ unit: 'pt', format: 'a4', orientation: 'portrait', compress: true, putOnlyUsedFonts: true });
   let primeira = true;
@@ -5487,6 +5508,7 @@ function drawCertPdf(pdf, cert, novaPagina) {
       }
     }
     pdf.restoreGraphicsState();
+    cqImpPdf(pdf, X(0), X(L.W), P.PH);   /* Central v290: linha "Impresso em" no pé da página */
   });
 }
 
