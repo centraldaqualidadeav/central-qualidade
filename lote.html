@@ -110,6 +110,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(
     else st = ['warn', '… Aguardando inspeção (RIR)'];
     if (EQ && /concess/i.test(x.i_insp || '') && st[0] === 'ok') st = ['cx', '◆ Liberado sob concessão'];   /* v260: a equipe vê a concessão */
     if (EQ && /retrabalho/i.test(x.i_insp || '') && st[0] === 'ok') st = ['warn', '↻ Em retrabalho'];
+    if (EQ && /parcial/i.test(x.i_insp || '') && st[0] === 'ok') st = ['warn', '◐ ' + x.i_insp];   /* v294: aprovado parcial (a equipe vê quantas peças foram reprovadas) */
     var cc = st[0] === 'cx', nc = st[0] === 'crit', wa = st[0] === 'warn';
     var row = function (l, v, mono) { return v === '' || v == null ? '' : '<div class="r"><span>' + l + '</span><b' + (mono ? ' class="mono"' : '') + '>' + esc(v) + '</b></div>'; };
     var card = function (t, rows, g) { return rows ? '<div class="card' + (g ? ' g' : cc ? ' cx' : nc ? ' nc' : wa ? ' wa' : '') + '"><h3>' + t + '</h3>' + rows + '</div>' : ''; };

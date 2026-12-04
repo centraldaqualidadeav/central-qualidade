@@ -3063,6 +3063,19 @@ body.tabmode .rirb:disabled, body.tabmode .btn.big:disabled { background: var(--
 .cpend { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--warn) 50%, var(--line)); background: color-mix(in srgb, var(--warn) 9%, var(--surface)); margin-bottom: 14px; }
 .cpend > i { font-style: normal; width: 34px; height: 34px; border-radius: 50%; background: var(--warn); color: #fff; display: grid; place-items: center; font-weight: 700; }
 .cpend b { display: block; } .cpend small { color: var(--ink-2); } .cpend .btn.rirb { background: #e74516; border-color: #e74516; color: #fff; }
+/* v294: aprovado parcial */
+.rires .seg.rires4 { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } .rires .seg.rires4 button { min-width: 0; }
+.rires .seg button.parc[aria-pressed="true"] { background: #e74516; color: #fff; border-color: #e74516; }
+.rqtd { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px 10px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, #e74516 45%, var(--line)); background: color-mix(in srgb, #e74516 9%, var(--surface)); }
+.rqtd > span { grid-column: 1 / -1; font: 600 12px var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.rqtd > .inp { grid-column: 1; width: 84px; box-sizing: border-box; height: 42px; min-height: 42px; text-align: center; font: 700 20px var(--f-mono); border: 2px solid #e74516; }
+.rqtd > b { grid-column: 2; font-size: 15px; display: flex; align-items: center; gap: 8px; } .rqtd > b .inp { width: 90px; height: 38px; min-height: 38px; text-align: center; }
+.rqtd > small { grid-column: 1 / -1; color: var(--ink-2); font-size: 13px; } .rqtd small i { font-style: normal; color: var(--ok); font-weight: 700; } .rqtd small u { text-decoration: none; color: var(--crit); font-weight: 700; }
+.chip.pparc { --k: #e74516; } .pparct { font-size: 12.5px; color: var(--ink-2); margin-left: 4px; }
+.lparc { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin: 0 0 14px; padding: 12px 14px; border-radius: 10px; border: 1px solid #e74516; background: color-mix(in srgb, #e74516 10%, var(--surface)); }
+.lparc > i { font-style: normal; width: 34px; height: 34px; border-radius: 50%; background: #e74516; color: #fff; display: grid; place-items: center; font-weight: 800; }
+.lparc b { display: block; font-size: 15px; } .lparc small { color: var(--ink-2); font-size: 13px; }
+.pl .rs.pa { color: #e74516; }
 /* v259: cotas pela norma no RIR e tela das normas */
 .tbtith { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; } .tbtith h1 { flex: 1 1 auto; }
 .rdesk .rznrow .rdi .rzver { display: inline-block; margin-top: 4px; font-size: 12px; }
@@ -6925,7 +6938,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 293; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 294; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -7513,10 +7526,13 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
   /* v51: retrabalho do lote = o que o inspetor marcou no RIR; lotes antigos ficam com o valor lançado */
   const avRet = (x) => (lotSt(x).st === 'rtb' ? 'Sim' : lotSt(x).ret || x.retrab || '');
   /* v185: em retrabalho o lote NÃO aparece aprovado (fica pendente até a reinspeção); depois, aprovado com a marca do retrabalho */
+  const parcTxt = (x) => { const p = lotSt(x).parc; if (!p) return ''; const und = x.und || 'PÇ', tot = p.tot || Number(String(x.quant || '').replace(',', '.')) || null; return `${NF.format(p.q)} ${p.q === 1 ? 'peça reprovada' : 'peças reprovadas'}${tot ? ' de ' + NF.format(tot) + ' ' + und : ''}${tot ? ' · ' + NF.format(tot - p.q) + (tot - p.q === 1 ? ' liberada' : ' liberadas') : ''}`; };
+  const parcChip = (x) => (lotSt(x).parc ? `<span class="chip pparc" title="${esc(parcTxt(x))}"><i>◐</i>Aprovado parcial</span>` : '');
   function inspShowHTML(x) {   /* v185: pendente = "↻ Em retrabalho · RT-…"; depois da reinspeção = o resultado + só o número da RT */
     const s0 = lotSt(x);
     if (s0.st === 'rtb') return `<span class="chip" style="--k:var(--n-ouro)" title="Lote bloqueado: pendente até a reinspeção"><i>↻</i>Em retrabalho${s0.rtb && s0.rtb.ord ? ' · ' + esc(s0.rtb.ord) : ''}</span>`;
     const rei = s0.insp && s0.insp.reins;
+    if (s0.parc) return parcChip(x) + ` <span class="pparct">${esc(parcTxt(x))}</span>`;   /* v294 */
     return chipInsp(x.insp) + (rei ? ` <span class="chip" style="--k:var(--ret)" title="Passou pelo retrabalho ${esc(rei)} e foi aprovado na reinspeção"><i>↻</i>${esc(rei)}</span>` : '');
   }
 
@@ -7759,26 +7775,28 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
       const inspAt = useIe ? ie.at : (r.inspEm || 0), insp0 = useIe ? ie.res : r.insp;
       const lib = !!(last && last.t === 'lib' && inspAt <= last.at);
       const dsts = evs.filter((e) => e.t === 'dest'), dst = dsts[dsts.length - 1] || null;
-      const base = lib ? last.novo : insp0;
+      const parc = !lib && useIe && ie.res === 'Aprovado parcial' && Number(ie.qRep) >= 1 ? { q: Number(ie.qRep), tot: Number(ie.qTot) || null, mot: ie.mot || '', rir: ie.rir || '', rid: ie.rid || '', at: ie.at } : null;   /* v294 */
+      const base = lib ? last.novo : parc ? 'Aprovado' : insp0;
       const conc = last && last.t === 'conc' && inspAt <= last.at ? last : (E.low(r.insp) === E.low(CONC) && r.conc && !useIe ? r.conc : null);
       /* contenção pedida por uma NCC (reclamação de cliente): o lote fica travado até a NCC liberar */
       const ct = {}; evs.forEach((e) => { if ((e.t === 'cont' || e.t === 'contx') && e.rnd) ct[e.rnd] = e.t === 'cont'; });
       const conts = Object.keys(ct).filter((n) => ct[n]);
       let st = null, eff = base;
       if (conc) { st = 'conc'; eff = CONC; }
+      else if (parc) st = rncs.length || dst ? 'parc' : 'pendp';   /* v294: aprovado parcial: liberado; as peças reprovadas esperam a NCF (pendp) */
       else if (rncs.length) { st = 'rnc'; eff = 'Reprovado'; }
       else if (E.low(base) === 'reprovado') st = 'pend';
       else if (lib) st = 'lib';
       /* destino físico (devolvido, retrabalhado, sucateado): encerra a pendência do lote; o resultado da inspeção continua "Reprovado" */
-      const dest = dst && (st === 'rnc' || st === 'pend') && !(last && last.at > dst.at) ? dst : null;
-      if (dest) st = 'dest';
+      const dest = dst && (st === 'rnc' || st === 'pend' || st === 'parc' || st === 'pendp') && !(last && last.at > dst.at) ? dst : null;
+      if (dest && !parc) st = 'dest';
       if (conts.length && !['pend', 'rnc', 'dest'].includes(st)) st = 'cont';
       /* v161: retrabalho aberto (rtb) até a reinspeção ou o cancelamento (rtbx): lote bloqueado */
       const rtbM = {}; evs.forEach((e) => { if ((e.t === 'rtb' || e.t === 'rtbx') && e.ord) rtbM[e.ord] = e.t === 'rtb' ? e : null; });
       const rtb = Object.values(rtbM).filter(Boolean).pop() || null;
       if (rtb && st !== 'rnc') st = 'rtb';
       const cev = ins.filter((e) => e.cor).pop();   /* v74: corrida anotada da peça no RIR */
-      out[k] = { semi: semiEv(evs), tags: tagsEv(evs), cor: cev ? cev.cor : null, st, eff, rncs, evRncs, conc, lib: lib ? last : null, dest, conts, insp: useIe ? ie : null, ret: useIe && ie.ret ? ie.ret : null, evs, lock: st === 'pend' || st === 'rnc' || st === 'conc' || st === 'dest' || st === 'cont' || st === 'rtb', rtb, sync: !!links };
+      out[k] = { parc, semi: semiEv(evs), tags: tagsEv(evs), cor: cev ? cev.cor : null, st, eff, rncs, evRncs, conc, lib: lib ? last : null, dest, conts, insp: useIe ? ie : null, ret: useIe && ie.ret ? ie.ret : null, evs, lock: st === 'pend' || st === 'rnc' || st === 'conc' || st === 'dest' || st === 'cont' || st === 'rtb', rtb, sync: !!links };
     });
     return out;
   }
@@ -8871,6 +8889,13 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
       { const tg = tagsHTML([x], (cw('rir') || cw('av')) && x.key ? [x.key] : null); if (tg) pairs.push(['Tags', tg]); }
       { const se = lotSt(x).semi; if (se && !E.filled(x.insp) && !lotSt(x).insp) pairs.splice(2, 0, ['Sem inspeção', `<span class="risit ${SEMI_MOT[se.mot][3]}">${SEMI_MOT[se.mot][0]}</span> ${se.aut ? `autorizado por <b>${esc(se.aut)}</b>${se.data != null ? ' em ' + fD(se.data) : ''} · ` : ''}marcado ${esc(dmy(se.at))} por ${esc(who(se.by))}${se.obs ? `<br><span class="muted" style="white-space:pre-wrap">${esc(se.obs)}</span>` : ''}`]); }
       const cc = lotSt(x).conc;
+      { const p0 = lotSt(x).parc; if (p0) {   /* v294: aviso do aprovado parcial no topo da ficha */
+        const ncs = (lotSt(x).rncs || []).join(', '), ds = lotSt(x).dest, tot = p0.tot || Number(String(x.quant || '').replace(',', '.')) || null;
+        extra += `<div class="lparc"><i>!</i><div><b>${NF.format(p0.q)} ${p0.q === 1 ? 'peça reprovada' : 'peças reprovadas'} neste lote${tot ? ` (de ${NF.format(tot)} ${esc(x.und || 'PÇ')})` : ''}</b><small>${ncs ? esc(ncs) : 'aguardando a NCF'}${ds && DEST[ds.dest] ? ' · ' + esc(DEST[ds.dest][0].toLowerCase()) : ''}${p0.mot ? ' · motivo: ' + esc(p0.mot) : ''}${tot ? ` · as outras ${NF.format(tot - p0.q)} ${tot - p0.q === 1 ? 'peça está liberada' : 'peças estão liberadas'}` : ''}</small></div></div>`;
+        const iq = pairs.findIndex((pp) => pp && pp[0] === 'Quantidade'); if (iq >= 0 && pairs[iq][1]) pairs[iq] = ['Quantidade', pairs[iq][1] + ` <span class="muted">· ${tot ? NF.format(tot - p0.q) + ' liberadas · ' : ''}<b style="color:var(--crit)">${NF.format(p0.q)} ${p0.q === 1 ? 'reprovada (separada)' : 'reprovadas (separadas)'}</b></span>`];
+        if (cw('rnc') && lotSt(x).st === 'pendp') acts = `<button class="btn tcrit" type="button" data-act="av-to-rncf" data-key="${esc(key)}">Abrir NCF das peças</button>` + acts;
+        if (cw('rnc') && lotSt(x).st === 'parc' && (lotSt(x).rncs || []).length && !lotSt(x).dest) acts = `<button class="btn" type="button" data-act="av-dest" data-key="${esc(key)}">Registrar destino das peças</button>` + acts;
+      } }
       if (cc) pairs.splice(3, 0, ['Concessão', `Autorizado por <b>${esc(cc.aut || '—')}</b> em ${fD(cc.data)}${cc.cli ? ` · aceite do cliente <b>${esc(cc.cli)}</b>` : ''}<br><span style="white-space:pre-wrap">${esc(cc.just || '')}</span>${cc.rnc ? `<br><span class="muted">NCF:</span> <span class="mono">${esc(cc.rnc)}</span>` : ''}`]);
     } else if (mod === 'SERV') {
       pairs = [['Número', `<span class="mono">${esc(x.sv || '')}</span>`], ['Data', fD(x.data)], ['Descrição', t(x.desc)], ['Nota fiscal', t(x.nf)], ['Fornecedor', t(x.forn)], ['Pedido de compra', t(x.pc)], ['Pedido de venda', t(x.pv)], ['Certificado', t(x.cert)]];
@@ -13004,7 +13029,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const h = Math.round(m / 60); if (h < 24) return `há ${h} h`;
     const d = Math.round(h / 24); return d === 1 ? 'há 1 dia' : `há ${d} dias`;
   }
-  const pendLots = () => (S.model ? S.model.av.filter((x) => lotSt(x).st === 'pend') : []);
+  const pendLots = () => (S.model ? S.model.av.filter((x) => lotSt(x).st === 'pend' || lotSt(x).st === 'pendp') : []);   /* v294: e as peças reprovadas do aprovado parcial */
   function groupOf(x) {
     const items = pendLots().filter((a) => a === x || (E.filled(x.nf) && sameNf(a, x.nf, x.forn)));
     return { forn: x.forn || '', nf: x.nf, items: items.length ? items : [x], all: E.filled(x.nf) ? S.model.av.filter((a) => sameNf(a, x.nf, x.forn)) : [x] };
@@ -13024,7 +13049,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     return `<section class="sec">${band('RNC', 'Lotes reprovados aguardando decisão')}<div class="block"><div class="body"><div class="pq">
       <p class="muted" style="margin:0">🔒 ${esc(plural(n, 'lote reprovado na inspeção está bloqueado', 'lotes reprovados na inspeção estão bloqueados'))} até a decisão da NCF.${can ? ' Escolha: abrir a NCF, liberar sob concessão ou desbloquear (erro de lançamento).' : ''} O prazo de 48 h começa quando a NCF é aberta.</p>
       ${G.map((g, i) => `<div class="pqg"><div class="pqh"><div><b>NF ${esc(disp(g.nf) || '—')} · ${esc(g.forn || 'sem fornecedor')}</b> <small class="muted">· ${g.items.length} de ${Math.max(g.all.length, g.items.length)} ${Math.max(g.all.length, g.items.length) === 1 ? 'lote da nota reprovado' : 'lotes da nota reprovados'} · ${esc(agoTxt(g.desde))}</small></div>${can ? `<div class="acts"><button class="btn small danger" type="button" data-act="q-rnc" data-key="${i}">Abrir NCF</button><button class="btn small warnline" type="button" data-act="q-conc" data-key="${i}">Liberar sob concessão</button><button class="btn small" type="button" data-act="q-lib" data-key="${i}">Desbloquear (erro)</button></div>` : ''}</div>
-        ${g.items.map((x) => `<div class="pql" data-open="AV:${esc(x.key)}" tabindex="0"><span class="mono">${esc(x.id)}</span><span>${esc(lotTxt(x))}${motRepOf(x) ? ` <span class="muted">· ${esc(motRepOf(x))}</span>` : ''}</span><span class="chip crit"><i>🔒</i>Reprovado</span></div>`).join('')}</div>`).join('')}
+        ${g.items.map((x) => `<div class="pql" data-open="AV:${esc(x.key)}" tabindex="0"><span class="mono">${esc(x.id)}</span><span>${esc(lotTxt(x))}${motRepOf(x) ? ` <span class="muted">· ${esc(motRepOf(x))}</span>` : ''}</span>${lotSt(x).parc ? `<span class="chip pparc"><i>◐</i>${esc(parcTxt(x))}</span>` : '<span class="chip crit"><i>🔒</i>Reprovado</span>'}</div>`).join('')}</div>`).join('')}
     </div></div></div></section>`;
   }
   function lotChipsHTML(lots, sel, id) {
@@ -13061,10 +13086,11 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const lots = v === '0' ? all.filter((a) => ks.includes(a.key)) : v === '1' ? all : [];
       const rep = g.items.filter((x) => v !== '0' || ks.includes(x.key)), x0 = g.items[0] || all[0] || {};
       const nums = uniq(rep.map((x) => (lotSt(x).insp || {}).rir).filter(Boolean));
-      const txt = rep.length ? `Reprovado na inspeção de recebimento${nums.length ? ' (' + nums.join(', ') + ')' : ''}: ` + rep.map((x) => `${x.id} (${lotTxt(x)}${E.filled(x.corrida) && !E.isStar(x.corrida) ? ', corrida ' + x.corrida : ''})${motRepOf(x) ? ': ' + motRepOf(x) : ''}`).join('; ') + '.' : '';
+      const txt = rep.length ? `Reprovado na inspeção de recebimento${nums.length ? ' (' + nums.join(', ') + ')' : ''}: ` + rep.map((x) => `${x.id} (${lotTxt(x)}${E.filled(x.corrida) && !E.isStar(x.corrida) ? ', corrida ' + x.corrida : ''})${lotSt(x).parc ? ' — ' + parcTxt(x) : ''}${motRepOf(x) ? ': ' + motRepOf(x) : ''}`).join('; ') + '.' : '';
       const fotos = RX.fotos.filter((f, i) => { const c = $(`#ab-rir [data-rf="${i}"]`); return c && c.checked; }).map((f) => f.img);
       const rp = rncRirRP(RX, rep);
-      S.rncRir = nums.length ? { rir: nums.join(', '), fotos, desc: [txt, rp.length ? 'Itens RP no RIR: ' + rp.join('; ') + '.' : ''].filter(Boolean).join('\n'), insp: uniq(RX.rels.map((r) => r.inspetor).filter(Boolean)).join(', ') } : null;
+      const qd = (() => { if (!rep.length) return null; let qr = 0, qt = 0; for (const x of rep) { const p = lotSt(x).parc, n = Number(String(x.quant || '').replace(',', '.')) || (p && p.tot) || 0; if (!n) return null; qt += n; qr += p ? p.q : n; } return { qtdRep: qr, qtdRec: qt, qtdUnd: rep[0].und || null }; })();   /* v294 */
+      S.rncRir = nums.length ? { qd, rir: nums.join(', '), fotos, desc: [txt, rp.length ? 'Itens RP no RIR: ' + rp.join('; ') + '.' : ''].filter(Boolean).join('\n'), insp: uniq(RX.rels.map((r) => r.inspetor).filter(Boolean)).join(', ') } : null;
       S.form = 'rnc'; S.editKey = null;
       S.prefill = { G: g.forn || x0.forn || '', I: g.nf == null ? '' : String(g.nf), K: x0.pc == null ? '' : String(x0.pc), J: x0.pv == null ? '' : String(x0.pv), AD: ABR[+v], AE: v === '2' ? just : '', AC: lots.map((a) => a.id).join(', '), Z: txt };
       $('#layer').innerHTML = ''; document.body.style.overflow = ''; go('cadastro');
@@ -13232,7 +13258,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const s = (v) => (v == null || v === '' || E.isStar(v) ? '' : String(v).trim());
     const nc = lotNC(x);
     const o = { id: s(x.id), desc: s(x.desc), material: s(x.norma), diam: s(x.diam), esp: s(x.esp), liga: s(x.liga), corrida: s(x.corrida), volume: s(x.volume),
-      quant: x.quant == null || x.quant === '' ? '' : String(x.quant) + (x.und ? ' ' + x.und : ''), insp: s(lotSt(x).insp ? lotSt(x).insp.res : x.insp), conf: s(avInspetor(x)), recebido: x.data != null ? fD(x.data) : '', filial: s(x.filial),
+      quant: x.quant == null || x.quant === '' ? '' : String(x.quant) + (x.und ? ' ' + x.und : ''), insp: s(lotSt(x).parc ? 'Aprovado' : lotSt(x).insp ? lotSt(x).insp.res : x.insp), conf: s(avInspetor(x)), recebido: x.data != null ? fD(x.data) : '', filial: s(x.filial),
       nf: s(x.nf), pc: s(x.pc), pv: s(x.pv), rnc: nc ? '1' : '', at: Date.now() };
     if (nc) o.forn = s(x.forn); /* o fornecedor só vai para a página de lote com NCF */
     const ds = lotSt(x).dest; if (ds && DEST[ds.dest]) o.dest = DEST[ds.dest][0] + (ds.data != null ? ' em ' + fD(ds.data) : '');
@@ -13240,7 +13266,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (lotSt(x).st === 'rtb') o.bloq = 'Aguardando reinspeção da Qualidade — não usar até a liberação';
     /* v260: visão da equipe na página do QR (código da equipe): resultado real, NCF, fornecedor, nota e destino */
     { const st0 = lotSt(x), dd = st0.dest, ncs = lotRncs(x).map((o) => o.rec.num || o.rec.key || '').filter(Boolean);
-      o.i_insp = s(st0.insp ? st0.insp.res : x.insp); o.i_insp += (/concess/i.test(o.i_insp) ? '' : st0.st === 'conc' ? ' (sob concessão)' : st0.st === 'rtb' ? ' (em retrabalho)' : st0.st === 'cont' ? ' (em contenção)' : '');
+      o.i_insp = s(st0.parc ? 'Aprovado parcial · ' + parcTxt(x) : st0.insp ? st0.insp.res : x.insp); o.i_insp += (/concess/i.test(o.i_insp) ? '' : st0.st === 'conc' ? ' (sob concessão)' : st0.st === 'rtb' ? ' (em retrabalho)' : st0.st === 'cont' ? ' (em contenção)' : '');
       o.i_ncf = ncs.join(', '); o.i_forn = s(x.forn); o.i_nf = s(x.nf); o.i_corr = s(x.corrida); o.i_cert = s(x.cert);
       { const ie = st0.insp, fdt = (v) => (v == null ? '' : typeof v === 'number' && v > 1e11 ? dmy(v) : fD(v));
         o.i_liga = s(x.liga); o.i_mat = s(x.norma); o.i_esp = s(x.esp); o.i_und = s(x.und);
@@ -13508,7 +13534,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       { k: 'data', l: 'Entrada', f: (x) => fD(x.data), x: (x) => dateCell(x.data), w: 11 }, { k: 'filial', l: 'Filial', cls: 'clip', w: 20 },
       { k: 'corrida', l: 'Corrida', cls: 'mono' }, { k: 'desc', l: 'Descrição', cls: 'clip', w: 26 }, { k: 'diam', l: 'Diâm.', cls: 'nw' }, { k: 'esp', l: 'Esp.', cls: 'nw' }, { k: 'liga', l: 'Liga/Tipo', cls: 'nw' }, { k: 'norma', l: 'Material', cls: 'nw' }, { k: 'quant', l: 'Qtd', r: 1, cls: 'nw', f: (x) => (x.quant == null || x.quant === '' ? '' : esc(disp(x.quant)) + (x.und ? ' <span class="muted">' + esc(x.und) + '</span>' : '')), x: (x) => (x.quant == null ? '' : disp(x.quant) + (x.und ? ' ' + x.und : '')) },
       { k: 'forn', l: 'Fornecedor', cls: 'clip', w: 24 }, { k: 'nf', l: 'NF', cls: 'mono' }, { k: 'pc', l: 'Ord. compra', cls: 'mono' }, { k: 'pv', l: 'Ped. venda', cls: 'mono' },
-      { k: 'cert', l: 'Certificado', f: (x) => semCert(x) ? '<span class="chip warn"><i>!</i>sem</span>' : esc(disp(x.cert)), x: (x) => disp(x.cert) }, { k: 'retrab', l: 'Retrab.', f: (x) => esc(disp(avRet(x))), x: (x) => disp(avRet(x)) }, { k: 'insp', l: 'Inspeção', f: (x) => inspShowHTML(x) + (lotSt(x).st === 'pend' ? ' <span class="chip crit" title="Bloqueado: aguardando decisão da NCF">🔒</span>' : ''), x: (x) => (lotSt(x).st === 'rtb' ? 'Em retrabalho' : x.insp || '') }],
+      { k: 'cert', l: 'Certificado', f: (x) => semCert(x) ? '<span class="chip warn"><i>!</i>sem</span>' : esc(disp(x.cert)), x: (x) => disp(x.cert) }, { k: 'retrab', l: 'Retrab.', f: (x) => esc(disp(avRet(x))), x: (x) => disp(avRet(x)) }, { k: 'insp', l: 'Inspeção', f: (x) => inspShowHTML(x) + (lotSt(x).st === 'pend' ? ' <span class="chip crit" title="Bloqueado: aguardando decisão da NCF">🔒</span>' : ''), x: (x) => (lotSt(x).st === 'rtb' ? 'Em retrabalho' : lotSt(x).parc ? 'Aprovado parcial (' + parcTxt(x) + ')' : x.insp || '') }],
     SERV: [
       { k: 'sv', l: 'Nº', cls: 'mono', s: (x) => keyNum(x.key), w: 9 }, { k: 'data', l: 'Data', f: (x) => fD(x.data), x: (x) => dateCell(x.data), w: 11 }, { k: 'desc', l: 'Descrição', cls: 'clip', w: 26 }, { k: 'nf', l: 'NF', cls: 'mono' }, { k: 'forn', l: 'Fornecedor', cls: 'clip', w: 24 },
       { k: 'pc', l: 'Ped. compra', cls: 'mono' }, { k: 'pv', l: 'Ped. venda', cls: 'mono' }, { k: 'cert', l: 'Certificado', f: (x) => semCert(x) ? '<span class="chip warn"><i>!</i>sem</span>' : esc(disp(x.cert)), x: (x) => disp(x.cert) }],
@@ -15693,7 +15719,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const dNova = fd.mod === 'INS' && !c.isNew && c.rec && c.vals.E ? E.fromIso(c.vals.E) : null;   /* v137: no Editar, data da calibração nova grava a linha "calibração" no histórico */
       const calP = fd.mod === 'INS' && (S.form === 'cal' || (c.isNew && c.vals.E) || (dNova != null && (c.rec.dataCal == null || Math.floor(dNova) > Math.floor(c.rec.dataCal)))) ? insCalPrep(c, c.isNew ? null : c.rec) : null;
       const RR = fd.mod === 'RNC' && c.isNew ? S.rncRir : null;
-      if (RR) { S.rncRir = null; Object.assign(c.fields, clean({ descNc: c.fields.descNc || RR.desc, origem: c.fields.origem || 'Recebimento', rir: RR.rir, nFotos: RR.fotos.length || undefined, info: appendInfo(c.fields.info || '', `Aberta a partir do ${RR.rir}${RR.insp ? ' (inspecionado e assinado por ' + RR.insp + ')' : ''}${RR.fotos.length ? ', com ' + RR.fotos.length + ' foto(s) do RIR' : ''}.`) })); }
+      if (RR) { S.rncRir = null; if (RR.qd && c.fields.qtdRep == null) Object.assign(c.fields, clean(RR.qd));   /* v294 */
+        Object.assign(c.fields, clean({ descNc: c.fields.descNc || RR.desc, origem: c.fields.origem || 'Recebimento', rir: RR.rir, nFotos: RR.fotos.length || undefined, info: appendInfo(c.fields.info || '', `Aberta a partir do ${RR.rir}${RR.insp ? ' (inspecionado e assinado por ' + RR.insp + ')' : ''}${RR.fotos.length ? ', com ' + RR.fotos.length + ' foto(s) do RIR' : ''}.`) })); }
       if (c.isNew) {
         const key = await createRecord(fd.mod, c.fields);
         if (RR && RR.fotos.length) { try { await rncFotosAdd(key, RR.fotos.map((img) => ({ img }))); } catch (e) { toast('A NCF foi gravada, mas as fotos do RIR não subiram: inclua pela NCF.', true); } }
@@ -18770,6 +18797,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (s0.st === 'dest') return { crit: true, t: ((DEST[s0.dest.dest] || ['destino registrado'])[0]).toLowerCase() };
     if (s0.st === 'cont') return { crit: true, t: 'em contenção · ' + s0.conts.join(', ') };
     if (s0.st === 'rtb') return { crit: true, t: 'em retrabalho · ' + (s0.rtb.ord || '') };
+    if (s0.parc) return { crit: false, t: `aprovado parcial: ${parcTxt(x)} · certifique só as liberadas` };   /* v294 */
     if (lotRncAberta(x)) return { crit: true, t: 'tem NCF aberta' };
     if (['em análise', 'em analise'].includes(E.low(x.insp))) return { crit: true, t: 'inspeção em análise' };
     if (s0.st === 'conc') return { crit: false, t: 'liberado sob concessão' };
@@ -19454,7 +19482,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     { id: 'm3', sec: 'Dimensional', t: 'Comprimento', esc: 'lote', med: true }
   ];
   const RI = { docs: {}, ready: false, ed: null, saveT: null, salvo: 0, sub: 'ag', q: '' };
-  const RI_RES = ['Aprovado', 'Reprovado', 'Em análise'];
+  const RI_RES = ['Aprovado', 'Aprovado parcial', 'Reprovado', 'Em análise'];
+  /* v294: APROVADO PARCIAL — algumas peças do lote reprovadas: o lote continua com o mesmo AV e liberado (as boas podem ser usadas);
+     as peças reprovadas (qRep de qTot) vão para a fila da NCF e o aviso aparece no lote, na lista, no QR (equipe) e no certificado */
+  const RI_PARC = 'Aprovado parcial';
+  const riParcTot = (rel, k) => { const x = findRec('AV', k), n = Number(String(x && x.quant != null ? x.quant : '').replace(',', '.')), o = (rel.lotRes || {})[k] || {}; return n > 0 ? n : (Number(o.qTot) > 0 ? Number(o.qTot) : null); };
+  const riParcTxt = (q, tot, und) => (q >= 1 && tot && q < tot ? `<i>${NF.format(tot - q)} ${tot - q === 1 ? 'liberada' : 'liberadas'}</i> · <u>${NF.format(q)} ${q === 1 ? 'vai' : 'vão'} para a NCF</u>` : q >= 1 && tot && q >= tot ? '<u>reprovou todas: marque Reprovado</u>' : 'informe quantas peças foram reprovadas');
   /* v51: o retrabalho do lote é decidido pelo inspetor no RIR (saiu do lançamento do lote); começa em "Não" */
   const riRet = (rel, k) => { const v = ((rel.lotRes || {})[k] || {}).ret; if (v) return v; const L = cfgL('AV_RETRABALHO'); return L.find((x) => E.low(x) === 'não' || E.low(x) === 'nao') || ''; };
   const RI_MARCA = { C: 'AP', NC: 'RP', NA: 'N/A' };
@@ -19634,6 +19667,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const r = riRes(rel, k), id = (findRec('AV', k) || {}).id || k;
       if (!r) f.push('resultado do lote ' + id);
       else if (r === 'Reprovado' && !String(((rel.lotRes || {})[k] || {}).mot || riMotSug(rel, k)).trim()) f.push('motivo da reprovação do lote ' + id);
+      else if (r === RI_PARC) {   /* v294 */
+        const o = (rel.lotRes || {})[k] || {}, q = Number(o.qRep) || 0, tot = riParcTot(rel, k);
+        if (!tot) f.push('quantidade total de peças do lote ' + id);
+        if (!(q >= 1)) f.push('quantas peças do lote ' + id + ' foram reprovadas');
+        else if (tot && q >= tot) f.push('lote ' + id + ': reprovou todas as peças, marque Reprovado');
+        if (!String(o.mot || riMotSug(rel, k)).trim()) f.push('motivo da reprovação das peças do lote ' + id);
+      }
     });
     return f;
   }
@@ -19924,7 +19964,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (f.length) { ed.falta = true; riRender(); setTimeout(() => { const c = $('.rdesk td.rdfal'); if (c) c.scrollIntoView({ block: 'center', inline: 'center' }); }, 60);
       if (!window.__rdfalIn) { window.__rdfalIn = true; document.addEventListener('input', (e) => { const t = e.target; if (t && t.matches && t.matches('.rdesk .rdv, .rdesk [data-rio]') && String(t.value || '').trim()) { const td = t.closest('td.rdfal'); if (td) td.classList.remove('rdfal'); t.classList.remove('obr'); } }); }
       openModal('Falta para concluir', `<p class="muted" style="margin:0">Para concluir e assinar este RIR, ainda falta:</p><ul class="rifalta">${f.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted" style="margin:0;font-size:12.5px">Os quadros que faltam ficam em vermelho até você responder.</p><div class="formfoot"><button class="btn primary" type="button" data-act="close">Entendi</button></div>`); return; }   /* v276: lista do que falta (antes o botão ficava travado) */
-    const rep = rel.lotes.filter((k) => riRes(rel, k) === 'Reprovado' && riRet(rel, k) !== 'Sim').map((k) => (findRec('AV', k) || {}).id || k);
+    const rep = rel.lotes.filter((k) => (riRes(rel, k) === 'Reprovado' && riRet(rel, k) !== 'Sim') || riRes(rel, k) === RI_PARC).map((k) => ((findRec('AV', k) || {}).id || k) + (riRes(rel, k) === RI_PARC ? ` (${((rel.lotRes || {})[k] || {}).qRep} de ${riParcTot(rel, k)} peças)` : ''));
     const rtL = rel.lotes.filter((k) => riRet(rel, k) === 'Sim').map((k) => (findRec('AV', k) || {}).id || k);   /* v161 */
     confirmBox('Concluir e assinar o RIR', `${rtL.length ? (rtL.length === 1 ? 'O lote ' + rtL[0] + ' vai' : 'Os lotes ' + rtL.join(', ') + ' vão') + ' para o retrabalho e fica' + (rtL.length === 1 ? '' : 'm') + ' bloqueado' + (rtL.length === 1 ? '' : 's') + ' até a reinspeção. ' : ''}O resultado vai para cada lote${rep.length ? ` e ${rep.length === 1 ? 'o lote reprovado ' + rep[0] + ' entra' : 'os lotes reprovados (' + rep.join(', ') + ') entram'} na fila da NCF` : ''}. O relatório sai com a sua assinatura eletrônica (${myPessoa() || DB.meName || 'você'}) e não pode mais ser alterado.`, 'Concluir e assinar', async () => {
       try {
@@ -19934,7 +19974,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         const numero = 'RIR-' + ano + '-' + E.pad(seq, 5), at = Date.now();
         const nRt = rel.lotes.filter((k) => riRet(rel, k) === 'Sim' && ((rel.lotRes || {})[k] || {}).rt).length;
         let rtRes; try { rtRes = nRt ? await retReservar(nRt) : []; } catch (e) { throw new Error('o número da ordem de retrabalho não foi reservado (' + ((e && e.message) || e) + '). O RIR não foi concluído; nada se perdeu'); }   /* v282 */
-        const lotRes = {}, rtNums = []; rel.lotes.forEach((k) => { const r = riRes(rel, k), o = (rel.lotRes || {})[k] || {}; lotRes[k] = clean({ res: r, mot: r === 'Reprovado' ? String(o.mot || riMotSug(rel, k)).trim() : null, man: o.man || null, semDim: o.semDim || undefined, semDimMot: o.semDim ? String(o.semDimMot || '').trim() : undefined, rt: riRet(rel, k) === 'Sim' && o.rt ? Object.assign({}, o.rt, { num: (() => { const n = rtRes[rtNums.length]; rtNums.push(n); return n; })() }) : undefined }); });
+        const lotRes = {}, rtNums = []; rel.lotes.forEach((k) => { const r = riRes(rel, k), o = (rel.lotRes || {})[k] || {}; lotRes[k] = clean({ res: r, mot: r === 'Reprovado' || r === RI_PARC ? String(o.mot || riMotSug(rel, k)).trim() : null, qRep: r === RI_PARC ? Number(o.qRep) : undefined, qTot: r === RI_PARC ? riParcTot(rel, k) : undefined, man: o.man || null, semDim: o.semDim || undefined, semDimMot: o.semDim ? String(o.semDimMot || '').trim() : undefined, rt: riRet(rel, k) === 'Sim' && o.rt ? Object.assign({}, o.rt, { num: (() => { const n = rtRes[rtNums.length]; rtNums.push(n); return n; })() }) : undefined }); });
         const fin = Object.assign(JSON.parse(JSON.stringify(rel)), { status: 'finalizado', numero, ano, seq, lotRes, fin: at, inspetor: myPessoa() || DB.meName || '', assin: meSig(S.view === 'rirtab' ? 'tablet' : 'central') });
         { let outro = null; try { await DB.db.doc('rird/' + rel.id).setIf(fin, (cur) => { if (!cur) return true; if (cur.status === 'finalizado') return false; if ((cur.rev || 0) !== (rel.rev || 0)) { outro = cur.ed || {}; return false; } return true; }); }
           catch (e2) { if (e2 && e2.code === 'failed-precondition' && outro) { relConflito('RIR', { outro }, () => { RI.ed = null; riAbrir(rel.id); }); throw new Error('alterado em outro aparelho: abra a versão mais nova'); } throw e2; } }   /* v69 */
@@ -19942,7 +19982,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         const res = {}; rel.lotes.forEach((k) => { res[k] = lotRes[k].res; });
         await soldWrite('rir/m-' + rel.mes, { items: { [rel.id]: { st: 'f', num: numero, fin: at, res, nome: fin.inspetor } } });
         /* resultado de cada lote (vale como a inspeção do lote) */
-        await addDecisions(rel.lotes.map((k) => ({ k, ev: clean({ t: 'insp', res: lotRes[k].res, mot: lotRes[k].mot, ret: riRet(rel, k) || undefined, cor: riCorPeca(rel, k) || undefined, rir: numero, rid: rel.id }) })));
+        await addDecisions(rel.lotes.map((k) => ({ k, ev: clean({ t: 'insp', res: lotRes[k].res, mot: lotRes[k].mot, qRep: lotRes[k].qRep, qTot: lotRes[k].qTot, ret: lotRes[k].res === RI_PARC ? undefined : riRet(rel, k) || undefined, cor: riCorPeca(rel, k) || undefined, rir: numero, rid: rel.id }) })));
         /* v161: ordens de retrabalho dos lotes que o inspetor mandou (o lote fica bloqueado até a reinspeção) */
         { const usados = []; for (const k of rel.lotes) { const lr = lotRes[k]; if (!lr.rt) continue; const x = findRec('AV', k) || {};
           try { const r0 = await retCriar({ num: lr.rt.num || null, tipo: lr.res === 'Reprovado' ? 'def' : 'prev', orig: 'RIR', ref: numero, loteK: k, lote: x.id || k, desc: x.desc || null, forn: x.forn || rel.forn || null, nf: rel.nf != null ? String(rel.nf) : null, qtd: x.quant != null && x.quant !== '' ? String(x.quant) + (x.und ? ' ' + x.und : '') : null, motivo: lr.mot || null, oque: lr.rt.oque, setor: null, instr: lr.rt.instr || null }, usados); usados.push(r0.num); }
@@ -20378,7 +20418,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const base = C.map((c) => Object.assign({}, c, { L: (c.lotes || []).map((k, i) => lotDe(c, k, i)) }));
     const okC = (c) => (t0 == null || (c.fin || 0) >= t0) && (t1 == null || (c.fin || 0) <= t1) && (!cf.forn || E.key(c.forn || '') === cf.forn)
       && (!cf.cor || (cf.cor === 'sem' ? !riCorSt(c) : riCorSt(c) === cf.cor));
-    const okL = (c, l) => (!cf.res || (cf.res === 'rep' ? l.res === 'Reprovado' : l.res !== 'Reprovado')) && (!q || E.key([c.num, c.nf, c.forn, l.id, l.mat].join(' ')).includes(q));
+    const okL = (c, l) => (!cf.res || (cf.res === 'rep' ? l.res === 'Reprovado' : cf.res === 'parc' ? l.res === RI_PARC : l.res !== 'Reprovado' && l.res !== RI_PARC)) && (!q || E.key([c.num, c.nf, c.forn, l.id, l.mat].join(' ')).includes(q));
     let linhas = [];
     if (cf.modo === 'rir') base.filter(okC).forEach((c) => { const L = c.L.filter((l) => okL(c, l)); if (!L.length) return; linhas.push({ c, L, lote: lotesResumo(L.map((l) => l.id)).txt, mat: uniq(L.map((l) => l.mat).filter(Boolean)).join(' · '), nRep: L.filter((l) => l.res === 'Reprovado').length }); });
     else base.filter(okC).forEach((c) => c.L.forEach((l, i) => { if (okL(c, l)) linhas.push({ c, L: [l], lote: l.id, mat: l.mat, nRep: l.res === 'Reprovado' ? 1 : 0, res: l.res, pri: i === 0 }); }));
@@ -20395,7 +20435,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       return `<button class="btn" type="button" data-act="ri-abrir" data-key="${esc(c.id)}">Ver</button>${pc}`; };
     const MAX = 500, vis = linhas.slice(0, MAX);
     const corpo = vis.map((r) => { const c = r.c, p = cf.modo === 'rir' || r.pri;
-      const res = cf.modo === 'rir' ? (r.nRep ? `<span class="rs no">✕ ${r.nRep} reprovado${r.nRep === 1 ? '' : 's'}</span>` : '<span class="rs ok">✓ Aprovado</span>') : `<span class="rs ${r.res === 'Reprovado' ? 'no' : 'ok'}">${r.res === 'Reprovado' ? '✕ Reprovado' : r.res ? '✓ ' + esc(r.res) : '—'}</span>`;
+      const res = cf.modo === 'rir' ? (r.nRep ? `<span class="rs no">✕ ${r.nRep} reprovado${r.nRep === 1 ? '' : 's'}</span>` : r.L.some((l) => l.res === RI_PARC) ? '<span class="rs pa">◐ Aprovado parcial</span>' : '<span class="rs ok">✓ Aprovado</span>') : `<span class="rs ${r.res === 'Reprovado' ? 'no' : r.res === RI_PARC ? 'pa' : 'ok'}">${r.res === 'Reprovado' ? '✕ Reprovado' : r.res === RI_PARC ? '◐ Aprovado parcial' : r.res ? '✓ ' + esc(r.res) : '—'}</span>`;
       return `<tr class="${p && cf.modo === 'lote' ? 'grp' : ''}"><td class="n">${esc(c.num || '')}</td><td class="n">${esc(c.fin ? dmy(c.fin) + ' ' + hhmm(c.fin) : '')}</td><td class="n">${esc(disp(c.nf) || '—')}</td><td class="fo" title="${esc(c.forn || '')}">${esc(c.forn || '')}</td><td class="n" title="${esc(r.L.map((l) => l.id).join(', '))}">${esc(r.lote)}</td><td class="ma" title="${esc(r.mat || '')}">${esc(r.mat || '')}</td><td>${res}</td><td>${riCorChip(c) || '<span class="md" style="margin:0">—</span>'}</td><td class="ac">${p ? acao(c) : ''}</td></tr>`; }).join('');
     main.innerHTML = `<div class="tbw rirt mesa pl${riDesk() ? ' rdlist' : ''}">${tbHead('Recebimento · RIR', 'RIR concluídos')}<div class="tbb">
       <div class="plh"><div><h1>RIR concluídos</h1><span class="msub">os seus RIR · <b>${NF.format(C.length)} RIR</b> · <b>${NF.format(totL)} ${totL === 1 ? 'lote' : 'lotes'}</b>${fins.length ? ` · de ${esc(dmy(Math.min(...fins)))} a ${esc(dmy(Math.max(...fins)))}` : ''}</span></div><span class="mgrow"></span>
@@ -20405,7 +20445,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <div class="mcard" style="overflow:hidden">
         <div class="plf"><label>Buscar<input class="inp" id="rc-q" type="search" value="${esc(cf.q || '')}" placeholder="NF, lote, RIR, material…" autocomplete="off"></label>
           <label>De<input class="inp${cf.de ? ' on' : ''}" type="date" data-rcf="de" value="${esc(cf.de || '')}"></label><label>Até<input class="inp${cf.ate ? ' on' : ''}" type="date" data-rcf="ate" value="${esc(cf.ate || '')}"></label>
-          <label>Fornecedor${sel('forn', [['', 'todos']].concat(forns), cf.forn)}</label><label>Resultado${sel('res', [['', 'todos'], ['ap', 'Aprovado'], ['rep', 'Reprovado']], cf.res)}</label>
+          <label>Fornecedor${sel('forn', [['', 'todos']].concat(forns), cf.forn)}</label><label>Resultado${sel('res', [['', 'todos'], ['ap', 'Aprovado'], ['parc', 'Aprovado parcial'], ['rep', 'Reprovado']], cf.res)}</label>
           <label>Correção${sel('cor', [['', 'todas'], ['sem', 'sem correção'], ['e', 'em andamento'], ['p', 'pendente'], ['a', 'corrigido'], ['x', 'recusada']], cf.cor)}</label>
           <button class="btn" type="button" data-act="ri-climpa">Limpar filtros</button></div>
         ${linhas.length ? `<div class="pstw"><table class="ps"><thead><tr>${th('num', 'RIR')}${th('fin', 'Concluído em')}${th('nf', 'NF')}${th('forn', 'Fornecedor')}${th('lote', 'Lote AV')}${th('mat', 'Material')}${th('res', 'Resultado')}${th('', 'Correção')}<th style="text-align:right">Ações</th></tr></thead><tbody>${corpo}</tbody></table></div>`
@@ -20470,6 +20510,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     (b.lotes || []).forEach((k) => {
       const ra = riRes(a, k), rb = riRes(b, k); if (ra !== rb) out.push({ k, lote: lot(b, k), oq: 'Resultado do lote', antes: ra || '—', depois: rb || '—', res: true });
       const ma = String(((a.lotRes || {})[k] || {}).mot || '').trim(), mb = rb === 'Reprovado' ? String(((b.lotRes || {})[k] || {}).mot || riMotSug(b, k) || '').trim() : '';
+      if (ra === RI_PARC && rb === RI_PARC && Number(((a.lotRes || {})[k] || {}).qRep || 0) !== Number(((b.lotRes || {})[k] || {}).qRep || 0)) out.push({ k, lote: lot(b, k), oq: 'Peças reprovadas', antes: String(((a.lotRes || {})[k] || {}).qRep || '—'), depois: String(((b.lotRes || {})[k] || {}).qRep || '—') });   /* v294 */
       if (rb === 'Reprovado' && ra === 'Reprovado' && ma !== mb) out.push({ k, lote: lot(b, k), oq: 'Motivo da reprovação', antes: ma || '—', depois: mb || '—' });
       const oa = (a.lotRes || {})[k] || {}, ob = (b.lotRes || {})[k] || {};
       if (!!oa.semDim !== !!ob.semDim || (ob.semDim && String(oa.semDimMot || '') !== String(ob.semDimMot || ''))) out.push({ k, lote: lot(b, k), oq: 'Sem medição dimensional', antes: oa.semDim ? 'Sim · ' + (oa.semDimMot || '') : 'Não', depois: ob.semDim ? 'Sim · ' + (ob.semDimMot || '') : 'Não' });
@@ -20572,8 +20613,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const at = Date.now(), nome = myPessoa() || DB.meName || '', n = (cur.revs || []).length + 1, cr = co.rel;
       const nv = Object.assign(JSON.parse(JSON.stringify(cur)), { ck: cr.ck || {}, itens: cr.itens || cur.itens, obs: cr.obs || '', ins: cr.ins || [], cn: cr.cn || undefined });
       const lr0 = cur.lotRes || {}, lr1 = cr.lotRes || {}, lotRes = {};
-      nv.lotRes = {}; (nv.lotes || []).forEach((k) => { nv.lotRes[k] = Object.assign({}, lr0[k] || {}, ['res', 'mot', 'man', 'semDim', 'semDimMot'].reduce((o, f) => { if (lr1[k] && lr1[k][f] !== undefined) o[f] = lr1[k][f]; return o; }, {})); });
-      (nv.lotes || []).forEach((k) => { const r = riRes(nv, k), o = nv.lotRes[k] || {}; lotRes[k] = clean(Object.assign({}, o, { res: r, mot: r === 'Reprovado' ? String(o.mot || riMotSug(nv, k)).trim() : null, semDimMot: o.semDim ? String(o.semDimMot || '').trim() : undefined })); });
+      nv.lotRes = {}; (nv.lotes || []).forEach((k) => { nv.lotRes[k] = Object.assign({}, lr0[k] || {}, ['res', 'mot', 'man', 'semDim', 'semDimMot', 'qRep', 'qTot'].reduce((o, f) => { if (lr1[k] && lr1[k][f] !== undefined) o[f] = lr1[k][f]; return o; }, {})); });
+      (nv.lotes || []).forEach((k) => { const r = riRes(nv, k), o = nv.lotRes[k] || {}; lotRes[k] = clean(Object.assign({}, o, { res: r, qRep: r === RI_PARC ? o.qRep : undefined, qTot: r === RI_PARC ? (o.qTot || riParcTot(nv, k)) : undefined, mot: r === 'Reprovado' || r === RI_PARC ? String(o.mot || riMotSug(nv, k)).trim() : null, semDimMot: o.semDim ? String(o.semDimMot || '').trim() : undefined })); });
       nv.lotRes = lotRes;
       const rev = clean({ n, at, por: DB.me || null, porNome: nome, ped: co.by || null, pedNome: co.nome || null, pedAt: co.env || co.at || null, mot: co.mot || null, dif: D.slice(0, 80).map((d) => ({ lote: d.lote, oq: d.oq, antes: String(d.antes).slice(0, 200), depois: String(d.depois).slice(0, 200) })) });
       nv.revs = (cur.revs || []).concat([rev]); nv.rev = (cur.rev || 0) + 1; nv.ed = relEd();
@@ -20581,8 +20622,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       await DB.db.doc('rird/' + id).set(clean(nv));
       const res = {}; (nv.lotes || []).forEach((k) => { res[k] = lotRes[k].res; });
       await soldWrite('rir/m-' + cur.mes, { items: { [id]: { res, corr: clean({ st: 'a', at, por: nome, n, by: co.by || null, nome: co.nome || null }) } } });
-      const evs = (nv.lotes || []).filter((k) => riRes(cur, k) !== lotRes[k].res || (riCorPeca(cur, k) || '') !== (riCorPeca(nv, k) || '') || String(((cur.lotRes || {})[k] || {}).mot || '') !== String(lotRes[k].mot || ''))
-        .map((k) => ({ k, ev: clean({ t: 'insp', res: lotRes[k].res, mot: lotRes[k].mot, ret: riRet(nv, k) || undefined, cor: riCorPeca(nv, k) || undefined, rir: cur.numero, rid: id, rev: n }) }));
+      const evs = (nv.lotes || []).filter((k) => riRes(cur, k) !== lotRes[k].res || Number(((cur.lotRes || {})[k] || {}).qRep || 0) !== Number(lotRes[k].qRep || 0) || (riCorPeca(cur, k) || '') !== (riCorPeca(nv, k) || '') || String(((cur.lotRes || {})[k] || {}).mot || '') !== String(lotRes[k].mot || ''))
+        .map((k) => ({ k, ev: clean({ t: 'insp', res: lotRes[k].res, mot: lotRes[k].mot, qRep: lotRes[k].qRep, qTot: lotRes[k].qTot, ret: lotRes[k].res === RI_PARC ? undefined : riRet(nv, k) || undefined, cor: riCorPeca(nv, k) || undefined, rir: cur.numero, rid: id, rev: n }) }));
       if (evs.length) await addDecisions(evs);
       const novosIns = (nv.ins || []).filter((i) => !(cur.ins || []).some((j) => j.id === i.id));
       for (const i of novosIns) { try { await addInsEvent(i.id, { t: 'uso', d: S.today, tipo: 'RIR', doc: cur.numero, rid: id, ref: `NF ${cur.nf || '—'} · ${cur.forn || ''}`, lotes: cur.ids }); } catch (e) { /* complemento */ } }
@@ -21337,13 +21378,15 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const insHTML = `<div class="riinsl">${(rel.ins || []).map((i) => { const x = insL.find((y) => y.id === i.id); return `<span class="lchip sel">${esc(i.codigo)} <small>${esc(i.desc || '')}${x && x.tag ? ' · ' + esc(x.tag) : ''}${!x ? ' · <b style="color:var(--crit)">bloqueado/sem uso</b>' : x.venc ? ' · <b style="color:var(--crit)">vencido</b>' : ' · val. ' + esc(fD(E.fromIso(x.val)))}</small>${ro ? '' : `<button type="button" class="x" data-act="ri-ins" data-key="${esc(i.id)}" aria-label="Tirar">×</button>`}</span>`; }).join('') || '<span class="muted">Nenhum instrumento informado.</span>'}</div>
       ${ro ? '' : `<div class="riinsadd">${riInsRecHTML(insSel)}<label class="field"><span>Adicionar instrumento</span><input id="ri-insq" class="inp" placeholder="⌕  digite o código ou o nome (ex.: PAQ-002, paquímetro)" value="${esc(RI.insQ || '')}" autocomplete="off"></label><div class="rtins" id="ri-insr">${riInsBusca(RI.insQ, insSel)}</div></div>`}`;
     const resHTML = rel.lotes.map((k) => {
-      const x = findRec('AV', k), r = riRes(rel, k), o = (rel.lotRes || {})[k] || {}, sug = riSug(rel, k), mot = o.mot != null ? o.mot : (r === 'Reprovado' ? riMotSug(rel, k) : '');
+      const x = findRec('AV', k), r = riRes(rel, k), o = (rel.lotRes || {})[k] || {}, sug = riSug(rel, k), mot = o.mot != null ? o.mot : (r === 'Reprovado' || r === RI_PARC ? riMotSug(rel, k) : '');
       return `<div class="rires"><div><b class="mono">${esc(lotId(k))}</b><span class="muted">${x ? esc(lotTxt(x)) + (E.filled(x.corrida) ? ' · corrida ' + esc(x.corrida) : '') : ''}</span>${sug && !o.man ? '<small class="muted">sugerido pelo checklist</small>' : ''}</div>
-        <div class="seg" role="group">${RI_RES.map((v) => `<button type="button" ${ro ? 'disabled' : ''} data-act="ri-res" data-key="${esc(k)}" data-v="${v}" aria-pressed="${r === v}">${v}</button>`).join('')}</div>
-        <div class="riret"><span>Retrabalho</span><div class="seg" role="group" aria-label="Retrabalho do lote">${cfgL('AV_RETRABALHO').map((v) => `<button type="button" ${ro || ed.corr ? 'disabled' : ''} data-act="ri-ret" data-key="${esc(k)}" data-v="${esc(v)}" aria-pressed="${riRet(rel, k) === v}">${esc(v)}</button>`).join('')}</div>${riRtDepois(rel, k, x)}</div>
+        <div class="seg rires4" role="group">${RI_RES.map((v) => `<button type="button" ${ro ? 'disabled' : ''} data-act="ri-res" data-key="${esc(k)}" data-v="${v}" aria-pressed="${r === v}"${v === RI_PARC ? ' class="parc"' : ''}>${v}</button>`).join('')}</div>
+        <div class="riret"><span>Retrabalho</span><div class="seg" role="group" aria-label="Retrabalho do lote">${cfgL('AV_RETRABALHO').map((v) => `<button type="button" ${ro || ed.corr ? 'disabled' : ''} data-act="ri-ret" data-key="${esc(k)}" data-v="${esc(v)}" aria-pressed="${riRet(rel, k) === v}"${r === RI_PARC ? ' disabled title="Aprovado parcial: as peças reprovadas vão para a NCF"' : ''}>${esc(v)}</button>`).join('')}</div>${riRtDepois(rel, k, x)}</div>
         <div class="riret"><span>Sem medição dimensional</span><div class="seg" role="group" aria-label="Sem medição dimensional">${['Sim', 'Não'].map((v) => `<button type="button" ${ro ? 'disabled' : ''} data-act="ri-sdm" data-key="${esc(k)}" data-v="${v}" aria-pressed="${(o.semDim ? 'Sim' : 'Não') === v}">${v}</button>`).join('')}</div></div>
         ${o.semDim ? `<input class="inp${!ro && !String(o.semDimMot || '').trim() ? ' obr' : ''}" ${ro ? 'disabled' : ''} data-risdm="${esc(k)}" value="${esc(o.semDimMot || '')}" placeholder="motivo (obrigatório): por que não tem medição dimensional" autocomplete="off">` : ''}
-        ${r === 'Reprovado' ? `<input class="inp" ${ro ? 'disabled' : ''} data-rimot=""${esc(k)}" value="${esc(mot)}" placeholder="motivo da reprovação${riRet(rel, k) === 'Sim' ? '' : ' (vai para a NCF)'}" autocomplete="off">` : ''}
+        ${r === RI_PARC ? (() => { const tot = riParcTot(rel, k), q = Number(o.qRep) || 0, und = (x && x.und) || 'PÇ', semQ = !(Number(String(x && x.quant != null ? x.quant : '').replace(',', '.')) > 0);
+          return `<div class="rqtd"><span>Peças reprovadas</span><input class="inp${!ro && !(q >= 1) ? ' obr' : ''}" ${ro ? 'disabled' : ''} data-riqr="${esc(k)}" inputmode="numeric" value="${q || ''}" autocomplete="off" aria-label="Peças reprovadas"><b>de ${semQ ? `<input class="inp" ${ro ? 'disabled' : ''} data-riqt="${esc(k)}" inputmode="numeric" value="${esc(o.qTot || '')}" placeholder="total" autocomplete="off" aria-label="Total de peças do lote">` : NF.format(tot)} ${esc(und)}</b><small data-riqs="${esc(k)}">${riParcTxt(q, tot)}</small></div>`; })() : ''}
+        ${r === 'Reprovado' || r === RI_PARC ? `<input class="inp" ${ro ? 'disabled' : ''} data-rimot="${esc(k)}" value="${esc(mot)}" placeholder="motivo da reprovação${r === RI_PARC ? ' das peças (vai para a NCF)' : riRet(rel, k) === 'Sim' ? '' : ' (vai para a NCF)'}" autocomplete="off">` : ''}
         ${riRet(rel, k) === 'Sim' ? `<div class="rirtb" data-rtlot="${esc(k)}"><b>↻ Mandar para retrabalho · ${r === 'Reprovado' ? 'por defeito' : 'previsto'}<small>${o.rt && o.rt.num ? esc(o.rt.num) : r === 'Reprovado' ? 'em vez da fila da NCF · o lote fica bloqueado até a reinspeção' : 'a compra já sabia · o lote fica bloqueado até a reinspeção'}</small></b>${retCamposHTML('rib' + rel.lotes.indexOf(k), o.rt || {}, ro || !!ed.corr, 'ri-rtoq', k, true)}</div>` : ''}</div>`;
     }).join('');
     const falta = ro ? [] : ed.corr ? riCorFalta(ed) : riFalta(rel);
@@ -21375,7 +21418,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         if (t.classList.contains('rgv') && sl.v && !sl.r) { sl.r = 'C'; const w = t.parentElement, b = w && w.querySelector('.rgt'); if (b) { b.textContent = 'AP'; b.className = 'rgt rC'; w.className = 'rgm rC'; } }
       }
       else if (t.dataset.rio) slot(t.dataset.rio, t.dataset.sc).o = t.value;
-      else if (t.dataset.rimot) { r.lotRes = r.lotRes || {}; r.lotRes[t.dataset.rimot] = Object.assign({}, r.lotRes[t.dataset.rimot] || {}, { mot: t.value, res: 'Reprovado', man: true }); }
+      else if (t.dataset.rimot) { r.lotRes = r.lotRes || {}; const k0 = t.dataset.rimot, o0 = r.lotRes[k0] || {}; r.lotRes[k0] = Object.assign({}, o0, { mot: t.value, res: o0.res === RI_PARC ? RI_PARC : 'Reprovado', man: true }); }
+      else if (t.dataset.riqr || t.dataset.riqt) {   /* v294: aprovado parcial — quantas peças reprovadas (e o total, se o lote não tiver a quantidade) */
+        const k0 = t.dataset.riqr || t.dataset.riqt, n = Math.max(0, Math.floor(Number(String(t.value).replace(',', '.')) || 0)); r.lotRes = r.lotRes || {}; const o0 = r.lotRes[k0] = Object.assign({}, r.lotRes[k0] || {});
+        if (t.dataset.riqr) { o0.qRep = n || null; t.classList.toggle('obr', !(n >= 1)); } else o0.qTot = n || null;
+        const sm = document.querySelector(`[data-riqs="${k0}"]`); if (sm) sm.innerHTML = riParcTxt(Number(o0.qRep) || 0, riParcTot(r, k0));
+      }
       else if (t.dataset.risdm) { const k = t.dataset.risdm; r.lotRes = r.lotRes || {}; r.lotRes[k] = Object.assign({}, r.lotRes[k] || {}, { semDimMot: t.value }); t.classList.toggle('obr', !t.value.trim()); }   /* v284 */
       else if (t.id === 'ri-obs') r.obs = t.value;
       else if (t.closest && t.closest('[data-rtlot]') && /-instr$/.test(t.id)) { const k = t.closest('[data-rtlot]').dataset.rtlot; r.lotRes = r.lotRes || {}; const lr = r.lotRes[k] = Object.assign({}, r.lotRes[k] || {}); lr.rt = Object.assign({}, lr.rt || {}, { instr: t.value.trim() }); }   /* v161 */
@@ -21516,7 +21564,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const cel = (a) => (a.auto === 'sem' ? '<b>N/A</b> <span style="font-size:7.5pt">sem certificado</span>' : a.auto === 'com' ? `<b>${RI_MARCA.C}</b> ${esc(a.v || '')}` : a.r ? `<b>${a.r === 'NC' ? '<span style="color:#b3261e">RP</span>' : RI_MARCA[a.r]}</b>${a.v ? ' ' + esc(a.v) : ''}${a.o ? `<div style="font-size:7.5pt">${esc(a.o)}</div>` : ''}` : '<span style="color:#999">—</span>');
     const cols = rel.lotes;
     const ckRows = rel.itens.map((it) => `<tr><td>${biT(esc(it.sec) + ' · ' + esc(it.t), (() => { const a = relEn(it.sec), b = relEn(it.t); return a && b ? a + ' · ' + b : ''; })())}</td>${it.esc === 'nf' ? `<td colspan="${cols.length}" style="text-align:center">${cel(riAns(rel, it, 'nf'))}</td>` : cols.map((k) => `<td style="text-align:center">${cel(riAns(rel, it, k))}</td>`).join('')}</tr>`).join('');
-    const res = (k) => { const o = (rel.lotRes || {})[k] || {}, r = rel.status === 'finalizado' ? o.res : riRes(rel, k); return r ? `<b${r === 'Reprovado' ? ' style="color:#b3261e"' : ''}>${esc(r)}</b>${o.mot ? ' · ' + esc(o.mot) : ''}${o.semDim ? ' · sem medição dimensional' + (o.semDimMot ? ': ' + esc(o.semDimMot) : '') : ''}${relEnDif(r) ? `<small class="en">${esc(relEn(r))}</small>` : ''}` : '—'; };
+    const res = (k) => { const o = (rel.lotRes || {})[k] || {}, r = rel.status === 'finalizado' ? o.res : riRes(rel, k); return r ? `<b${r === 'Reprovado' ? ' style="color:#b3261e"' : r === RI_PARC ? ' style="color:#c2410c"' : ''}>${esc(r)}</b>${r === RI_PARC && o.qRep ? ` · ${NF.format(o.qRep)} de ${NF.format(o.qTot || riParcTot(rel, k) || 0)} peça(s) reprovada(s)` : ''}${o.mot ? ' · ' + esc(o.mot) : ''}${o.semDim ? ' · sem medição dimensional' + (o.semDimMot ? ': ' + esc(o.semDimMot) : '') : ''}${relEnDif(r) ? `<small class="en">${esc(relEn(r))}</small>` : ''}` : '—'; };
     const L = (pt) => biL(pt), itEn = (it) => { const a = relEn(it.sec), b = relEn(it.t); return a && b ? a + ' · ' + b : ''; };
     printHTML(relDocHTML({ en: true, extra: '.fsub{display:flex;gap:3mm;align-items:baseline;padding:1.6mm 2.5mm;border-top:1px solid #999;background:#f3f3f3;font-size:8.6pt;break-after:avoid}.fsub span{color:#444}.fsub .n{margin-left:auto}.sec .fsub:first-of-type{border-top:0}', titulo: esc(rel.numero || 'RIR-rascunho' + (rfDig(rel.nf) ? '-NF' + rfDig(rel.nf) : '')), cor: '#3f541b', nome: 'RELATÓRIO DE INSPEÇÃO DE RECEBIMENTO', sub: 'Checklist da nota fiscal · resultado por lote', subEn: esc(relEn('Checklist da nota fiscal · resultado por lote')), num: rel.numero ? esc(rel.numero) : biL('RASCUNHO'),
       linhas: `<div><span>${L('Data')}</span><b>${esc(dmy(rel.fin || rel.at))}</b></div><div><span>${L('NF')}</span><b>${t(rel.nf)}</b></div>`,
@@ -21593,9 +21641,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     }
     if (a === 'ri-todos') { rel.ck = rel.ck || {}; rel.ck[key] = rel.ck[key] || {}; const itT = rel.itens.find((o) => o.id === key); rel.lotes.forEach((k) => { if (riTipo(itT) === 'corrida' && riPedeCorrida(rel, k)) return; if (!(rel.ck[key][k] || {}).r) rel.ck[key][k] = Object.assign({}, rel.ck[key][k] || {}, { r: 'C' }); }); riAgendar(); riRender(); return true; }
     if (a === 'ri-rtoq') { rel.lotRes = rel.lotRes || {}; const lr = rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}); lr.rt = Object.assign({}, lr.rt || {}, { oque: el.dataset.v }); riAgendar(); riRender(); return true; }   /* v161 */
-    if (a === 'ri-ret') { rel.lotRes = rel.lotRes || {}; rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}, { ret: el.dataset.v }); riAgendar(); riRender(); return true; }
+    if (a === 'ri-ret') { if (riRes(rel, key) === RI_PARC) { toast('Aprovado parcial: as peças reprovadas vão para a NCF (retrabalho só com o lote reprovado).', true); return true; } rel.lotRes = rel.lotRes || {}; rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}, { ret: el.dataset.v }); riAgendar(); riRender(); return true; }
     if (a === 'ri-sdm') { rel.lotRes = rel.lotRes || {}; const on = el.dataset.v === 'Sim'; rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}, { semDim: on }); riAgendar(); riRender(); if (on) setTimeout(() => { const i = $(`[data-risdm="${key}"]`); if (i && !i.value) i.focus({ preventScroll: true }); }, 30); return true; }   /* v284 */
-    if (a === 'ri-res') { rel.lotRes = rel.lotRes || {}; const v = el.dataset.v; rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}, { res: v, man: true }); if (v === 'Reprovado' && !rel.lotRes[key].mot) rel.lotRes[key].mot = riMotSug(rel, key); riAgendar(); riRender(); return true; }
+    if (a === 'ri-res') { rel.lotRes = rel.lotRes || {}; const v = el.dataset.v; rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}, { res: v, man: true }); if ((v === 'Reprovado' || v === RI_PARC) && !rel.lotRes[key].mot) rel.lotRes[key].mot = riMotSug(rel, key); if (v === RI_PARC) delete rel.lotRes[key].ret;   /* v294 */ riAgendar(); riRender(); return true; }
     if (a === 'ri-insp') { riInsPoe(key); return true; }
     if (a === 'ri-ins') { rel.ins = (rel.ins || []).filter((i) => i.id !== key); riAgendar(); riRender(); return true; }
     if (a === 'ri-fadd') { RI.fotoAlvo = null; const i = $('#ri-foto'); if (i) i.click(); return true; }
