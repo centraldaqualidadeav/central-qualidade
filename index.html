@@ -6925,7 +6925,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 292; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 293; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -20356,12 +20356,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   /* ================= v292: RIR CONCLUÍDOS (planilha do inspetor) e CORREÇÃO DO RIR COM APROVAÇÃO =================
      O inspetor consulta todos os RIR dele numa planilha com filtros e, se errou, pede a correção ali mesmo:
-     o RIR abre numa cópia (rirc/<id>), ele corrige e envia; o RIR concluído continua valendo até a Central decidir.
+     o RIR abre numa cópia (rird/<id>-corr; v293: na mesma coleção dos RIR, que as regras do Firebase já liberam), ele corrige e envia; o RIR concluído continua valendo até a Central decidir.
      Só a conta dona e os administradores aprovam ou recusam. Aprovado: o RIR fica com o mesmo número, a versão anterior
-     vai para rirv/<id>-<n> e a revisão (quem pediu, quem aprovou, quando, motivo e o que mudou) aparece só no painel
+     vai para rird/<id>-v<n> e a revisão (quem pediu, quem aprovou, quando, motivo e o que mudou) aparece só no painel
      da Central (o relatório impresso continua normal). Fotos e retrabalho não mudam na correção; NCF e ordem de
      retrabalho já abertas não são apagadas sozinhas (o aprovador é avisado).
      Na linha do RIR (rir/m-AAAA-MM): corr = { st: 'e' em correção · 'p' enviada · 'a' aprovada · 'x' recusada, at, by, nome, mot, por, n } */
+  const riCorDoc = (id) => 'rird/' + id + '-corr';   /* v293: a cópia da correção fica junto dos RIR (coleção já liberada no Firebase) */
   const riCorAdm = () => !!(DB.owner || DB.admin === true);
   const RI_CST = { e: ['correção em andamento', 'p'], p: ['correção pendente', 'p'], a: ['corrigido', 'r'], x: ['correção recusada', 'x'] };
   const riCorSt = (c) => (c && c.corr && RI_CST[c.corr.st] ? c.corr.st : '');
@@ -20441,12 +20442,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     try {
       const s = await DB.db.doc('rird/' + id).get(); if (!s.exists) { toast('RIR não encontrado.', true); return; }
       const base = s.data(); if (base.status !== 'finalizado') { toast('Este RIR não está concluído.', true); return; }
-      const cs = await DB.db.doc('rirc/' + id).get(), cur = cs.exists ? cs.data() : null;
+      const cs = await DB.db.doc(riCorDoc(id)).get(), cur = cs.exists ? cs.data() : null;
       if (cur && cur.st === 'pend') { toast('Este RIR já tem um pedido de correção esperando a Central.', true); return; }
       if (cur && cur.by && cur.by !== DB.me) { toast(`${cur.nome || 'Outra pessoa'} já está corrigindo este RIR.`, true); return; }
       const at = Date.now(), nome = myPessoa() || DB.meName || '';
       const corr = cur && cur.rel ? Object.assign({}, cur, mot ? { mot } : {}) : { rid: id, mes: base.mes, num: base.numero || '', nf: base.nf || null, forn: base.forn || null, by: DB.me || null, nome, mot, at, st: 'rasc', baseRev: base.rev || 0, rel: JSON.parse(JSON.stringify(base)) };
-      if (!cur || mot) await DB.db.doc('rirc/' + id).set(clean(corr));
+      if (!cur || mot) await DB.db.doc(riCorDoc(id)).set(clean(corr));
       await soldWrite('rir/m-' + base.mes, { items: { [id]: { corr: clean({ st: 'e', at: corr.at, by: DB.me || null, nome: corr.nome }) } } });
       if (!cur) logEntry('RIR', id, 'alterado', `${base.numero || 'RIR'}: correção pedida por ${nome} · motivo: ${mot}`, null);
       const rel = JSON.parse(JSON.stringify(corr.rel));
@@ -20456,7 +20457,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   async function riCorGravar(ed) {
     const rel = JSON.parse(JSON.stringify(ed.rel));
-    await DB.db.doc('rirc/' + rel.id).update({ rel, _u: Date.now() });
+    await DB.db.doc(riCorDoc(rel.id)).update({ rel, _u: Date.now() });
   }
   /* o que mudou entre o RIR concluído (a) e a correção (b): [{ lote, oq, antes, depois, res }] */
   function riCorDif(a, b) {
@@ -20508,7 +20509,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       try {
         clearTimeout(RI.saveT); RI.saveT = null; while (RI.gravando) { try { await RI.gravando; } catch (e) { /* segue */ } }
         const at = Date.now(), nome = myPessoa() || DB.meName || '';
-        await DB.db.doc('rirc/' + rel.id).update({ rel: JSON.parse(JSON.stringify(rel)), st: 'pend', env: at, _u: at });
+        await DB.db.doc(riCorDoc(rel.id)).update({ rel: JSON.parse(JSON.stringify(rel)), st: 'pend', env: at, _u: at });
         await soldWrite('rir/m-' + rel.mes, { items: { [rel.id]: { corr: clean({ st: 'p', at, by: DB.me || null, nome, mot: ed.corr.mot || null }) } } });
         logEntry('RIR', rel.id, 'alterado', `${rel.numero || 'RIR'}: correção enviada para aprovação por ${nome} · ${D.length} alteração(ões) · motivo: ${ed.corr.mot || ''}`, null);
         RI.ed = null; RI.sub = 'ag'; RI.tk = 'conc'; toast('Correção enviada. A Central vai aprovar ou recusar.'); render(); window.scrollTo(0, 0);
@@ -20520,7 +20521,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     confirmBox('Cancelar correção', 'O que você corrigiu nesta cópia é descartado. O RIR concluído continua como está.', 'Cancelar correção', async () => {
       try {
         clearTimeout(RI.saveT); RI.saveT = null; while (RI.gravando) { try { await RI.gravando; } catch (e) { /* segue */ } }
-        await DB.db.doc('rirc/' + rel.id).delete();
+        await DB.db.doc(riCorDoc(rel.id)).delete();
         await soldWrite('rir/m-' + rel.mes, { items: { [rel.id]: { corr: null } } });
         logEntry('RIR', rel.id, 'alterado', `${rel.numero || 'RIR'}: correção cancelada por ${myPessoa() || DB.meName || ''}`, null);
         RI.ed = null; RI.sub = 'ag'; RI.tk = 'conc'; render(); window.scrollTo(0, 0);
@@ -20547,7 +20548,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   async function riCorVer(id) {
     if (!riCorAdm()) { toast('Só a conta dona e os administradores aprovam correções.', true); return; }
     try {
-      const [s1, s2] = await Promise.all([DB.db.doc('rird/' + id).get(), DB.db.doc('rirc/' + id).get()]);
+      const [s1, s2] = await Promise.all([DB.db.doc('rird/' + id).get(), DB.db.doc(riCorDoc(id)).get()]);
       if (!s1.exists || !s2.exists) { toast('Esta correção não existe mais.', true); return; }
       const cur = s1.data(), co = s2.data(); if (co.st !== 'pend') { toast('Esta correção ainda não foi enviada.', true); return; }
       const D = riCorDif(cur, co.rel), mud = D.filter((d) => d.res);
@@ -20576,7 +20577,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       nv.lotRes = lotRes;
       const rev = clean({ n, at, por: DB.me || null, porNome: nome, ped: co.by || null, pedNome: co.nome || null, pedAt: co.env || co.at || null, mot: co.mot || null, dif: D.slice(0, 80).map((d) => ({ lote: d.lote, oq: d.oq, antes: String(d.antes).slice(0, 200), depois: String(d.depois).slice(0, 200) })) });
       nv.revs = (cur.revs || []).concat([rev]); nv.rev = (cur.rev || 0) + 1; nv.ed = relEd();
-      await DB.db.doc('rirv/' + id + '-' + n).set({ rid: id, n, at, rel: cur });
+      await DB.db.doc('rird/' + id + '-v' + n).set({ rid: id, n, at, rel: cur });
       await DB.db.doc('rird/' + id).set(clean(nv));
       const res = {}; (nv.lotes || []).forEach((k) => { res[k] = lotRes[k].res; });
       await soldWrite('rir/m-' + cur.mes, { items: { [id]: { res, corr: clean({ st: 'a', at, por: nome, n, by: co.by || null, nome: co.nome || null }) } } });
@@ -20585,7 +20586,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       if (evs.length) await addDecisions(evs);
       const novosIns = (nv.ins || []).filter((i) => !(cur.ins || []).some((j) => j.id === i.id));
       for (const i of novosIns) { try { await addInsEvent(i.id, { t: 'uso', d: S.today, tipo: 'RIR', doc: cur.numero, rid: id, ref: `NF ${cur.nf || '—'} · ${cur.forn || ''}`, lotes: cur.ids }); } catch (e) { /* complemento */ } }
-      try { await DB.db.doc('rirc/' + id).delete(); } catch (e) { /* fica a cópia; não atrapalha */ }
+      try { await DB.db.doc(riCorDoc(id)).delete(); } catch (e) { /* fica a cópia; não atrapalha */ }
       logEntry('RIR', id, 'alterado', `${cur.numero || 'RIR'} corrigido (Rev. ${n}) · pedido por ${co.nome || '—'} · aprovado por ${nome} · motivo: ${co.mot || '—'} · ${D.map((d) => `${d.lote}: ${d.oq} ${d.antes} → ${d.depois}`).join('; ').slice(0, 900)}`, null);
       closeLayer(); toast(`${cur.numero || 'RIR'} corrigido (Rev. ${n}).`); render();
     } catch (err) { if (b) { b.disabled = false; b.textContent = 'Aprovar e assinar'; } toast('Não foi possível aprovar: ' + ((err && (err.message || err.code)) || err), true); }
@@ -20599,7 +20600,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const m = String(($('#rc-rmot') || {}).value || '').trim(); if (m.length < 3) { toast('Escreva o motivo da recusa.', true); return; }
       try {
         const at = Date.now(), nome = myPessoa() || DB.meName || '';
-        await DB.db.doc('rirc/' + id).delete();
+        await DB.db.doc(riCorDoc(id)).delete();
         await soldWrite('rir/m-' + cur.mes, { items: { [id]: { corr: clean({ st: 'x', at, por: nome, mot: m, by: co.by || null, nome: co.nome || null }) } } });
         logEntry('RIR', id, 'alterado', `${cur.numero || 'RIR'}: correção pedida por ${co.nome || '—'} recusada por ${nome} · motivo: ${m}`, null);
         closeLayer(); toast('Correção recusada. O inspetor vai ver o motivo.'); render();
