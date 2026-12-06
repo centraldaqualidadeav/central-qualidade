@@ -1138,6 +1138,31 @@ table.t tbody tr.pend td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 .report h3 { margin: 0 0 8px; font: 700 17px/1 var(--f-display); text-transform: uppercase; letter-spacing: .03em; border-bottom: 2px solid var(--c, var(--ink)); padding-bottom: 6px; }
 .report .rgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
 /* v297: Relatórios detalhados */
+
+/* v299: + Medida com sugestões */
+.modal.msmodal { width: min(800px, calc(100% - 32px)); }
+.msbox { display: grid; gap: 12px; }
+.ms-lote { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.ms-tag { background: var(--av-lar, #e74516); color: #fff; font: 700 10.5px var(--f-body); letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border-radius: 4px; } .ms-lote small { color: var(--ink-3); }
+.ms-cs { display: flex; flex-wrap: wrap; gap: 6px; } .ms-c { border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); border-radius: 16px; padding: 5px 11px; font: 500 13px var(--f-body); cursor: pointer; }
+.ms-c.big { padding: 8px 14px; font-weight: 600; } .ms-c.on { background: var(--av-lar, #e74516); border-color: var(--av-lar, #e74516); color: #fff; } .ms-c:disabled { opacity: .55; cursor: default; }
+.ms-sep { font: 600 11px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); border-top: 1px solid var(--line); padding-top: 10px; }
+.ms-g { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px; align-items: start; } .ms-h b { display: block; font-size: 13.5px; } .ms-h small { color: var(--ink-3); font-size: 11.5px; }
+.msbox .formfoot .ms-n { flex: 1; color: var(--ink-2); font-weight: 600; align-self: center; }
+@media (max-width: 640px) { .ms-g { grid-template-columns: 1fr; gap: 4px; } }
+
+/* v300: Agora na Qualidade (Relatórios) */
+.vq { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 14px 16px; margin: 10px 0 16px; }
+.vq-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; } .vq-top h3 { margin: 0; font: 700 18px var(--f-display); text-transform: uppercase; } .vq-top small { color: var(--ink-3); font-size: 12px; }
+.vq-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.vq-c { display: grid; gap: 6px; align-content: start; text-align: left; border: 1px solid var(--line); border-left: 4px solid var(--av-lar, #e74516); border-radius: 10px; padding: 12px 14px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; min-width: 0; }
+.vq-c:hover { border-color: var(--ink-3); border-left-color: var(--av-lar, #e74516); }
+.vq-h { display: flex; align-items: center; gap: 8px; } .vq-t { background: var(--av-lar, #e74516); color: #fff; font: 700 10.5px var(--f-body); letter-spacing: .1em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; } .vq-h b { font-size: 13.5px; color: var(--ink-2); font-weight: 600; }
+.vq-n { font: 700 40px/1 var(--f-display); } .vq-n small { display: block; font: 400 12.5px var(--f-body); color: var(--ink-3); margin-top: 4px; }
+.vq-b { display: flex; align-items: flex-end; gap: 2px; height: 56px; border-bottom: 1px solid var(--line-2); } .vq-b i { flex: 1; background: color-mix(in srgb, var(--ok) 45%, var(--surface)); border-radius: 2px 2px 0 0; } .vq-b i.pk { background: var(--av-lar, #e74516); }
+.vq-ax { display: flex; justify-content: space-between; font: 500 10.5px var(--f-mono); color: var(--ink-3); }
+.vq-ul { display: grid; gap: 5px; font-size: 12.5px; } .vq-ul > span { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; } .vq-ul b { font-family: var(--f-mono); color: var(--ink-2); } .vq-ul > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media print { .vq { display: none; } }
 .relnovo { display: grid; gap: 14px; margin: 4px 0 18px; }
 .repview > .vhead { display: flex !important; flex-direction: column; align-items: stretch; } .repview > .vhead .actions { justify-content: flex-start; align-items: flex-end; }   /* v297: filtros embaixo do título (eram muitos e espremiam o texto) */
 .relc { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 14px 16px; min-width: 0; }
@@ -1163,6 +1188,8 @@ table.t tbody tr.pend td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 .relwd { display: grid; gap: 8px; } .relwd > div { display: grid; grid-template-columns: 44px 1fr 56px; gap: 10px; align-items: center; font-size: 13px; } .relwd span { text-align: right; font-family: var(--f-mono); }
 .relfl { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; } .relfl > div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; } .relfl b { display: block; font: 700 26px/1.1 var(--f-display); } .relfl span { font-size: 12px; color: var(--ink-3); }
 .relrt td:nth-child(2), .relrt th:nth-child(2) { width: auto; }
+.reldet .rsec { margin-top: 6px; } .reldet .rsec h3 { font-size: 15px; } .relvaz { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); } .relvaz b { color: var(--ink-2); }
+#report > .relc { margin-bottom: 14px; }
 
 
 /* ---------- responsivo ---------- */
@@ -6971,7 +6998,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 297; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 300; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -9621,7 +9648,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     }
   }
   /* troca só o bloco (o resto do Painel não é refeito a cada ação da equipe) */
-  function ehAtualiza() { const el = document.getElementById('eh-sec'); if (el && S.view === 'painel') el.outerHTML = ehPainelHTML(); nxAtualizaDia(); }
+  function ehAtualiza() { const el = document.getElementById('eh-sec'); if (el && S.view === 'painel') el.outerHTML = ehPainelHTML(); nxAtualizaDia(); if (S.view === 'relatorio' && typeof relVqAtualiza === 'function') relVqAtualiza(); }   /* v300: quadro dos Relatórios */
   window.__CQ_EH = EH; /* consulta nos testes */
   setInterval(() => { if (S.view === 'painel' && !EH.dia) { if (EH.ouvindo && EH.ouvindo !== ehHoje()) ehCarrega(); ehAtualiza(); } }, 60000);   /* "há X min" e a virada do dia */
   function ehNav(k) {
@@ -17334,15 +17361,15 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const cq = vCQ ? cqCards().filter((c) => c.st === 'c' && c.conc && noMes(c.conc.at)) : [];
     const tbl = (rows, cols) => rows.length ? `<div class="twrap"><table class="t"><thead><tr>${cols.map((c) => `<th class="nosort">${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="empty">Nenhum registro.</div>';
     const mono = (v) => `<span class="mono">${esc(v || '—')}</span>`;
-    const blk = (on, cor, titulo, html) => (on ? `<div class="rsec" style="--c:${cor}"><h3>${titulo}</h3>${html}</div>` : '');
-    const chart = (on, cor, titulo, html) => (on ? `<div style="--c:${cor}"><h3>${titulo}</h3>${html}</div>` : '');
+    const vaz = [], blk = (on, cor, titulo, html) => (!on ? '' : /Nenhum registro\./.test(html) ? (vaz.push(String(titulo).replace(/\s*\(0\)\s*$/, '')), '') : `<div class="rsec" style="--c:${cor}"><h3>${titulo}</h3>${html}</div>`);   /* v297: lista vazia vira uma linha só no fim */
+    const chart = (on, cor, titulo, html) => (on && !/Sem registros no período/.test(html) ? `<div style="--c:${cor}"><h3>${titulo}</h3>${html}</div>` : '');   /* v297: gráfico vazio não aparece */
     const kp = (on, o) => (on ? kpiHTML(o) : '');
     const conc = vAV ? M.av.filter((x) => { const cc = lotSt(x).conc; return cc && inRange(cc.data, a, b); }).length : 0;
     const agora = Date.now(), cod = formTxt('REL');
     return `<div class="report" id="report">
       <div class="rephead">${DB.logo ? `<img class="replogo" src="${DB.logo}" alt="Logo da empresa">` : ''}<span class="mtag" style="--c:var(--geral)">Aços Vital · Qualidade</span><h2>${rg ? esc(rg.titulo) : `Relatório mensal da Qualidade — ${MESES_L[m - 1]} de ${y}`}</h2><p class="muted" style="margin:6px 0 0">Gerado em ${fD(S.today)} às ${hhmm(agora)} pela Qualidade da Aços Vital${cod ? ' · ' + esc(cod) : ''}.</p></div>
-      <div class="kpis sm">${kp(vAV, { l: 'Lotes recebidos', v: NF.format(av.length), c: MOD.AV.c })}${kp(vAV, { l: 'Notas fiscais recebidas', v: NF.format(nNotas(av)), c: MOD.AV.c })}${conc ? kpiHTML({ l: 'Liberados sob concessão', v: NF.format(conc), c: MOD.AV.c, pct: [conc, av.length, (rg ? 'dos lotes do período' : 'dos lotes do mês'), 'warn'], cls: 'warn' }) : ''}${kp(vAV, { l: 'Lotes sem certificado', v: NF.format(semC), c: MOD.AV.c, pct: [semC, av.length, (rg ? 'dos lotes do período' : 'dos lotes do mês'), 'warn'], cls: semC ? 'warn' : '' })}${kp(vRI, { l: 'RIR concluídos', v: NF.format(rir.length), sub: rirRep.length ? NF.format(rirRep.length) + ' com lote reprovado' : '', c: MOD.RIR.c, cls: rirRep.length ? 'warn' : '' })}${kp(vSV, { l: 'Serviços', v: NF.format(sv.length), c: MOD.SERV.c })}${kp(vCQ, { l: 'Certificados emitidos', v: NF.format(cq.length), c: MOD.CERTQ.c })}${kp(vRF, { l: 'RIF concluídos', v: NF.format(rif.length), sub: rifRep.length ? NF.format(rifRep.length) + ' reprovado(s)' : '', c: MOD.RIF.c, cls: rifRep.length ? 'warn' : '' })}${kp(vRN, { l: 'NCF abertas ' + QM, v: NF.format(rnA.length), c: MOD.RNC.c })}${kp(vRN, { l: 'NCF concluídas', v: NF.format(rnC.length), c: MOD.RNC.c })}${kp(vRN, { l: 'Tempo médio de fechamento', v: fech.length ? NF1.format(fech.reduce((p, q) => p + q, 0) / fech.length) : '—', sub: 'dias, das concluídas ' + QM, c: MOD.RNC.c })}${kp(vRC, { l: 'NCC abertas ' + QM, v: NF.format(rcA.length), c: MOD.RNCC.c })}${kp(vRC, { l: 'NCC concluídas', v: NF.format(rcC.length), c: MOD.RNCC.c })}${kp(vRC, { l: 'Tempo médio de resposta', v: rcR.length ? NF1.format(rcR.reduce((p, q) => p + q.diasResposta, 0) / rcR.length) : '—', sub: 'dias, das respondidas ' + QM, c: MOD.RNCC.c })}${kp(vIN, { l: 'Calibrações realizadas', v: NF.format(cal.length), c: MOD.INS.c })}${kp(vIN, { l: (rg ? 'Vencem nos 30 dias seguintes' : 'Vencem no mês seguinte'), v: NF.format(venceProx.length), c: MOD.INS.c, pct: [venceProx.length, M.ins.filter((x) => x.status !== 'FORA DE USO').length, 'dos instrumentos', 'warn'] })}</div>
-      <div class="rgrid">
+      <!--RELMOV--><!--KPI--><div class="relc"><h3>Mais números ${rg ? (rg.qm === 'na semana' ? 'da semana' : 'do período') : 'do mês'}<small>o que não aparece no resumo acima</small></h3><div class="kpis sm">${conc ? kpiHTML({ l: 'Liberados sob concessão', v: NF.format(conc), c: MOD.AV.c, pct: [conc, av.length, (rg ? 'dos lotes do período' : 'dos lotes do mês'), 'warn'], cls: 'warn' }) : ''}${kp(vAV, { l: 'Lotes sem certificado', v: NF.format(semC), c: MOD.AV.c, pct: [semC, av.length, (rg ? 'dos lotes do período' : 'dos lotes do mês'), 'warn'], cls: semC ? 'warn' : '' })}${kp(vSV, { l: 'Serviços', v: NF.format(sv.length), c: MOD.SERV.c })}${kp(vCQ, { l: 'Certificados emitidos', v: NF.format(cq.length), c: MOD.CERTQ.c })}${kp(vRF, { l: 'RIF concluídos', v: NF.format(rif.length), sub: rifRep.length ? NF.format(rifRep.length) + ' reprovado(s)' : '', c: MOD.RIF.c, cls: rifRep.length ? 'warn' : '' })}${kp(vRN, { l: 'Tempo médio de fechamento', v: fech.length ? NF1.format(fech.reduce((p, q) => p + q, 0) / fech.length) : '—', sub: 'dias, das concluídas ' + QM, c: MOD.RNC.c })}${kp(vRC, { l: 'NCC abertas ' + QM, v: NF.format(rcA.length), c: MOD.RNCC.c })}${kp(vRC, { l: 'NCC concluídas', v: NF.format(rcC.length), c: MOD.RNCC.c })}${kp(vRC, { l: 'Tempo médio de resposta', v: rcR.length ? NF1.format(rcR.reduce((p, q) => p + q.diasResposta, 0) / rcR.length) : '—', sub: 'dias, das respondidas ' + QM, c: MOD.RNCC.c })}${kp(vIN, { l: 'Calibrações realizadas', v: NF.format(cal.length), c: MOD.INS.c })}${kp(vIN, { l: (rg ? 'Vencem nos 30 dias seguintes' : 'Vencem no mês seguinte'), v: NF.format(venceProx.length), c: MOD.INS.c, pct: [venceProx.length, M.ins.filter((x) => x.status !== 'FORA DE USO').length, 'dos instrumentos', 'warn'] })}</div></div><!--/KPI-->
+      <!--DQ--><div class="relc"><h3>De quem e por quê<small>fornecedores, clientes, motivos e filiais</small></h3><div class="rgrid">
         ${chart(vAV, 'var(--av)', 'Recebimento · top fornecedores', barsHTML(countBy(av, (x) => x.forn), MOD.AV.c, { max: 10 }))}
         ${chart(vAV, 'var(--av)', 'Recebimento · por filial', barsHTML(countBy(av, (x) => x.filial), MOD.AV.c))}
         ${chart(vSV, 'var(--serv)', 'Serviços · por tipo', barsHTML(countBy(sv, (x) => x.desc), MOD.SERV.c, { max: 10 }))}
@@ -17352,13 +17379,14 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         ${chart(vRN, 'var(--rnc)', 'NCF abertas · por motivo', barsHTML(countBy(rnA, (x) => x.motivo), MOD.RNC.c))}
         ${chart(vRN, 'var(--rnc)', 'NCF abertas · por fornecedor', barsHTML(countBy(rnA, (x) => x.forn), MOD.RNC.c, { max: 10 }))}
         ${chart(vRN, 'var(--rnc)', 'NCF abertas · por filial', barsHTML(countBy(rnA, (x) => x.filial), MOD.RNC.c))}
-      </div>
-      ${blk(vRI, MOD.RIR.c, `RIR com lote reprovado (${rirRep.length})`, tbl(rirRep, [{ l: 'RIR', f: (c) => mono(c.num) }, { l: 'Concluído', f: (c) => esc(dmy(c.fin)) }, { l: 'Fornecedor', f: (c) => esc(c.forn || '') }, { l: 'NF', f: (c) => mono(c.nf) }, { l: 'Lotes reprovados', f: (c) => esc((c.ids || []).filter((id, i) => (c.res || {})[(c.lotes || [])[i]] === 'Reprovado').join(', ')) }]))}
+      </div></div><!--/DQ-->
+      <div class="relc reldet"><h3>Detalhes<small>as listas para arquivo e auditoria</small></h3>${blk(vRI, MOD.RIR.c, `RIR com lote reprovado (${rirRep.length})`, tbl(rirRep, [{ l: 'RIR', f: (c) => mono(c.num) }, { l: 'Concluído', f: (c) => esc(dmy(c.fin)) }, { l: 'Fornecedor', f: (c) => esc(c.forn || '') }, { l: 'NF', f: (c) => mono(c.nf) }, { l: 'Lotes reprovados', f: (c) => esc((c.ids || []).filter((id, i) => (c.res || {})[(c.lotes || [])[i]] === 'Reprovado').join(', ')) }]))}
       ${blk(vRF, MOD.RIF.c, `RIF reprovados (${rifRep.length})`, tbl(rifRep, [{ l: 'RIF', f: (r) => mono(r.i.num) }, { l: 'PV', f: (r) => mono(rfDig(r.p.pv)) }, { l: 'Cliente', f: (r) => esc(r.p.cli || '') }, { l: 'Item', f: (r) => esc(rfItTxt(r.i)) }]))}
       ${blk(vRN, 'var(--rnc)', `NCF abertas ${QM} (${rnA.length})`, tbl(rnA, [{ l: 'Nº', f: (x) => mono(x.num) }, { l: 'Abertura', f: (x) => fD(x.data) }, { l: 'Fornecedor', f: (x) => esc(x.forn) }, { l: 'Motivo', f: (x) => esc(x.motivo) }, { l: 'Status hoje', f: (x) => chipRnc(x.status) }]))}
       ${blk(vRC, 'var(--rncc)', `NCC abertas ${QM} (${rcA.length})`, tbl(rcA, [{ l: 'Nº', f: (x) => mono(x.num) }, { l: 'Abertura', f: (x) => fD(x.data) }, { l: 'Cliente', f: (x) => esc(x.cliente) }, { l: 'Motivo', f: (x) => esc(x.motivo) }, { l: 'Procedente', f: (x) => esc(x.procedente) }, { l: 'Status hoje', f: (x) => chipRnc(x.status) }]))}
       ${blk(vIN, 'var(--cal)', `Calibrações realizadas ${QM} (${cal.length})${calGasto ? ' · gasto R$ ' + money(calGasto) : ''}`, tbl(cal, [{ l: 'Código', f: (x) => mono(x.codigo) }, { l: 'Descrição', f: (x) => esc(x.desc) }, { l: 'Data', f: (x) => fD(x.dataCal) }, { l: 'Certificado', f: (x) => esc(x.cert) }, { l: 'Resultado', f: (x) => chipRes(x.resultado) }]))}
       ${blk(vIN, 'var(--cal)', `${rg ? 'Vencem nos 30 dias seguintes' : 'Vencem em ' + MESES_L[m % 12]} (${venceProx.length})`, tbl(venceProx.sort((p, q) => p.validade - q.validade), [{ l: 'Código', f: (x) => mono(x.codigo) }, { l: 'Descrição', f: (x) => esc(x.desc) }, { l: 'Setor', f: (x) => esc(x.depto) }, { l: 'Validade', f: (x) => fD(x.validade) }]))}
+      ${relVazios(vaz)}</div>
     </div>`;
   }
   /* relatório diário: o que foi feito no dia (resumo em cima, detalhes embaixo) */
@@ -17389,12 +17417,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const titulo = new Date(yy, mm - 1, dd).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const k = (l, v, c, sub) => kpiHTML({ l, v: NF.format(v), c, sub });
     const kpis = [
-      k('Lotes recebidos', av.length, MOD.AV.c, av.length ? NF.format(nNotas(av)) + ' nota(s) fiscal(is)' : ''),
-      vis('rir') ? k('RIR concluídos', rir.length, MOD.RIR.c) : '',
       vis('serv') ? k('Serviços recebidos', sv.length, MOD.SERV.c) : '',
       vis('certq') ? k('Certificados emitidos', cq.length, MOD.CERTQ.c) : '',
       vis('rif') ? k('RIF concluídos', rif.length, MOD.RIF.c, rif.length ? NF.format(rif.filter((r) => r.i.st === 'x').length) + ' reprovado(s)' : '') : '',
-      k('NCF abertas', rnA.length, MOD.RNC.c, rnC.length ? NF.format(rnC.length) + ' concluída(s) no dia' : ''),
       k('NCC abertas', rcA.length, MOD.RNCC.c, rcC.length || rcR.length ? [rcR.length ? NF.format(rcR.length) + ' respondida(s)' : '', rcC.length ? NF.format(rcC.length) + ' concluída(s)' : ''].filter(Boolean).join(' · ') : ''),
       k('Calibrações', nIns('cal'), MOD.INS.c, ins.length > nIns('cal') ? NF.format(ins.length - nIns('cal')) + ' outro(s) evento(s)' : '')
     ].join('');
@@ -17415,8 +17440,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     ].join('');
     return `<div class="report" id="report">
       <div class="rephead">${DB.logo ? `<img class="replogo" src="${DB.logo}" alt="Logo da empresa">` : ''}<span class="mtag" style="--c:var(--geral)">Aços Vital · Qualidade</span><h2>Relatório diário da Qualidade — ${esc(titulo)}</h2><p class="muted" style="margin:6px 0 0">Gerado em ${fD(S.today)} às ${hhmm(Date.now())} pela Qualidade da Aços Vital${formTxt('REL') ? ' · ' + esc(formTxt('REL')) : ''}.</p></div>
-      <div class="kpis sm">${kpis}</div>
-      ${total ? det : '<div class="empty">Nenhum lançamento neste dia.</div>'}
+      <!--RELMOV--><!--KPI--><div class="relc"><h3>Mais números do dia<small>o que não aparece no resumo acima</small></h3><div class="kpis sm">${kpis}</div></div><!--/KPI-->
+      <div class="relc reldet"><h3>Detalhes<small>as listas para arquivo e auditoria</small></h3>${total ? det : '<div class="empty">Nenhum lançamento neste dia.</div>'}</div>
     </div>`;
   }
   /* ================= v297: Relatórios mais detalhados =================
@@ -17424,6 +17449,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
      por pessoa, fluxo do recebimento e pendências. Tudo sai do histórico de ações (log/AAAAMMDD): cada ação tem hora, pessoa e módulo.
      Ritmo e Por pessoa: só a conta dona e os administradores veem (os outros veem os totais sem nomes). */
   const REL = { pes: '' };
+  const relVazios = (L) => (L.length ? `<p class="relvaz"><b>Sem registros no período:</b> ${L.map((t) => esc(String(t).replace(/<[^>]+>/g, ''))).join(' · ')}.</p>` : '');
   const relD8 = (s) => { const o = E.ymd(s); return o.y + '-' + String(o.m).padStart(2, '0') + '-' + String(o.d).padStart(2, '0'); };   /* mesmo nome do documento log/AAAA-MM-DD */
   let relT = 0;
   const relRefaz = () => { clearTimeout(relT); relT = setTimeout(() => { if (S.view === 'relatorio' && !$('#layer').innerHTML) render(); }, 300); };
@@ -17567,7 +17593,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       `<div class="relfl"><div><b>${NF.format(nNotas(av))}</b><span>notas lançadas</span></div>${vis('rir') ? `<div><b>${NF.format(rir.length)}</b><span>notas inspecionadas</span></div><div><b>${tMed == null ? '—' : NF1.format(Math.round(tMed * 10) / 10)}</b><span>dias úteis até o RIR</span></div><div><b>${lotIns ? NF.format(Math.round(lotRep / lotIns * 100)) + '%' : '—'}</b><span>lotes reprovados no RIR</span></div>` : ''}</div>`) : '';
     const pd = pend.length ? relSecao('Pendências agora', 'como está neste momento · para a reunião', `<table class="relt"><tbody>${pend.map(([t, n]) => `<tr><td>${esc(t)}</td><td class="n"><b class="${n ? 'tcrit' : ''}">${NF.format(n)}</b></td></tr>`).join('')}</tbody></table>`) : '';
     REL.ult = { tipo, a, b, cols, mods, PL: null, cmpRows, ant, L };
-    return `<div class="relnovo">${resumo}${mov}${mh || cmp ? `<div class="rel2">${mh}${cmp}</div>` : ''}${mds}${ritmo}${porPes}${fluxo || pd ? `<div class="rel2">${fluxo}${pd}</div>` : ''}</div>`;
+    return `<div class="relnovo">${resumo}<!--relnum-->${mov}${mh || cmp ? `<div class="rel2">${mh}${cmp}</div>` : ''}${mds}${ritmo}${porPes}${fluxo || pd ? `<div class="rel2">${fluxo}${pd}</div>` : ''}</div>`;
   }
   /* Excel do relatório: movimentação, comparação e por pessoa (as listas continuam no "Baixar relatório") */
   function relExcel() {
@@ -17583,6 +17609,31 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const nome = u.tipo === 'dia' ? relD8(u.a) : relD8(u.a) + '_a_' + relD8(u.b - 1);
     saveFile(`Relatorio_Movimentacao_${nome}.xlsx`, new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   }
+  /* v300: "Agora na Qualidade" — Mês, Dia e Hora logo ao abrir os Relatórios (atualiza sozinho a cada ação) */
+  function relVqHTML() {
+    const hoje = S.today, o = E.ymd(hoje), [ma] = monthRange(o.y, o.m), L = relLogs(ma, hoje + 1);
+    if (!L) return '<div class="vq" id="rel-vq"><div class="relcarr"><span class="spin" aria-hidden="true"></span> Lendo as ações do mês…</div></div>';
+    const vePes = !!(DB.owner || DB.admin === true), hol = S.model.hol, agora = Date.now();
+    const dias = Math.round(monthRange(o.y, o.m)[1] - ma), pd = Array.from({ length: dias }, () => 0); L.forEach((x) => { const i = relSer(x.at) - ma; if (i >= 0 && i < dias) pd[i]++; });
+    const uteis = []; for (let s = ma; s <= hoje; s++) if (riUtil(s, hol) || pd[s - ma]) uteis.push(s);
+    const med = uteis.length ? L.length / uteis.length : 0, mx = Math.max(...pd), best = L.length ? pd.indexOf(mx) : -1;
+    const H = L.filter((x) => relSer(x.at) === hoje), hrs = H.map((x) => new Date(x.at).getHours()), h0 = Math.min(6, ...hrs), h1 = Math.max(20, ...hrs), hh = []; for (let h = h0; h <= h1; h++) hh.push(h);
+    const ph = hh.map((h) => H.filter((x) => new Date(x.at).getHours() === h).length), hNow = new Date().getHours(), pk = H.length ? hh[ph.indexOf(Math.max(...ph))] : null;
+    const ents = (k) => H.filter((x) => { const e = ehEnt(x); return e && e[0] === k; }).length;
+    const ult = H.filter((x) => agora - x.at < 3600e3), ult3 = H.slice().sort((p, q) => q.at - p.at).slice(0, 3);
+    const mini = (v, hl, lab) => { const m = Math.max(1, ...v); return `<div class="vq-b">${v.map((n, i) => `<i style="height:${n ? Math.max(8, n / m * 100).toFixed(0) : 0}%"${i === hl ? ' class="pk"' : ''} title="${esc(lab(i) + ': ' + n)}"></i>`).join('')}</div>`; };
+    const card = (k, tag, t, n, sub, ch, ax) => `<button type="button" class="vq-c" data-vq="${k}"><span class="vq-h"><span class="vq-t">${tag}</span><b>${esc(t)}</b></span><span class="vq-n">${NF.format(n)}<small>${sub}</small></span>${ch}${ax ? `<span class="vq-ax">${ax}</span>` : ''}</button>`;
+    const SEMD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    const pes = new Set(H.map((x) => x.by).filter(Boolean)).size;
+    const cM = card('mes', 'Mês', MESES_L[o.m - 1], L.length, `ações no mês${uteis.length ? ` · média ${NF.format(Math.round(med))} por dia` : ''}${best >= 0 ? ` · melhor dia ${String(best + 1).padStart(2, '0')}/${String(o.m).padStart(2, '0')}` : ''}`, mini(pd, o.d - 1, (i) => 'dia ' + (i + 1)), `<span>1</span><span>${Math.ceil(dias / 2)}</span><span>${dias}</span>`);
+    const cD = card('dia', 'Dia', 'hoje, ' + SEMD[E.dow(hoje)], H.length, `ações hoje${pes ? ` · ${pes} ${pes === 1 ? 'pessoa' : 'pessoas'}` : ''}${vis('av') ? ` · lotes ${ents('av')}` : ''}${vis('rir') ? ` · RIR ${ents('rir')}` : ''}${vis('rnc') ? ` · NCF ${ents('ncfab')}` : ''}`, mini(ph, hh.indexOf(hNow), (i) => hh[i] + 'h'), `<span>${hh[0]}h</span><span>${hh[Math.floor(hh.length / 2)]}h</span><span>${hh[hh.length - 1]}h</span>`);
+    const lista = ult3.length ? `<span class="vq-ul">${ult3.map((x) => { const mv = ehMov(x); return `<span><b>${esc(hhmm(x.at))}</b><span>${vePes && x.by && DB.names[x.by] ? esc(DB.names[x.by].split(/\s+/)[0]) + ' · ' : ''}${esc(mv[0])}${mv[1] ? ' · ' + esc(String(mv[1]).slice(0, 60)) : ''}</span></span>`; }).join('')}</span>` : '<span class="vq-ul"><span class="muted">Nenhuma ação hoje ainda.</span></span>';
+    const cH = card('hora', 'Hora', 'agora · ' + hNow + 'h', ult.length, `ações na última hora${pk != null ? ` · pico de hoje às ${pk}h` : ''}`, lista, '');
+    return `<div class="vq" id="rel-vq"><div class="vq-top"><h3>Agora na Qualidade</h3><small>atualiza sozinho a cada ação · toque num cartão para ver o relatório completo</small></div><div class="vq-g">${cM}${cD}${cH}</div></div>`;
+  }
+  function relVqAtualiza() { const el = document.getElementById('rel-vq'); if (el && S.view === 'relatorio') { el.outerHTML = relVqHTML(); relVqLiga(); } }
+  function relVqLiga() { $$('#rel-vq [data-vq]').forEach((b) => { b.onclick = () => { const o = E.ymd(S.today), p2 = (n) => String(n).padStart(2, '0'); if (b.dataset.vq === 'mes') { S.repTipo = 'mes'; S.repMonth = o.y + '-' + p2(o.m); } else { S.repTipo = 'dia'; S.repDay = o.y + '-' + p2(o.m) + '-' + p2(o.d); } render(); }; }); }
+  setInterval(() => { if (S.view === 'relatorio') relVqAtualiza(); }, 60000);   /* "última hora" anda sozinho */
   VIEWS.relatorio = (main) => {   /* v297: Diário, Semanal, Mensal e Período, com a movimentação detalhada */
     const o = E.ymd(S.today), p2 = (n) => String(n).padStart(2, '0'), iso = (sr) => { const q = E.ymd(sr); return q.y + '-' + p2(q.m) + '-' + p2(q.d); }, ser = (t) => { const [y, m, d] = t.split('-').map(Number); return E.serialFromYMD(y, m, d); };
     if (!S.repMonth) S.repMonth = o.y + '-' + p2(o.m);
@@ -17596,7 +17647,11 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       av: vis('av') ? M.av.filter((x) => inRange(x.data == null ? null : Math.floor(x.data), a, b)) : [],
       rir: vis('rir') && RI.ready ? riCards().filter((c) => c.st === 'f' && inRange(msDia(c.fin), a, b)) : [],
       rnA: vis('rnc') ? M.rnc.filter((x) => inRange(x.data, a, b)) : [], rnC: vis('rnc') ? M.rnc.filter((x) => inRange(x.conclusao, a, b)) : [] });
-    const junta = (html, a, b) => html.replace('<div class="kpis sm">', relMovHTML(a, b, tipo, extDe(a, b)) + '<div class="kpis sm">');
+    const junta = (html, a, b) => {   /* v297: as partes de sempre entram no relatório novo (sem repetir números) */
+      const mk = html.match(/<!--KPI-->([\s\S]*?)<!--\/KPI-->/), kb = mk && /class="kpi\b/.test(mk[1]) ? mk[1] : '';
+      html = html.replace(/<!--KPI-->[\s\S]*?<!--\/KPI-->/, '').replace(/<!--DQ-->([\s\S]*?)<!--\/DQ-->/, (_, x) => (x.split('<h3>').length > 2 ? x : ''));
+      return html.replace('<!--RELMOV-->', relMovHTML(a, b, tipo, extDe(a, b)).replace('<!--relnum-->', kb));
+    };
     let campos, corpo, tit, sub;
     if (tipo === 'dia') {
       const a = ser(S.repDay); tit = 'Relatório diário'; sub = 'O que foi feito no dia, hora a hora, para reunião ou arquivo. O status das NCF e NCC é o de hoje.';
@@ -17616,7 +17671,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     }
     const ids = new Set(); Object.values(EH.docs).forEach((l) => (l || []).forEach((x) => { if (x.by) ids.add(x.by); }));
     const pes = vePes && ids.size ? `<label class="field" style="min-width:170px"><span>Pessoa</span><select class="inp" id="rep-pes"><option value="">Todas</option>${Array.from(ids).map((u) => [u, relNome(u)]).sort((p, q) => p[1].localeCompare(q[1], 'pt-BR')).map(([u, n]) => `<option value="${esc(u)}"${REL.pes === u ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : '';
-    main.innerHTML = `<div class="view repview">${head(tit, sub, `${seg}${campos}${pes}${btns}`)}${corpo}</div>`;
+    if (DB.db) ehCarrega();   /* v300: ouve as ações de hoje (o quadro de cima se atualiza sozinho) */
+    main.innerHTML = `<div class="view repview">${head(tit, sub, `${seg}${campos}${pes}${btns}`)}${relVqHTML()}${corpo}</div>`;
+    relVqLiga();
     const on = (id, f) => { const e = $('#' + id); if (e) e.onchange = (ev) => { if (ev.target.value) { f(ev.target.value); render(); } }; };
     on('rep-d', (v) => { S.repDay = v; }); on('rep-m', (v) => { S.repMonth = v; }); on('rep-de', (v) => { S.repDe = v; }); on('rep-ate', (v) => { S.repAte = v; });
     const ps = $('#rep-pes'); if (ps) ps.onchange = () => { REL.pes = ps.value; render(); };
@@ -19968,7 +20025,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const x0 = lots[0], id = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at = Date.now();
     const res = { nf: x0.nf == null ? null : String(x0.nf), forn: x0.forn || null, fornId: lotEnt(x0) || null, pc: x0.pc == null ? null : String(x0.pc), lotes: lots.map((l) => l.key), ids: lots.map((l) => l.id), st: 'r', at, by: DB.me || null, nome: myPessoa() || DB.meName || '' };
     const MEUS = insMeus();   /* v63 */
-    const rel = Object.assign({ id, mes: bdParte(RI.docs, 'm-' + mesId(at), res).slice(2), status: 'rascunho', itens: rirItensCfg().map((o) => Object.assign({}, o)), ck: {}, lotRes: {}, ins: MEUS.ok, obs: '', nFotos: 0 }, res);
+    const rel = Object.assign({ id, mes: bdParte(RI.docs, 'm-' + mesId(at), res).slice(2), status: 'rascunho', itens: rirItensCfg().filter((o) => !(o.med && RI_MPAD.some((t) => E.key(t) === E.key(o.t)))).map((o) => Object.assign({}, o)),   /* v299: Diâmetro, Espessura e Comprimento só entram pelo botão Medidas padrão */ ck: {}, lotRes: {}, ins: MEUS.ok, obs: '', nFotos: 0 }, res);
     try {
       await DB.db.doc('rird/' + id).set(rel);
       await soldWrite('rir/m-' + rel.mes, { items: { [id]: res } });
@@ -20093,32 +20150,71 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function riAgendar() { clearTimeout(RI.saveT); riSalvoTxt('salvando…'); RI.saveT = setTimeout(() => { riGravar().then(() => { RI.falhou = false; }).catch((e) => { RI.falhou = true; if (semNet(e)) { riSalvoTxt('⚠ sem internet · não enviado · tentando de novo'); return; } riSalvoTxt('não salvo'); toast('Não foi possível salvar o rascunho: ' + ((e && (e.message || e.code)) || e), true); }); }, 800); }
   /* v49: "+ Medida": medida a mais só neste RIR (ex.: Diâmetro interno, Ovalização), escolhendo os lotes que levam a medida;
      nos outros lotes ela já fica N/A. O checklist padrão (Configurações › RIR) não muda. */
-  const RI_MPAD = ['Diâmetro', 'Espessura', 'Comprimento'];   /* v284: Medidas padrão */
+  const RI_MPAD = ['Diâmetro', 'Espessura', 'Comprimento'];   /* v284: Medidas padrão (v299: só entram quando o inspetor pede) */
+  /* v299: sugestões de medida por grupo (com o instrumento indicado) e as mais comuns por tipo de material */
+  const RI_MGR = [
+    ['Diâmetro', 'paquímetro · trena · micrômetro', ['Ø externo', 'Ø interno', 'Ø da aba (flange)', 'Ø do ressalto (RF)', 'Ø do furo', 'Círculo de furação', 'Ø do pescoço', 'Ø no bisel', 'Ø da rosca']],
+    ['Espessura', 'ultrassom · micrômetro · paquímetro', ['Espessura de parede', 'Espessura da aba', 'Espessura da chapa', 'Espessura no bisel', 'Espessura mínima']],
+    ['Comprimento e altura', 'trena · paquímetro', ['Comprimento total', 'Centro à face', 'Face a face', 'Altura do ressalto', 'Largura']],
+    ['Forma', 'régua · esquadro · goniômetro', ['Ovalização', 'Esquadro (fora de ângulo)', 'Planicidade', 'Empeno / retilineidade', 'Ângulo do bisel', 'Face da raiz']],
+    ['Rosca e furação', 'calibrador de rosca · paquímetro', ['Rosca (passo / tipo)', 'Quantidade de furos', 'Distância entre furos']],
+    ['Acabamento', 'rugosímetro · durômetro', ['Rugosidade da face', 'Dureza']]
+  ];
+  const RI_MTIPO = {
+    flange: ['Flange', ['Ø externo', 'Ø do ressalto (RF)', 'Círculo de furação', 'Ø do furo', 'Espessura da aba']],
+    conexao: ['Conexão', ['Ø externo', 'Espessura de parede', 'Centro à face', 'Ângulo do bisel']],
+    chapa: ['Chapa', ['Espessura da chapa', 'Largura', 'Comprimento total', 'Planicidade']],
+    barra: ['Barra', ['Ø externo', 'Comprimento total', 'Empeno / retilineidade']],
+    tubo: ['Tubo', ['Ø externo', 'Espessura de parede', 'Comprimento total', 'Ovalização']]
+  };
+  function riMTipo(x) {
+    const t = E.low([x && x.desc, x && x.norma].filter(Boolean).join(' ')).normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (/\bflang/.test(t)) return 'flange';
+    if (/\b(curva|cotovelo|joelho|te|tee|reducao|red|cap|tampao|cruzeta|niple|luva|colarinho|uniao|conexao)\b/.test(t)) return 'conexao';
+    if (/\b(chapa|bobina|tira|placa)\b/.test(t)) return 'chapa';
+    if (/\b(barra|vergalhao|redondo|tarugo)\b/.test(t)) return 'barra';
+    if (/\b(tubo|tube|pipe)\b/.test(t)) return 'tubo';
+    return '';
+  }
   function riMedidaNova(sec, padrao) {
     const ed = RI.ed; if (!ed || ed.ro) return; const rel = ed.rel;
     const lotId = (k) => ((findRec('AV', k) || {}).id || (rel.ids || [])[rel.lotes.indexOf(k)] || k);
-    const faltam = padrao ? RI_MPAD.filter((t) => !rel.itens.some((it) => E.key(it.t) === E.key(t))) : [];
+    const ja = (t) => rel.itens.some((it) => E.key(it.t) === E.key(t));
+    const faltam = padrao ? RI_MPAD.filter((t) => !ja(t)) : [];
     if (padrao && !faltam.length) { toast('Este RIR já tem as medidas padrão (Diâmetro, Espessura e Comprimento).', true); return; }
-    const pelaNorma = (k) => !!((rel.cn || {})[k] || rnzSugere(findRec('AV', k)));   /* v284: lote medido (ou a medir) pela norma vem desmarcado nas medidas padrão */
-    openModal((padrao ? 'Medidas padrão · NF ' : '+ Medida · NF ') + (rel.nf || '—'), `<p style="margin:0" class="muted">${padrao ? `${faltam.length === 3 ? 'Entram as três medidas de uma vez' : 'Entram as medidas que ainda faltam'}, só neste RIR, na parte ${esc(sec)}. Nos lotes não marcados elas ficam N/A.` : `A medida entra só neste RIR, na parte ${esc(sec)}. Nos lotes não marcados ela fica N/A.`}</p>
-      ${padrao ? `<div class="field"><span>Medidas</span><div class="rimpd">${faltam.map((t) => `<span class="lchip sel">✓ ${esc(t)}</span>`).join('')}</div></div>` : '<label class="field"><span>Nome da medida <b>*</b></span><input id="rim-n" autocomplete="off" placeholder="ex.: Diâmetro interno (mm), Ovalização (mm)"></label>'}
-      ${rel.lotes.length > 1 ? `<div class="field"><span>${padrao ? 'Lotes que levam estas medidas' : 'Lotes que levam esta medida'}</span>${padrao && rel.lotes.some(pelaNorma) ? '<small class="muted" style="margin:-2px 0 2px">Os lotes medidos pela norma vêm desmarcados.</small>' : ''}<div class="rimls">${rel.lotes.map((k) => `<label class="check"><input type="checkbox" class="rim-l" value="${esc(k)}"${padrao && pelaNorma(k) ? '' : ' checked'}> <span class="mono">${esc(lotId(k))}</span>${padrao && pelaNorma(k) ? ' <small class="muted">· pela norma</small>' : ''}</label>`).join('')}</div></div>` : ''}
-      <div class="formfoot"><button class="btn primary" type="button" id="rim-ok">${padrao ? (faltam.length === 1 ? 'Adicionar a medida' : `Adicionar as ${faltam.length} medidas`) : 'Adicionar medida'}</button><button class="btn" type="button" data-act="close">Cancelar</button></div>`);
-    const n = $('#rim-n'); if (n) setTimeout(() => n.focus(), 50);
+    const pelaNorma = (k) => !!(rel.cn || {})[k];   /* v299: lote já medido pela norma vem desmarcado (a norma já tem as cotas) */
+    const tipos = Array.from(new Set(rel.lotes.map((k) => riMTipo(findRec('AV', k))).filter(Boolean)));
+    const top = []; tipos.forEach((tp) => RI_MTIPO[tp][1].forEach((n) => { if (!top.includes(n)) top.push(n); }));
+    const lot1 = tipos.length === 1 ? findRec('AV', rel.lotes.find((k) => riMTipo(findRec('AV', k)) === tipos[0])) : null;
+    const sel = new Set(padrao ? faltam : []);
+    const chip = (n, big) => { const j = ja(n); return `<button type="button" class="ms-c${big ? ' big' : ''}${sel.has(n) ? ' on' : ''}" data-ms="${esc(n)}" ${j ? 'disabled title="Já está neste RIR"' : ''}>${j ? '✓ ' : ''}${esc(n)}</button>`; };
+    const topo = padrao ? `<div class="ms-lote"><span class="ms-tag">Medidas padrão</span><small>já vêm marcadas · toque para tirar, ou escolha outras embaixo (ex.: “Ø externo” no lugar de “Diâmetro”)</small></div><div class="ms-cs">${faltam.map((n) => chip(n, true)).join('')}</div>`
+      : top.length ? `<div class="ms-lote"><span class="ms-tag">${tipos.length === 1 ? 'Para este material' : 'Para estes materiais'}</span><b>${esc(lot1 ? lotTxt(lot1) : tipos.map((t) => RI_MTIPO[t][0]).join(' · '))}</b><small>sugeridas pelo tipo do lote</small></div><div class="ms-cs">${top.map((n) => chip(n, true)).join('')}</div>` : '';
+    openModal((padrao ? 'Medidas padrão · NF ' : '+ Medida · NF ') + (rel.nf || '—'), `<div class="msbox"><p class="muted" style="margin:0">Entram só neste RIR, na parte ${esc(sec)}. Nos lotes não marcados ficam N/A. Escolha quantas quiser.</p>
+      ${topo}
+      <div class="ms-sep">Todas as medidas</div>
+      ${RI_MGR.map(([g, ins, L]) => `<div class="ms-g"><div class="ms-h"><b>${esc(g)}</b><small>${esc(ins)}</small></div><div class="ms-cs">${L.map((n) => chip(n)).join('')}</div></div>`).join('')}
+      <label class="field"><span>Outra medida</span><input id="rim-n" autocomplete="off" placeholder="digite o nome, ex.: Ø do anel de vedação"></label>
+      ${rel.lotes.length > 1 ? `<div class="field"><span>Lotes que levam estas medidas</span>${rel.lotes.some(pelaNorma) ? '<small class="muted" style="margin:-2px 0 2px">Os lotes já medidos pela norma vêm desmarcados.</small>' : ''}<div class="rimls">${rel.lotes.map((k) => `<label class="check"><input type="checkbox" class="rim-l" value="${esc(k)}" ${pelaNorma(k) ? '' : 'checked'}> <span class="mono">${esc(lotId(k))}</span></label>`).join('')}</div></div>` : ''}
+      <div class="formfoot"><span class="ms-n" id="rim-q"></span><button class="btn" type="button" data-act="close">Cancelar</button><button class="btn primary" type="button" id="rim-ok">Adicionar</button></div></div>`);
+    const md = $('#layer .modal'); if (md) md.classList.add('wide', 'msmodal');
+    const nomes = () => { const o = Array.from(sel), t = ($('#rim-n').value || '').trim(); if (t && !o.some((n) => E.key(n) === E.key(t))) o.push(t); return o; };
+    const conta = () => { const n = nomes().length; $('#rim-q').textContent = n ? `${n} ${n === 1 ? 'medida escolhida' : 'medidas escolhidas'}` : 'Escolha uma ou mais medidas'; $('#rim-ok').textContent = n > 1 ? `Adicionar ${n} medidas` : 'Adicionar medida'; $('#rim-ok').disabled = !n; };
+    $$('#layer [data-ms]').forEach((b) => { b.onclick = () => { const n = b.dataset.ms; if (sel.has(n)) sel.delete(n); else sel.add(n); $$('#layer [data-ms]').forEach((c) => c.classList.toggle('on', sel.has(c.dataset.ms))); conta(); }; });
+    $('#rim-n').oninput = conta; conta();
     $('#rim-ok').onclick = () => {
-      const nomes = padrao ? faltam : [($('#rim-n').value || '').trim()];
-      if (!padrao) { if (!nomes[0]) { toast('Escreva o nome da medida.', true); $('#rim-n').focus(); return; } if (rel.itens.some((it) => E.key(it.t) === E.key(nomes[0]))) { toast('Este RIR já tem uma medida com esse nome.', true); return; } }
+      const L = nomes().filter((n) => !ja(n)); if (!L.length) { toast('Escolha uma medida que ainda não esteja no RIR.', true); return; }
       const marc = $$('.rim-l').length ? $$('.rim-l').filter((c) => c.checked).map((c) => c.value) : rel.lotes.slice();
       if (!marc.length) { toast('Marque pelo menos um lote.', true); return; }
       let pos = -1; rel.itens.forEach((o, i) => { if (o.sec === sec) pos = i; });
-      if (pos < 0) pos = rel.itens.length - 1;   /* v284: parte nova entra no fim (antes ia para o começo) */
+      if (pos < 0) pos = rel.itens.length - 1;
       rel.ck = rel.ck || {};
-      nomes.forEach((nome, i) => {
-        const id = 'x' + Date.now().toString(36) + (nomes.length > 1 ? i : ''), it = { id, sec, t: nome, esc: 'lote', med: true, extra: true };
+      L.forEach((nome, i) => {
+        const id = 'x' + Date.now().toString(36) + (L.length > 1 ? i : ''), it = { id, sec, t: nome, esc: 'lote', med: true, extra: true };
         rel.itens.splice(pos + 1 + i, 0, it);
         rel.ck[id] = {}; rel.lotes.filter((k) => !marc.includes(k)).forEach((k) => { rel.ck[id][k] = { r: 'NA' }; });
       });
-      closeLayer(); riAgendar(); render(); toast(nomes.length === 1 ? 'Medida “' + nomes[0] + '” adicionada.' : 'Medidas adicionadas: ' + nomes.join(', ') + '.');
+      closeLayer(); riAgendar(); render(); toast(L.length === 1 ? 'Medida “' + L[0] + '” adicionada.' : 'Medidas adicionadas: ' + L.join(', ') + '.');
     };
   }
   function riMedidaDel(id) {
