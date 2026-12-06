@@ -1161,7 +1161,7 @@ table.t tbody tr.pend td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 .vq-n { font: 700 40px/1 var(--f-display); } .vq-n small { display: block; font: 400 12.5px var(--f-body); color: var(--ink-3); margin-top: 4px; }
 .vq-b { display: flex; align-items: flex-end; gap: 2px; height: 56px; border-bottom: 1px solid var(--line-2); } .vq-b i { flex: 1; background: color-mix(in srgb, var(--ok) 45%, var(--surface)); border-radius: 2px 2px 0 0; } .vq-b i.pk { background: var(--av-lar, #e74516); }
 .vq-ax { display: flex; justify-content: space-between; font: 500 10.5px var(--f-mono); color: var(--ink-3); }
-.vq-ul { display: grid; gap: 5px; font-size: 12.5px; } .vq-ul > span { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; } .vq-ul b { font-family: var(--f-mono); color: var(--ink-2); } .vq-ul > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vq-ul { display: grid; gap: 5px; font-size: 12.5px; } .vq-ul > span { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 6px; } .vq-ul b { font-family: var(--f-mono); color: var(--ink-2); } .vq-ul > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .vq-ul > span.muted { display: block; }
 @media print { .vq { display: none; } }
 .relnovo { display: grid; gap: 14px; margin: 4px 0 18px; }
 .repview > .vhead { display: flex !important; flex-direction: column; align-items: stretch; } .repview > .vhead .actions { justify-content: flex-start; align-items: flex-end; }   /* v297: filtros embaixo do título (eram muitos e espremiam o texto) */
@@ -7003,7 +7003,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 302; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 303; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -17745,29 +17745,44 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     saveFile(`Relatorio_Movimentacao_${nome}.xlsx`, new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   }
   /* v300: "Agora na Qualidade" — Mês, Dia e Hora logo ao abrir os Relatórios (atualiza sozinho a cada ação) */
+  /* v303: o quadro segue a data escolhida no relatório (Mês = mês da data, Dia = o dia, Hora = última hora se for hoje; num dia passado, as últimas ações daquele dia)
+     e o módulo escolhido (só as ações dele) */
+  function relVqRef() {
+    const t = ['dia', 'sem', 'mes', 'per'].includes(S.repTipo) ? S.repTipo : 'mes', ser = (v) => { if (!v) return null; const [y, m, d] = v.split('-').map(Number); return d ? E.serialFromYMD(y, m, d) : null; };
+    let r = null;
+    if (t === 'dia' || t === 'sem') r = ser(S.repDay);
+    else if (t === 'per') r = ser(S.repAte);
+    else if (S.repMonth) { const [y, m] = S.repMonth.split('-').map(Number); r = monthRange(y, m)[1] - 1; }
+    return r == null || r > S.today ? S.today : r;
+  }
   function relVqHTML() {
-    const hoje = S.today, o = E.ymd(hoje), [ma] = monthRange(o.y, o.m), L = relLogs(ma, hoje + 1);
-    if (!L) return '<div class="vq" id="rel-vq"><div class="relcarr"><span class="spin" aria-hidden="true"></span> Lendo as ações do mês…</div></div>';
-    const vePes = !!(DB.owner || DB.admin === true), hol = S.model.hol, agora = Date.now();
-    const dias = Math.round(monthRange(o.y, o.m)[1] - ma), pd = Array.from({ length: dias }, () => 0); L.forEach((x) => { const i = relSer(x.at) - ma; if (i >= 0 && i < dias) pd[i]++; });
-    const uteis = []; for (let s = ma; s <= hoje; s++) if (riUtil(s, hol) || pd[s - ma]) uteis.push(s);
+    const hoje = S.today, ref = relVqRef(), eHoje = ref === hoje, o = E.ymd(ref), [ma, mb] = monthRange(o.y, o.m), L0 = relLogs(ma, Math.min(mb, hoje + 1));
+    if (!L0) return '<div class="vq" id="rel-vq"><div class="relcarr"><span class="spin" aria-hidden="true"></span> Lendo as ações do mês…</div></div>';
+    const md = relModOk(S.repMod) ? S.repMod : '', L = md ? L0.filter((x) => x.mod === md) : L0, mdn = md ? relModN(md) : '';
+    const vePes = !!(DB.owner || DB.admin === true), hol = S.model.hol, agora = Date.now(), p2 = (n) => String(n).padStart(2, '0');
+    const dias = Math.round(mb - ma), pd = Array.from({ length: dias }, () => 0); L.forEach((x) => { const i = relSer(x.at) - ma; if (i >= 0 && i < dias) pd[i]++; });
+    const uteis = []; for (let s = ma; s <= Math.min(mb - 1, hoje); s++) if (riUtil(s, hol) || pd[s - ma]) uteis.push(s);
     const med = uteis.length ? L.length / uteis.length : 0, mx = Math.max(...pd), best = L.length ? pd.indexOf(mx) : -1;
-    const H = L.filter((x) => relSer(x.at) === hoje), hrs = H.map((x) => new Date(x.at).getHours()), h0 = Math.min(6, ...hrs), h1 = Math.max(20, ...hrs), hh = []; for (let h = h0; h <= h1; h++) hh.push(h);
-    const ph = hh.map((h) => H.filter((x) => new Date(x.at).getHours() === h).length), hNow = new Date().getHours(), pk = H.length ? hh[ph.indexOf(Math.max(...ph))] : null;
+    const H = L.filter((x) => relSer(x.at) === ref), hrs = H.map((x) => new Date(x.at).getHours()), h0 = Math.min(6, ...hrs), h1 = Math.max(20, ...hrs), hh = []; for (let h = h0; h <= h1; h++) hh.push(h);
+    const ph = hh.map((h) => H.filter((x) => new Date(x.at).getHours() === h).length), pk = H.length ? hh[ph.indexOf(Math.max(...ph))] : null;
     const ents = (k) => H.filter((x) => { const e = ehEnt(x); return e && e[0] === k; }).length;
-    const ult = H.filter((x) => agora - x.at < 3600e3), ult3 = H.slice().sort((p, q) => q.at - p.at).slice(0, 3);
+    const ultAt = H.length ? Math.max(...H.map((x) => x.at)) : null, hUlt = ultAt == null ? null : new Date(ultAt).getHours();
+    const ult = eHoje ? H.filter((x) => agora - x.at < 3600e3) : H.filter((x) => new Date(x.at).getHours() === hUlt), ult3 = H.slice().sort((p, q) => q.at - p.at).slice(0, 3);
     const mini = (v, hl, lab) => { const m = Math.max(1, ...v); return `<div class="vq-b">${v.map((n, i) => `<i style="height:${n ? Math.max(8, n / m * 100).toFixed(0) : 0}%"${i === hl ? ' class="pk"' : ''} title="${esc(lab(i) + ': ' + n)}"></i>`).join('')}</div>`; };
     const card = (k, tag, t, n, sub, ch, ax) => `<button type="button" class="vq-c" data-vq="${k}"><span class="vq-h"><span class="vq-t">${tag}</span><b>${esc(t)}</b></span><span class="vq-n">${NF.format(n)}<small>${sub}</small></span>${ch}${ax ? `<span class="vq-ax">${ax}</span>` : ''}</button>`;
     const SEMD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-    const pes = new Set(H.map((x) => x.by).filter(Boolean)).size;
-    const cM = card('mes', 'Mês', MESES_L[o.m - 1], L.length, `ações no mês${uteis.length ? ` · média ${NF.format(Math.round(med))} por dia` : ''}${best >= 0 ? ` · melhor dia ${String(best + 1).padStart(2, '0')}/${String(o.m).padStart(2, '0')}` : ''}`, mini(pd, o.d - 1, (i) => 'dia ' + (i + 1)), `<span>1</span><span>${Math.ceil(dias / 2)}</span><span>${dias}</span>`);
-    const cD = card('dia', 'Dia', 'hoje, ' + SEMD[E.dow(hoje)], H.length, `ações hoje${pes ? ` · ${pes} ${pes === 1 ? 'pessoa' : 'pessoas'}` : ''}${vis('av') ? ` · lotes ${ents('av')}` : ''}${vis('rir') ? ` · RIR ${ents('rir')}` : ''}${vis('rnc') ? ` · NCF ${ents('ncfab')}` : ''}`, mini(ph, hh.indexOf(hNow), (i) => hh[i] + 'h'), `<span>${hh[0]}h</span><span>${hh[Math.floor(hh.length / 2)]}h</span><span>${hh[hh.length - 1]}h</span>`);
-    const lista = ult3.length ? `<span class="vq-ul">${ult3.map((x) => { const mv = ehMov(x); return `<span><b>${esc(hhmm(x.at))}</b><span>${vePes && x.by && DB.names[x.by] ? esc(DB.names[x.by].split(/\s+/)[0]) + ' · ' : ''}${esc(mv[0])}${mv[1] ? ' · ' + esc(String(mv[1]).slice(0, 60)) : ''}</span></span>`; }).join('')}</span>` : '<span class="vq-ul"><span class="muted">Nenhuma ação hoje ainda.</span></span>';
-    const cH = card('hora', 'Hora', 'agora · ' + hNow + 'h', ult.length, `ações na última hora${pk != null ? ` · pico de hoje às ${pk}h` : ''}`, lista, '');
-    return `<div class="vq" id="rel-vq"><div class="vq-top"><h3>Agora na Qualidade</h3><small>atualiza sozinho a cada ação · toque num cartão para ver o relatório completo</small></div><div class="vq-g">${cM}${cD}${cH}</div></div>`;
+    const pes = new Set(H.map((x) => x.by).filter(Boolean)).size, ac = (n) => (n === 1 ? 'ação' : 'ações');
+    const cM = card('mes', 'Mês', MESES_L[o.m - 1] + (o.y !== E.ymd(hoje).y ? ' de ' + o.y : ''), L.length, `${ac(L.length)} no mês${uteis.length ? ` · média ${NF.format(Math.round(med))} por dia` : ''}${best >= 0 ? ` · melhor dia ${p2(best + 1)}/${p2(o.m)}` : ''}`, mini(pd, o.d - 1, (i) => 'dia ' + (i + 1)), `<span>1</span><span>${Math.ceil(dias / 2)}</span><span>${dias}</span>`);
+    const cont = md ? '' : `${vis('av') ? ` · lotes ${ents('av')}` : ''}${vis('rir') ? ` · RIR ${ents('rir')}` : ''}${vis('rnc') ? ` · NCF ${ents('ncfab')}` : ''}`;
+    const cD = card('dia', 'Dia', (eHoje ? 'hoje, ' : '') + SEMD[E.dow(ref)] + (eHoje ? '' : ', ' + p2(o.d) + '/' + p2(o.m)), H.length, `${ac(H.length)} ${eHoje ? 'hoje' : 'no dia'}${pes ? ` · ${pes} ${pes === 1 ? 'pessoa' : 'pessoas'}` : ''}${cont}`, mini(ph, eHoje ? hh.indexOf(new Date().getHours()) : hh.indexOf(pk), (i) => hh[i] + 'h'), `<span>${hh[0]}h</span><span>${hh[Math.floor(hh.length / 2)]}h</span><span>${hh[hh.length - 1]}h</span>`);
+    const lista = ult3.length ? `<span class="vq-ul">${ult3.map((x) => { const mv = ehMov(x); return `<span><b>${esc(hhmm(x.at))}</b><span>${vePes && x.by && DB.names[x.by] ? esc(DB.names[x.by].split(/\s+/)[0]) + ' · ' : ''}${esc(mv[0])}${mv[1] ? ' · ' + esc(String(mv[1]).slice(0, 60)) : ''}</span></span>`; }).join('')}</span>` : `<span class="vq-ul"><span class="muted">Nenhuma ação ${eHoje ? 'hoje ainda' : 'neste dia'}.</span></span>`;
+    const cH = eHoje ? card('hora', 'Hora', 'agora · ' + new Date().getHours() + 'h', ult.length, `${ac(ult.length)} na última hora${pk != null ? ` · pico de hoje às ${pk}h` : ''}`, lista, '')
+      : card('hora', 'Hora', hUlt == null ? 'sem ações no dia' : 'fim do dia · ' + hUlt + 'h', ult.length, `${ac(ult.length)} na última hora com movimento${pk != null ? ` · pico do dia às ${pk}h` : ''}`, lista, '');
+    const tt = eHoje ? 'Agora na Qualidade' : `Na Qualidade em ${p2(o.d)}/${p2(o.m)}/${o.y}`;
+    return `<div class="vq" id="rel-vq"><div class="vq-top"><h3>${tt}${mdn ? ` · só ${esc(mdn)}` : ''}</h3><small>${eHoje ? 'atualiza sozinho a cada ação · ' : 'segue a data escolhida no relatório · '}toque num cartão para ver o relatório completo</small></div><div class="vq-g">${cM}${cD}${cH}</div></div>`;
   }
   function relVqAtualiza() { const el = document.getElementById('rel-vq'); if (el && S.view === 'relatorio') { el.outerHTML = relVqHTML(); relVqLiga(); } }
-  function relVqLiga() { $$('#rel-vq [data-vq]').forEach((b) => { b.onclick = () => { const o = E.ymd(S.today), p2 = (n) => String(n).padStart(2, '0'); if (b.dataset.vq === 'mes') { S.repTipo = 'mes'; S.repMonth = o.y + '-' + p2(o.m); } else { S.repTipo = 'dia'; S.repDay = o.y + '-' + p2(o.m) + '-' + p2(o.d); } render(); }; }); }
+  function relVqLiga() { $$('#rel-vq [data-vq]').forEach((b) => { b.onclick = () => { const o = E.ymd(relVqRef()), p2 = (n) => String(n).padStart(2, '0'); if (b.dataset.vq === 'mes') { S.repTipo = 'mes'; S.repMonth = o.y + '-' + p2(o.m); } else { S.repTipo = 'dia'; S.repDay = o.y + '-' + p2(o.m) + '-' + p2(o.d); } render(); }; }); }
   setInterval(() => { if (S.view === 'relatorio') relVqAtualiza(); }, 60000);   /* "última hora" anda sozinho */
   VIEWS.relatorio = (main) => {   /* v297: Diário, Semanal, Mensal e Período, com a movimentação detalhada */
     const o = E.ymd(S.today), p2 = (n) => String(n).padStart(2, '0'), iso = (sr) => { const q = E.ymd(sr); return q.y + '-' + p2(q.m) + '-' + p2(q.d); }, ser = (t) => { const [y, m, d] = t.split('-').map(Number); return E.serialFromYMD(y, m, d); };
