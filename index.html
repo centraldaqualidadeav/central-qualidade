@@ -1190,6 +1190,7 @@ table.t tbody tr.pend td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 .relrt td:nth-child(2), .relrt th:nth-child(2) { width: auto; }
 .reldet .rsec { margin-top: 6px; } .reldet .rsec h3 { font-size: 15px; } .relvaz { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); } .relvaz b { color: var(--ink-2); }
 #report > .relc { margin-bottom: 14px; }
+.relrit .relsvg { max-height: 250px; }   /* v304 */
 .relmods { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }   /* v302: módulos do relatório */
 .relmc { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 18px; padding: 7px 13px; font: 600 13px var(--f-body); cursor: pointer; min-height: 36px; }
 .relmc i { font: 600 11px var(--f-mono); font-style: normal; background: var(--sunken); border-radius: 9px; padding: 1px 6px; }
@@ -7003,7 +7004,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 303; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 304; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -17720,6 +17721,78 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <div class="relc reldet"><h3>Detalhes<small>a lista para arquivo e auditoria</small></h3>${listas}${relVazios(vaz)}</div>
     </div>`;
   }
+  /* ================= v304: relatório por pessoa =================
+     Com uma pessoa escolhida (só conta dona e administradores), o relatório é só dela: resumo, números, parte na equipe, ritmo e o que fez.
+     Tudo sai do histórico de ações (quem fez, quando e o quê). Com um módulo escolhido junto, fica só aquele módulo. */
+  const REL_PES_ENT = [['av', 'Lotes lançados', 'AV'], ['rir', 'RIR concluídos', 'RIR'], ['ncfab', 'NCF abertas', 'RNC'], ['ncfok', 'NCF fechadas', 'RNC'], ['cq', 'Certificados emitidos', 'CERTQ'], ['cqav', 'Certificados avulsos', 'CERTQ'],
+    ['cal', 'Calibrações registradas', 'INS'], ['nccab', 'NCC abertas', 'RNCC'], ['nccok', 'NCC fechadas', 'RNCC'], ['retenv', 'Enviados ao retrabalho', 'RET'], ['retrei', 'Reinspeções de retrabalho', 'RET'], ['rifap', 'RIF aprovados', 'RIF'], ['rifrep', 'RIF reprovados', 'RIF'], ['serv', 'Serviços lançados', 'SERV']];
+  const relPesOk = () => !!((DB.owner || DB.admin === true) && REL.pes);
+  function relPesHTML(uid, a, b, tipo, perTxt, mod) {
+    const hol = S.model.hol, dia = tipo === 'dia', nome = relNome(uid), mn = mod ? relModN(mod) : '';
+    const qm = dia ? 'no dia' : tipo === 'sem' ? 'na semana' : tipo === 'mes' ? 'no mês' : 'no período', doP = dia ? 'do dia' : tipo === 'sem' ? 'da semana' : tipo === 'mes' ? 'do mês' : 'do período';
+    let ca, cb; if (dia) { let s = a - 1; while (s > a - 15 && !riUtil(s, hol)) s--; ca = s; cb = s + 1; } else { const len = Math.max(1, Math.min(b, S.today + 1) - a); cb = a; ca = a - len; }
+    const antTxt = dia ? 'dia útil anterior' : tipo === 'mes' ? 'mês anterior (mesmos dias)' : 'período anterior';
+    const L0 = relLogs(a, b), C0 = relLogs(ca, cb), tit = mn ? `Relatório de ${mn} · ${nome} — ${perTxt}` : `Relatório de ${nome} da Qualidade — ${perTxt}`, cor = mod ? MOD[mod].c : 'var(--av-lar, #e74516)';
+    const cab = `<div class="rephead">${DB.logo ? `<img class="replogo" src="${DB.logo}" alt="Logo da empresa">` : ''}<span class="mtag" style="--c:${cor}">${esc(nome)}${mn ? ' · ' + esc(mn) : ''} · Aços Vital · Qualidade</span><h2>${esc(tit)}</h2><p class="muted" style="margin:6px 0 0">Gerado em ${fD(S.today)} às ${hhmm(Date.now())} pela Qualidade da Aços Vital${formTxt('REL') ? ' · ' + esc(formTxt('REL')) : ''}. Só o que esta pessoa fez; os números da equipe aparecem para comparar.</p></div>`;
+    const abre = `<div class="report" id="report" data-pes="${esc(nome)}"${mn ? ` data-mod="${esc(mn)}"` : ''}>${cab}`;
+    if (!L0 || !C0) return abre + '<div class="relc relcarr"><span class="spin" aria-hidden="true"></span> Lendo o histórico de ações do período…</div></div>';
+    const fm = (x) => !mod || x.mod === mod, T = L0.filter(fm), L = T.filter((x) => x.by === uid), C = C0.filter((x) => fm(x) && x.by === uid);
+    const tipoDe = (x) => { const e = ehEnt(x); return e ? e[0] : null; }, nT = (l, k) => l.filter((x) => tipoDe(x) === k).length;
+    const ent = L.filter((x) => tipoDe(x)).length, aj = L.length - ent;
+    const D = []; for (let s = a; s < b; s++) D.push(s);
+    const uteis = D.filter((s) => s <= S.today && riUtil(s, hol)).length, dset = new Set(L.map((x) => relSer(x.at))), nd = dset.size;
+    const pct = (n, d) => (d ? Math.round(n / d * 100) : 0), p2 = (n) => String(n).padStart(2, '0');
+    /* parte na equipe: só os tipos que a equipe fez no período */
+    const parte = REL_PES_ENT.filter((r) => (!mod || r[2] === mod)).map((r) => ({ k: r[0], l: r[1], n: nT(L, r[0]), t: nT(T, r[0]) })).filter((r) => r.t);
+    /* RIR dela: lotes reprovados */
+    let rIns = 0, rRep = 0;
+    if (vis('rir') && RI.ready && (!mod || mod === 'RIR')) riCards().filter((c) => c.st === 'f' && c.by === uid && inRange(msDia(c.fin), a, b)).forEach((c) => (c.lotes || []).forEach((k) => { rIns++; if ((c.res || {})[k] === 'Reprovado') rRep++; }));
+    /* horários */
+    const hm = (ms) => { const d = new Date(ms); return d.getHours() * 60 + d.getMinutes(); }, fhm = (m) => p2(Math.floor(m / 60)) + ':' + p2(Math.round(m % 60) % 60);
+    const ds = new Map(); L.forEach((x) => { const s = relSer(x.at), o = ds.get(s) || { a: x.at, b: x.at }; o.a = Math.min(o.a, x.at); o.b = Math.max(o.b, x.at); ds.set(s, o); });
+    const dv = Array.from(ds.values()), ini = dv.length ? dv.reduce((s, o) => s + hm(o.a), 0) / dv.length : null, fim = dv.length ? dv.reduce((s, o) => s + hm(o.b), 0) / dv.length : null;
+    const hrs = L.map((x) => new Date(x.at).getHours()), H = []; for (let h = Math.min(6, ...hrs); h <= Math.max(20, ...hrs); h++) H.push(h);
+    const porH = H.map((h) => L.filter((x) => new Date(x.at).getHours() === h).length), pk = L.length ? H[porH.indexOf(Math.max(...porH))] : null;
+    const SEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], SEML = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    const wd = [1, 2, 3, 4, 5, 6].map((w) => { const dd = D.filter((s) => s <= S.today && E.dow(s) === w && (riUtil(s, hol) || dset.has(s))); return { w, n: dd.length, v: dd.length ? L.filter((x) => E.dow(relSer(x.at)) === w).length / dd.length : 0 }; }).filter((o) => o.n);
+    const wbest = wd.length && L.length ? wd.reduce((p, q) => (q.v > p.v ? q : p)) : null;
+    /* resumo */
+    const top = parte.filter((r) => r.n).sort((p, q) => q.n / q.t - p.n / p.t).slice(0, 2);
+    const r1 = L.length ? `<b>${NF.format(L.length)} ${L.length === 1 ? 'ação' : 'ações'}</b> ${qm}${dia ? '' : ` em <b>${NF.format(nd)} ${nd === 1 ? 'dia' : 'dias'}</b>`} (${NF.format(ent)} entregas e ${NF.format(aj)} ajustes)${!dia && nd ? ` · média de ${NF.format(Math.round(L.length / nd))} por dia` : ''}.` : `Nenhuma ação de ${esc(nome)}${mn ? ' em ' + esc(mn) : ''} ${qm}.`;
+    const r2 = top.length ? `Fez ${top.map((r) => `<b>${pct(r.n, r.t)}% ${/^(NCF|NCC|Calibra|Reinspe)/.test(r.l) ? 'das' : 'dos'} ${esc(/^[A-Z]{3}/.test(r.l) ? r.l : r.l.charAt(0).toLowerCase() + r.l.slice(1))}</b>`).join(' e ')} da equipe ${qm}.` : (T.length ? `Fez ${pct(L.length, T.length)}% das ações da equipe ${qm}.` : '');
+    const r3 = L.length ? `${dia ? `Primeira ação às <b>${fhm(ini)}</b> e última às <b>${fhm(fim)}</b>` : `Começa em média às <b>${fhm(ini)}</b> e termina às <b>${fhm(fim)}</b>`}${pk != null ? ` · pico às <b>${pk}h</b>` : ''}${!dia && wbest ? ` · melhor dia: ${SEML[wbest.w]}` : ''}.` : '';
+    const resumo = `<div class="relc relres"><h3>Resumo da pessoa<small>gerado pela Central</small></h3><div class="relresg">${[r1, r2, r3].filter(Boolean).map((t) => `<div>${t}</div>`).join('')}</div></div>`;
+    /* números */
+    const kp = (l, v, sub, cls) => kpiHTML({ l, v, sub, c: cor, cls }), dif = (h, c) => `${h - c > 0 ? '+' : ''}${NF.format(h - c)} vs ${antTxt}`;
+    const pr = (k) => parte.find((r) => r.k === k), kpT = (k, l) => { const r = pr(k); return r ? kp(l, NF.format(r.n), `${pct(r.n, r.t)}% da equipe`) : ''; };
+    let ks;
+    if (!mod) ks = [pr('av') ? kp('Lotes lançados', NF.format(pr('av').n), dif(pr('av').n, nT(C, 'av'))) : '', kpT('rir', 'RIR concluídos'), rIns ? kp('Lotes reprovados no RIR', NF.format(rRep), `de ${NF.format(rIns)} inspecionados`, rRep ? 'warn' : '') : '', kpT('ncfab', 'NCF abertas'), kpT('ncfok', 'NCF fechadas'), kpT('cq', 'Certificados emitidos')];
+    else ks = parte.slice(0, 2).map((r, i) => (i === 0 ? kp(r.l, NF.format(r.n), dif(r.n, nT(C, r.k))) : kpT(r.k, r.l))).concat([mod === 'RIR' && rIns ? kp('Lotes reprovados no RIR', NF.format(rRep), `de ${NF.format(rIns)} inspecionados`, rRep ? 'warn' : '') : '', kp('Ajustes', NF.format(aj), 'alterações'), kp('Parte da equipe', pct(L.length, T.length) + '%', `das ações em ${mn}`), dia ? '' : kp('Média por dia', NF.format(nd ? Math.round(L.length / nd) : 0), 'ações por dia trabalhado')]);
+    ks = ks.filter(Boolean); ks.push(kp('Dias com trabalho', NF.format(nd), dia ? '' : `de ${NF.format(uteis)} dias úteis`));
+    if (ks.length < 6) ks.splice(ks.length - 1, 0, kp('Ações', NF.format(L.length), dif(L.length, C.length)));
+    const nums = `<div class="relc"><h3>Números ${doP}<small>da pessoa · comparado com a equipe e com o ${esc(antTxt)}</small></h3><div class="kpis sm">${ks.slice(0, 6).join('')}</div></div>`;
+    /* parte na equipe e dia da semana */
+    const pq = parte.length ? relSecao('Parte da pessoa na equipe', `o que fez · total da Qualidade ${qm}`, `<table class="relt relpq"><tbody>${parte.map((r) => `<tr><td>${esc(r.l)}</td><td style="width:45%"><div class="relbar"><i class="pk" style="width:${(r.n / r.t * 100).toFixed(1)}%"></i></div></td><td class="n">${NF.format(r.n)} de ${NF.format(r.t)}</td><td class="n"><b>${pct(r.n, r.t)}%</b></td></tr>`).join('')}</tbody></table>`) : '';
+    const mx = Math.max(0.0001, ...wd.map((o) => o.v));
+    const mds = !dia && D.length >= 7 && L.length ? relSecao('Média por dia da semana', 'ações em média', `<div class="relwd">${wd.map((o) => `<div><b>${SEM[o.w]}</b><div class="relbar"><i style="width:${(o.v / mx * 100).toFixed(1)}%"${o === wbest ? ' class="pk"' : ''}></i></div><span>${NF.format(Math.round(o.v))}</span></div>`).join('')}</div>`) : '';
+    const rit = L.length ? relSecao(dia ? 'Ritmo por hora' : 'Ritmo por hora', dia ? 'ações em cada hora · laranja = hora de maior movimento' : 'média por dia trabalhado · laranja = hora de maior movimento', relBarrasS(H.map((h, i) => ({ l: h + 'h', v: dia ? porH[i] : porH[i] / Math.max(1, nd) }))), 'relrit') : '';
+    /* o que fez */
+    const LS = L.slice().sort((p, q) => q.at - p.at), MAX = 400;
+    const lista = LS.length ? `<div class="rsec" style="--c:${cor}"><h3>O que a pessoa fez (${NF.format(LS.length)})</h3><div class="twrap"><table class="t"><thead><tr><th class="nosort">Quando</th><th class="nosort">Módulo</th><th class="nosort">O que fez</th><th class="nosort">Detalhe</th></tr></thead><tbody>${LS.slice(0, MAX).map((x) => { const mv = ehMov(x); return `<tr><td class="mono">${esc((dia ? '' : dmy(x.at).slice(0, 5) + ' ') + hhmm(x.at))}</td><td>${esc(relModNome(x.mod))}</td><td>${tipoDe(x) ? '<b>' + esc(mv[0]) + '</b>' : esc(mv[0])}</td><td>${esc(String(mv[1] || ''))}</td></tr>`; }).join('')}</tbody></table></div>${LS.length > MAX ? `<p class="muted">Mostrando as ${MAX} mais recentes · o Excel traz todas.</p>` : ''}</div>` : '<p class="relvaz">Nenhuma ação no período.</p>';
+    REL.up = { nome, mn, tipo, a, b, parte, H, porH, nd, dia, LS };
+    return `${abre}<div class="relnovo">${resumo}${nums}${pq || mds ? `<div class="rel2">${pq}${mds}</div>` : ''}${rit}</div>
+      <div class="relc reldet"><h3>Detalhes<small>tudo o que a pessoa fez, mais recente primeiro · em negrito = entregas</small></h3>${lista}</div></div>`;
+  }
+  function relExcelPes() {
+    const u = REL.up; if (!u) { toast('Espere o relatório terminar de carregar.', true); return; } if (typeof XLSX === 'undefined') { toast('A ferramenta de planilha não carregou. Recarregue a página e tente de novo.', true); return; }
+    const wb = XLSX.utils.book_new(), add = (nome, linhas, w) => { const ws = XLSX.utils.aoa_to_sheet(linhas); ws['!cols'] = w.map((x) => ({ wch: x })); XLSX.utils.book_append_sheet(wb, ws, nome); };
+    add('Parte na equipe', [['O que fez', 'Pessoa', 'Equipe', '%']].concat(u.parte.map((r) => [r.l, r.n, r.t, r.t ? Math.round(r.n / r.t * 100) : 0])), [28, 10, 10, 6]);
+    add('Por hora', [['Hora', u.dia ? 'Ações' : 'Média por dia trabalhado']].concat(u.H.map((h, i) => [h + 'h', u.dia ? u.porH[i] : Math.round(u.porH[i] / Math.max(1, u.nd) * 10) / 10])), [8, 24]);
+    add('Ações', [['Data', 'Hora', 'Módulo', 'O que fez', 'Detalhe']].concat(u.LS.slice().reverse().map((x) => { const mv = ehMov(x); return [dmy(x.at), hhmm(x.at), relModNome(x.mod), mv[0], mv[1]]; })), [11, 7, 14, 26, 60]);
+    const nm = u.tipo === 'dia' ? relD8(u.a) : relD8(u.a) + '_a_' + relD8(u.b - 1);
+    saveFile(`Relatorio_${String(u.nome).replace(/[^\wÀ-ÿ]+/g, '_')}${u.mn ? '_' + u.mn : ''}_${nm}.xlsx`, new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  }
+  const relEsc = (mod, a, b, tipo, pt) => (relPesOk() ? relPesHTML(REL.pes, a, b, tipo, pt, mod) : relModHTML(mod, a, b, tipo, pt));   /* v304 */
   function relExcelMod() {
     const u = REL.um; if (!u) { toast('Espere o relatório terminar de carregar.', true); return; } if (typeof XLSX === 'undefined') { toast('A ferramenta de planilha não carregou. Recarregue a página e tente de novo.', true); return; }
     const wb = XLSX.utils.book_new(), add = (nome, linhas, w) => { const ws = XLSX.utils.aoa_to_sheet(linhas); ws['!cols'] = w.map((x) => ({ wch: x })); XLSX.utils.book_append_sheet(wb, ws, nome); };
@@ -17758,7 +17831,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function relVqHTML() {
     const hoje = S.today, ref = relVqRef(), eHoje = ref === hoje, o = E.ymd(ref), [ma, mb] = monthRange(o.y, o.m), L0 = relLogs(ma, Math.min(mb, hoje + 1));
     if (!L0) return '<div class="vq" id="rel-vq"><div class="relcarr"><span class="spin" aria-hidden="true"></span> Lendo as ações do mês…</div></div>';
-    const md = relModOk(S.repMod) ? S.repMod : '', L = md ? L0.filter((x) => x.mod === md) : L0, mdn = md ? relModN(md) : '';
+    const md = relModOk(S.repMod) ? S.repMod : '', ps = relPesOk() ? REL.pes : '', L = L0.filter((x) => (!md || x.mod === md) && (!ps || x.by === ps)), mdn = [ps ? relNome(ps) : '', md ? 'só ' + relModN(md) : ''].filter(Boolean).join(' · ');   /* v304: segue a pessoa também */
     const vePes = !!(DB.owner || DB.admin === true), hol = S.model.hol, agora = Date.now(), p2 = (n) => String(n).padStart(2, '0');
     const dias = Math.round(mb - ma), pd = Array.from({ length: dias }, () => 0); L.forEach((x) => { const i = relSer(x.at) - ma; if (i >= 0 && i < dias) pd[i]++; });
     const uteis = []; for (let s = ma; s <= Math.min(mb - 1, hoje); s++) if (riUtil(s, hol) || pd[s - ma]) uteis.push(s);
@@ -17779,7 +17852,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const cH = eHoje ? card('hora', 'Hora', 'agora · ' + new Date().getHours() + 'h', ult.length, `${ac(ult.length)} na última hora${pk != null ? ` · pico de hoje às ${pk}h` : ''}`, lista, '')
       : card('hora', 'Hora', hUlt == null ? 'sem ações no dia' : 'fim do dia · ' + hUlt + 'h', ult.length, `${ac(ult.length)} na última hora com movimento${pk != null ? ` · pico do dia às ${pk}h` : ''}`, lista, '');
     const tt = eHoje ? 'Agora na Qualidade' : `Na Qualidade em ${p2(o.d)}/${p2(o.m)}/${o.y}`;
-    return `<div class="vq" id="rel-vq"><div class="vq-top"><h3>${tt}${mdn ? ` · só ${esc(mdn)}` : ''}</h3><small>${eHoje ? 'atualiza sozinho a cada ação · ' : 'segue a data escolhida no relatório · '}toque num cartão para ver o relatório completo</small></div><div class="vq-g">${cM}${cD}${cH}</div></div>`;
+    return `<div class="vq" id="rel-vq"><div class="vq-top"><h3>${tt}${mdn ? ` · ${esc(mdn)}` : ''}</h3><small>${eHoje ? 'atualiza sozinho a cada ação · ' : 'segue a data escolhida no relatório · '}toque num cartão para ver o relatório completo</small></div><div class="vq-g">${cM}${cD}${cH}</div></div>`;
   }
   function relVqAtualiza() { const el = document.getElementById('rel-vq'); if (el && S.view === 'relatorio') { el.outerHTML = relVqHTML(); relVqLiga(); } }
   function relVqLiga() { $$('#rel-vq [data-vq]').forEach((b) => { b.onclick = () => { const o = E.ymd(relVqRef()), p2 = (n) => String(n).padStart(2, '0'); if (b.dataset.vq === 'mes') { S.repTipo = 'mes'; S.repMonth = o.y + '-' + p2(o.m); } else { S.repTipo = 'dia'; S.repDay = o.y + '-' + p2(o.m) + '-' + p2(o.d); } render(); }; }); }
@@ -17808,12 +17881,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const a = ser(S.repDay); tit = 'Relatório diário'; sub = 'O que foi feito no dia, hora a hora, para reunião ou arquivo. O status das NCF e NCC é o de hoje.';
       campos = `<label class="field" style="min-width:160px"><span>Dia</span><input type="date" id="rep-d" value="${esc(S.repDay)}"></label>`;
       ra = a; rb = a + 1;
-      corpo = modSel ? relModHTML(modSel, a, a + 1, tipo, (() => { const q = E.ymd(a); return new Date(q.y, q.m - 1, q.d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); })()) : junta(dailyHTML(a), a, a + 1);
+      corpo = (modSel || relPesOk()) ? relEsc(modSel, a, a + 1, tipo, (() => { const q = E.ymd(a); return new Date(q.y, q.m - 1, q.d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); })()) : junta(dailyHTML(a), a, a + 1);
     } else if (tipo === 'mes') {
       const [y, m] = S.repMonth.split('-').map(Number), [a, b] = monthRange(y, m); tit = 'Relatório mensal'; sub = 'Resumo do mês, dia a dia, para reunião ou arquivo. O status das NCF é o de hoje.';
       campos = `<label class="field" style="min-width:160px"><span>Mês</span><input type="month" id="rep-m" value="${esc(S.repMonth)}"></label>`;
       ra = a; rb = b;
-      corpo = modSel ? relModHTML(modSel, a, b, tipo, `${MESES_L[m - 1]} de ${y}`) : junta(reportHTML(y, m), a, b);
+      corpo = (modSel || relPesOk()) ? relEsc(modSel, a, b, tipo, `${MESES_L[m - 1]} de ${y}`) : junta(reportHTML(y, m), a, b);
     } else {
       let a, b, titulo;
       if (tipo === 'sem') { const d0 = ser(S.repDay), w = E.dow(d0); a = d0 - (w === 0 ? 6 : w - 1); b = a + 7; titulo = `Relatório semanal da Qualidade — ${E.fmtDate(a)} a ${E.fmtDate(b - 1)}`; tit = 'Relatório semanal'; sub = 'A semana de segunda a domingo que tem o dia escolhido. O status das NCF é o de hoje.';
@@ -17821,7 +17894,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       else { a = ser(S.repDe); b = ser(S.repAte) + 1; if (b <= a) b = a + 1; if (b - a > 92) b = a + 92; titulo = `Relatório da Qualidade — ${E.fmtDate(a)} a ${E.fmtDate(b - 1)}`; tit = 'Relatório por período'; sub = 'Escolha as datas (até 92 dias). O status das NCF é o de hoje.';
         campos = `<label class="field" style="min-width:150px"><span>De</span><input type="date" id="rep-de" value="${esc(S.repDe)}"></label><label class="field" style="min-width:150px"><span>Até</span><input type="date" id="rep-ate" value="${esc(S.repAte)}"></label>`; }
       ra = a; rb = b;
-      const o2 = E.ymd(a); corpo = modSel ? relModHTML(modSel, a, b, tipo, `${E.fmtDate(a)} a ${E.fmtDate(b - 1)}`) : junta(reportHTML(o2.y, o2.m, { a, b, titulo, qm: tipo === 'sem' ? 'na semana' : 'no período' }), a, b);
+      const o2 = E.ymd(a); corpo = (modSel || relPesOk()) ? relEsc(modSel, a, b, tipo, `${E.fmtDate(a)} a ${E.fmtDate(b - 1)}`) : junta(reportHTML(o2.y, o2.m, { a, b, titulo, qm: tipo === 'sem' ? 'na semana' : 'no período' }), a, b);
     }
     const ids = new Set(); Object.values(EH.docs).forEach((l) => (l || []).forEach((x) => { if (x.by) ids.add(x.by); }));
     const pes = vePes && ids.size ? `<label class="field" style="min-width:170px"><span>Pessoa</span><select class="inp" id="rep-pes"><option value="">Todas</option>${Array.from(ids).map((u) => [u, relNome(u)]).sort((p, q) => p[1].localeCompare(q[1], 'pt-BR')).map(([u, n]) => `<option value="${esc(u)}"${REL.pes === u ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : '';
@@ -17855,7 +17928,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       .rp-ft{flex:none;height:10mm;display:flex;align-items:center;justify-content:space-between;gap:4mm;font-size:7.5pt;color:#666;border-top:1px solid #ccc}.rp-ft .pgn{font-weight:700;color:#333}
       .pgfl.report,#src .report{border:0;border-radius:0;padding:0;max-width:none;background:#fff;align-content:start;gap:14px}.pgfl .twrap{overflow:visible}.pgfl table.t thead th{position:static}
       #src{padding:10mm 11mm}.pgfl .relc,#src .relc{break-inside:avoid;padding:10px 12px;margin:0}.pgfl .relc.relpt,#src .relc.relpt{border:0;padding:0;background:none}.pgfl .relc.relpt h3,#src .relc.relpt h3{margin:4px 0 0}.pgfl .relresg,#src .relresg{grid-template-columns:1fr 1fr 1fr}.pgfl .relcb,#src .relcb{min-width:80px}.pgfl .relsp,#src .relsp{min-width:0}.pgfl .relt,#src .relt{font-size:11px}.pgfl .relt td,.pgfl .relt th,#src .relt td,#src .relt th{padding:4px 6px}.pgfl .relfl,#src .relfl{grid-template-columns:repeat(4,1fr)}.pgfl .relsvg,#src .relsvg{max-height:62mm;width:100%}.pgfl .relpp td:nth-child(6),#src .relpp td:nth-child(6){white-space:normal}</style></head><body><div id="src" data-fontes>
-      <div class="rp-hd" data-pg="hd"><div class="lg">${logo}</div><div class="t">${esc(tit)}</div><div class="n"><div><span>Emitido em</span><b>${esc(dmy(agora) + ' ' + hhmm(agora))}</b></div>${cod ? `<div><span>Formulário</span><b>${esc(cod)}</b></div>` : ''}${rep.dataset.mod ? `<div><span>Módulo</span><b>${esc(rep.dataset.mod)}</b></div>` : ''}<div><span>Emitido por</span><b>${esc(myPessoa() || DB.meName || '')}</b></div></div></div>
+      <div class="rp-hd" data-pg="hd"><div class="lg">${logo}</div><div class="t">${esc(tit)}</div><div class="n"><div><span>Emitido em</span><b>${esc(dmy(agora) + ' ' + hhmm(agora))}</b></div>${cod ? `<div><span>Formulário</span><b>${esc(cod)}</b></div>` : ''}${rep.dataset.pes ? `<div><span>Pessoa</span><b>${esc(rep.dataset.pes)}</b></div>` : ''}${rep.dataset.mod ? `<div><span>Módulo</span><b>${esc(rep.dataset.mod)}</b></div>` : ''}<div><span>Emitido por</span><b>${esc(myPessoa() || DB.meName || '')}</b></div></div></div>
       <div class="report" data-pg="flow">${corpo.innerHTML}</div>
       <div class="rp-ft" data-pg="ft"><span>Aços Vital · Qualidade · ${esc(tit)}</span>${cod ? `<span>${esc(cod)}</span>` : ''}<span class="pgn"></span></div></div>
       <script>(${relPaginar})();<\/script></body></html>`);
@@ -17863,7 +17936,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function downloadReport() {
     const css = $('#app-css') ? $('#app-css').textContent : '';
     const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relatório Qualidade ${S.repTipo === 'dia' ? S.repDay : S.repMonth}</title><style>${css} body{padding:24px;background:var(--bg)} .report{max-width:1100px;margin:0 auto}</style></head><body data-theme="light">${$('#report').outerHTML}</body></html>`;
-    const mdn = $('#report').dataset.mod ? $('#report').dataset.mod + '_' : '';   /* v302 */
+    const rd = $('#report').dataset, mdn = [rd.pes, rd.mod].filter(Boolean).map((t) => String(t).replace(/[^\wÀ-ÿ]+/g, '_') + '_').join('');   /* v302 */
     saveFile(S.repTipo === 'dia' ? `Relatorio_Diario_${mdn}Qualidade_${S.repDay}.html` : S.repTipo === 'sem' ? `Relatorio_Semanal_${mdn}Qualidade_${S.repDay}.html` : S.repTipo === 'per' ? `Relatorio_${mdn}Qualidade_${S.repDe}_a_${S.repAte}.html` : `Relatorio_${mdn}Qualidade_${S.repMonth}.html`, new Blob([html], { type: 'text/html' }));
   }
 
@@ -29074,7 +29147,7 @@ ${trGuil(W, H, M, B)}
       if (a === 'print') { window.print(); return; }
       if (a === 'rep-print') { repPrint(); return; }
       if (a === 'rep-dl') { downloadReport(); return; }
-      if (a === 'rep-xls') { if (relModOk(S.repMod)) relExcelMod(); else relExcel(); return; }   /* v297 */
+      if (a === 'rep-xls') { if (relPesOk()) relExcelPes(); else if (relModOk(S.repMod)) relExcelMod(); else relExcel(); return; }   /* v297 */
       if (a === 'msg-cal') { const em = S.model.cfg.CAL_EMAILS || []; textModal('Alerta de calibração', calMsg(), em.length ? 'Destinatários em Configurações: <span class="mono">' + esc(em.join('; ')) + '</span>' : 'A lista “E-mails de aviso” em Configurações está vazia.'); return; }
       if (a && a.startsWith('rc-')) {
         const x0 = (k) => findRec('RNCC', k);
