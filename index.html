@@ -7004,7 +7004,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 304; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 307; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -17865,7 +17865,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const tipo = ['dia', 'sem', 'mes', 'per'].includes(S.repTipo) ? S.repTipo : 'mes';
     const seg = `<div class="seg" role="group" aria-label="Tipo de relatório" id="rep-tipo">${[['dia', 'Diário'], ['sem', 'Semanal'], ['mes', 'Mensal'], ['per', 'Período']].map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${tipo === k}">${l}</button>`).join('')}</div>`;
     const vePes = !!(DB.owner || DB.admin === true);
-    const btns = `${inFrame ? '' : '<button class="btn" type="button" data-act="rep-print">Imprimir</button>'}<button class="btn" type="button" data-act="rep-xls">Baixar Excel</button><button class="btn primary" type="button" data-act="rep-dl">Baixar relatório (.html)</button>`;
+    const btns = inFrame ? '' : '<button class="btn primary" type="button" data-act="rep-print">Imprimir</button>';   /* v305: só Imprimir (laranja); Baixar Excel e Baixar relatório saíram */
     const M = S.model, extDe = (a, b) => ({
       av: vis('av') ? M.av.filter((x) => inRange(x.data == null ? null : Math.floor(x.data), a, b)) : [],
       rir: vis('rir') && RI.ready ? riCards().filter((c) => c.st === 'f' && inRange(msDia(c.fin), a, b)) : [],
@@ -18292,14 +18292,22 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   /* dias úteis do faturamento até a conclusão (ou até hoje, para os pendentes) */
   const cqDias = (c) => (c.fat ? E.workdaysBetween(cqSer(c.fat), c.conc && c.conc.at ? cqSer(c.conc.at) : S.today, cqHol()) : 0);
   /* clientes críticos (Configurações › Clientes › Prioridade): prazo próprio, cartão em destaque e selo com a contagem do prazo */
-  const cqCrit = (c) => { const o = c && c.cli ? entResolve('cli', c.cli) : null; return !!(o && o.critico && !o.inativo); };
+  /* v307: a ficha do cliente do cartão: primeiro pelo CNPJ (o principal e os "Outros CNPJs" da ficha), depois pelo nome e apelidos */
+  const cqSoDig = (v) => String(v == null ? '' : v).replace(/\D/g, '');
+  const cqFicha = (c) => {
+    if (!c || !S.model) return null;
+    const d = cqSoDig(c.cnpj);
+    if (d.length >= 11) { const o = (S.model.cfg.CLI_INFO || []).find((f) => entCnpjs(f).some((v) => cqSoDig(v) === d)); if (o) return o; }
+    return c.cli ? entResolve('cli', c.cli) : null;
+  };
+  const cqCrit = (c) => { const o = cqFicha(c); return !!(o && o.critico && !o.inativo); };
   const cqPrazoDe = (c) => (cqCrit(c) ? cqCfg().prazoCrit : cqCfg().prazo);
   const cqFalta = (c) => (c.fat ? cqPrazoDe(c) - cqDias(c) : null);
   const cqNoPrazo = (c) => cqDias(c) <= cqPrazoDe(c);
   const temCrit = () => ((S.model && S.model.cfg.CLI_INFO) || []).some((o) => o.critico && !o.inativo);
   /* v155: cliente crítico com fita zebrada no topo do cartão (amarelo e preto; o cadastro do cliente pode trocar para branco e preto) */
   const CQ_ZEB = { amarelo: '#f2c21b', branco: '#e9edf0' };
-  const cqCritInfo = (c) => { const o = c && c.cli ? entResolve('cli', c.cli) : null; return o && o.critico && !o.inativo ? o : null; };
+  const cqCritInfo = (c) => { const o = cqFicha(c); return o && o.critico && !o.inativo ? o : null; };
   const CQ_CLI_PULA = ['ESTALEIRO', 'ESTALEIROS', 'CIA', 'CIA.', 'COMPANHIA', 'EMPRESA', 'GRUPO', 'INDUSTRIA', 'INDÚSTRIA', 'IND.', 'DE', 'DO', 'DA'];
   const cqCliCurto = (nome) => { const w = String(nome || '').toUpperCase().split(/\s+/).filter(Boolean); return (w.find((x) => !CQ_CLI_PULA.includes(x)) || w[0] || '').replace(/[.,]+$/, ''); };
   /* v156: crítico é vinho (como antes); só quem tem zebrado escolhido no cadastro (Jurong amarelo, Polar1 branco) ganha a fita */
@@ -18437,8 +18445,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     }
     if (hi < 0) throw new Error('Não achei as colunas "Número" e "Nota Fiscal". Exporte a lista de Venda de Produto do Omie (Excel ou Arquivo Texto CSV) com essas colunas (e "Sequencial", "Cliente", "Faturado em").');
     const col = (...names) => { for (const n of names) if (H[n] != null) return H[n]; return null; };
-    const C = { sit: col('situacao'), num: col('numero'), seq: col('sequencial'), nf: col('nota fiscal'), cli: col('cliente nome fantasia', 'cliente', 'cliente razao social'), et: col('etapa'), fat: col('faturado em'), prev: col('previsao de faturamento') };
-    const toMs = (v) => { if (v instanceof Date && !isNaN(v)) return v.getTime(); if (typeof v === 'number') return Math.round((v - 25569) * 86400000 + new Date().getTimezoneOffset() * 60000); const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(String(v || '')); return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)).getTime() : null; };
+    const C = { sit: col('situacao'), num: col('numero'), seq: col('sequencial'), nf: col('nota fiscal'), cli: col('cliente nome fantasia', 'cliente', 'cliente razao social'), et: col('etapa'), fat: col('faturado em'), prev: col('previsao de faturamento'), cnpj: col('cliente cnpjcpf', 'cnpjcpf', 'cliente cnpj', 'cnpj', 'cnpj cpf') };   /* v307: Cliente (CNPJ/CPF) */
+    const toMs = (v) => { if (v instanceof Date && !isNaN(v)) return v.getTime(); if (typeof v === 'number') return Math.round((v - 25569) * 86400000 + new Date().getTimezoneOffset() * 60000); const iso = /^\s*(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(String(v || '')); if (iso) return new Date(+iso[1], +iso[2] - 1, +iso[3], +(iso[4] || 0), +(iso[5] || 0), +(iso[6] || 0)).getTime();   /* v307: o CSV novo do Omie vem 2026-12-05T09:29:33 */
+      const m = /(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(String(v || '')); return m ? new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)).getTime() : null; };
     const out = []; let parteNoNum = false;
     rows.slice(hi + 1).forEach((r) => {
       if (!r) return;
@@ -18448,9 +18457,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       if (mb) parteNoNum = true;
       const seq = (C.seq != null ? (parseInt(cqDig(r[C.seq]), 10) || 0) : 0) || (mb ? (parseInt(mb[2], 10) || 0) : 0);
       const nfRaw = C.nf != null ? cqDig(r[C.nf]) : '';
-      out.push({ pv, seq, nf: nfRaw ? String(parseInt(nfRaw, 10)) : '', cli: C.cli != null ? String(r[C.cli] || '').trim() : '', sit: C.sit != null ? String(r[C.sit] || '').trim() : '', et: C.et != null ? String(r[C.et] || '').trim() : '', fat: C.fat != null ? toMs(r[C.fat]) : null, prev: C.prev != null ? toMs(r[C.prev]) : null });
+      out.push({ pv, seq, nf: nfRaw ? String(parseInt(nfRaw, 10)) : '', cli: C.cli != null ? String(r[C.cli] || '').trim() : '', sit: C.sit != null ? String(r[C.sit] || '').trim() : '', et: C.et != null ? String(r[C.et] || '').trim() : '', fat: C.fat != null ? toMs(r[C.fat]) : null, prev: C.prev != null ? toMs(r[C.prev]) : null, cnpj: C.cnpj != null ? String(r[C.cnpj] == null ? '' : r[C.cnpj]).replace(/\D/g, '') : '' });
     });
-    return { linhas: out, temSeq: C.seq != null || parteNoNum };
+    return { linhas: out, temSeq: C.seq != null || parteNoNum, temCnpj: C.cnpj != null };
   }
   /* Importação da lista do Omie.
      - Pedido faturado (com NF) e pedido a faturar (sem NF) entram na fila; o a faturar fica "Aguardando NF" (sem prazo e sem atraso).
@@ -18460,7 +18469,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function cqPlano(L) {
     const cf = cqCfg(), cards = cqCards(), seen = new Set(), usados = new Set();
     const efk = new Map(); cards.forEach((c) => { efk.set(c.k, c); efk.set(cqKey(c.pv, c.seq), c); });
-    const novos = [], rep = [], fora = {}, semCert = [], muda = [];
+    const novos = [], rep = [], fora = {}, semCert = [], muda = [], cnpjs = new Map();   /* v307: cartões que ganham o CNPJ do cliente */
     let auto = 0, aFat = 0, nfChegou = 0, concNF = 0;
     const cancelado = (o) => /cancel/i.test(String(o.sit || '') + ' ' + String(o.et || ''));
     const orcamento = (o) => /or[cç]amento/i.test(String(o.sit || '') + ' ' + String(o.et || ''));
@@ -18470,6 +18479,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       let c0 = efk.get(k) || null;
       /* 1ª parte faturada de um pedido que entrou a faturar (sem parte): usa o mesmo cartão */
       if (!c0 && o.seq && o.nf) { const cb = efk.get(cqKey(o.pv, 0)); if (cb && (cb.st === 'p' || cb.st === 'f') && !cb.nf && !cb.seq && !usados.has(cb.k)) c0 = cb; }
+      if (c0 && o.cnpj && o.cnpj.length >= 11 && c0.cnpj !== o.cnpj) cnpjs.set(c0.k, { c: c0, cnpj: o.cnpj });
       if (c0 && seen.has(c0.k)) { rep.push(o); return; }
       /* v55: certificado pronto aguardando NF — a NF chegou: conclui sozinho e a NF entra no certificado guardado */
       if (c0 && c0.st === 'f') {
@@ -18490,13 +18500,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const ck = E.key(o.cli);
       const sc = cf.semCert.find((n) => n && ck.includes(E.key(n)));
       const rg = cf.regras.find((r) => r.on !== false && r.cli && ck.includes(E.key(r.cli)));
-      const c = { pv: o.pv, seq: o.seq || 0, nf: o.nf || '', cli: o.cli, sit: o.sit, et: o.et, fat: o.nf ? o.fat || Date.now() : null, anf: o.nf ? null : true, imp: Date.now(), impBy: DB.me || null, st: 'p', _del: null, conc: null, pend: null, porEm: null, porNome: null };
+      const c = { pv: o.pv, seq: o.seq || 0, nf: o.nf || '', cli: o.cli, sit: o.sit, et: o.et, fat: o.nf ? o.fat || Date.now() : null, anf: o.nf ? null : true, imp: Date.now(), impBy: DB.me || null, st: 'p', _del: null, conc: null, pend: null, porEm: null, porNome: null, cnpj: o.cnpj && o.cnpj.length >= 11 ? o.cnpj : null };
       if (!o.nf) aFat++;
       if (sc) { c.st = 'n'; c.conc = { at: Date.now(), by: DB.me || null, em: cqMe(), nome: cqMeNome(), motivo: 'Cliente na lista de quem não precisa de certificado' }; semCert.push(c); }
       else if (rg && rg.em) { c.porEm = E.low(rg.em); c.porNome = rg.nome || rg.em; c.auto = true; auto++; }
       novos.push({ k, c });
     });
-    return { novos, rep, fora, semCert, auto, muda, aFat, nfChegou, concNF, pedidos: new Set(L.map((o) => o.pv)).size };
+    return { novos, rep, fora, semCert, auto, muda, aFat, nfChegou, concNF, cnpjs: Array.from(cnpjs.values()), pedidos: new Set(L.map((o) => o.pv)).size };
   }
   function cqImportar() {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx,.xls,.csv';
@@ -18513,13 +18523,14 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
           ${af ? `<div class="ok"><b>${NF.format(af)}</b><span>a faturar entram na fila<small>“Aguardando NF”: sem prazo até faturar</small></span></div>` : ''}
           <div class="rep"><b>${NF.format(P.rep.length)}</b><span>repetidos barrados<small>já estavam na Central</small></span></div>
           ${P.muda.length ? `<div class="ok"><b>${NF.format(P.muda.length)}</b><span>atualizados<small>pedidos da fila que mudaram no Omie${P.concNF ? ` · ${NF.format(P.concNF)} de Aguardando NF concluem sozinhos` : ''}</small></span></div>` : ''}
+          ${P.cnpjs.length ? `<div class="ok"><b>${NF.format(P.cnpjs.length)}</b><span>ganham o CNPJ do cliente<small>cartões que já estavam na Central</small></span></div>` : ''}
           ${P.semCert.length ? `<div><b>${NF.format(P.semCert.length)}</b><span>não precisam de certificado<small>vão direto para Concluídos</small></span></div>` : ''}
           ${foraTxt ? `<div class="off"><b>${NF.format(Object.values(P.fora).reduce((a, b) => a + b, 0))}</b><span>ficam de fora<small>orçamento ou cancelado · ${foraTxt}</small></span></div>` : ''}
         </div>
         ${R.temSeq ? '' : '<div class="warnbox">O arquivo não tem a coluna <b>Sequencial</b> (nem o número com a parte, ex.: 25940/1). Pedidos faturados em partes (25940/1, /2…) podem ser barrados como repetidos. No Omie, deixe a coluna Sequencial visível antes de exportar.</div>'}
         ${P.muda.length ? `<div class="twrap" style="max-height:180px;overflow:auto"><table class="t"><tbody>${P.muda.map((m) => `<tr><td class="mono nw">${esc(cqNum(m.c))}</td><td>${esc(m.txt)}</td></tr>`).join('')}</tbody></table></div>` : ''}
         <p class="muted" style="margin:0;font-size:12.5px">Repetido = mesmo pedido e mesma parte (ex.: 25940/9). Pedido a faturar entra em “A fazer” com o selo “Aguardando NF”; quando vier faturado num arquivo novo, a Central só acrescenta a NF (a 1ª parte faturada usa o mesmo cartão). Pedido com o certificado pronto na aba “Aguardando NF” conclui sozinho quando a NF chega. Orçamento e pedido cancelado não entram. Pedido da fila que o Omie mostrar cancelado ou com outra NF é atualizado.</p>
-        <div class="formfoot"><button class="btn" type="button" data-act="close">Cancelar</button><button class="btn primary" type="button" id="cq-imp-ok" ${P.novos.length + P.muda.length ? '' : 'disabled'}>${P.novos.length + P.muda.length ? `Gravar ${NF.format(P.novos.length)} novo(s)${P.muda.length ? ' e ' + NF.format(P.muda.length) + ' atualização(ões)' : ''}` : 'Nada novo para colocar'}</button></div>`);
+        <div class="formfoot"><button class="btn" type="button" data-act="close">Cancelar</button><button class="btn primary" type="button" id="cq-imp-ok" ${P.novos.length + P.muda.length + P.cnpjs.length ? '' : 'disabled'}>${P.novos.length + P.muda.length ? `Gravar ${NF.format(P.novos.length)} novo(s)${P.muda.length ? ' e ' + NF.format(P.muda.length) + ' atualização(ões)' : ''}` : P.cnpjs.length ? 'Gravar os CNPJs' : 'Nada novo para colocar'}</button></div>`);
       const ok = $('#cq-imp-ok'); if (!ok) return;
       ok.onclick = async () => {
         ok.disabled = true; ok.textContent = 'Gravando…';
@@ -18529,6 +18540,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
           P.novos.forEach(({ k, c }) => { const base = 'm-' + cqMes(c.fat || c.imp), cc = clean(c); prox[base] = prox[base] || bdPartes(CQF.docs, base); const d = prox[base](cc); (byDoc[d] = byDoc[d] || {})[k] = cc; });
           for (const d of Object.keys(byDoc)) await soldWrite('certq/' + d, { items: byDoc[d] });
           for (const m of P.muda) { await cqPatch(m.c, m.patch, 'Omie: ' + m.txt); if (m.depois) await m.depois(); }
+          { const g = {}; P.cnpjs.forEach(({ c, cnpj }) => { (g[c.doc] = g[c.doc] || {})[c.k] = { cnpj }; }); for (const d of Object.keys(g)) await soldWrite('certq/' + d, { items: g[d] }); }   /* v307 */
           logEntry('CERTQ', 'importacao', 'importado', `Lista do Omie: ${P.novos.length} pedido(s) novo(s), ${P.muda.length} atualizado(s), ${P.rep.length} repetido(s) barrado(s)`, null);
           closeLayer(); toast(`${NF.format(P.novos.length)} pedido(s) na Central${P.nfChegou ? ` · NF chegou em ${NF.format(P.nfChegou)}` : ''}${P.concNF ? ` · ${NF.format(P.concNF)} concluído(s) sozinho(s) (estavam em Aguardando NF)` : ''} · ${NF.format(P.rep.length)} repetido(s) barrado(s).`);
           S.cqSub = 'pend'; render();
