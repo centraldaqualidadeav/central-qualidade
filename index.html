@@ -7004,7 +7004,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 307; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 308; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -18203,6 +18203,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       regras: Array.isArray(c.regras) ? c.regras.filter((r) => r && r.cli) : [],
       semCert: Array.isArray(c.semCert) ? c.semCert.filter(Boolean) : [],
       dbCli: Array.isArray(c.dbCli) ? c.dbCli.filter(Boolean) : [],   /* v131: clientes que pedem Data Book (parte do nome) */
+      topo: Array.isArray(c.topo) ? c.topo.filter(Boolean) : ['JURONG', 'POLAR1'],   /* v308: clientes no topo da fila, nesta ordem (depois vêm os outros críticos) */
       prazo: typeof c.prazo === 'number' && c.prazo >= 0 ? c.prazo : 2,
       prazoCrit: typeof c.prazoCrit === 'number' && c.prazoCrit >= 0 ? c.prazoCrit : 1,
       motivos: Array.isArray(c.motivos) && c.motivos.length ? c.motivos : CQ_MOT.slice(),
@@ -18726,9 +18727,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const CR = new Map(L.map((c) => [c, cqCrit(c)]));
     if (flt === 'livres') L = L.filter((c) => !c.porEm); else if (flt === 'meus') L = L.filter(cqMine); else if (flt === 'crit') L = L.filter((c) => CR.get(c));
     if (qq) L = L.filter((c) => E.key([cqNum(c), c.nf, c.cli, c.porNome, c.pend && c.pend.oc, c.oc].join(' ')).includes(qq));
+    /* v308: ordem da fila: 1º os clientes do topo (Configurações › Certificados), na ordem da lista; depois os outros críticos (vinho); depois o resto */
+    const TP = cqCfg().topo.map((n) => E.key(n)).filter(Boolean), fi = new Map(L.map((c) => [c, cqFicha(c)]));
+    const camada = (c) => { const o = fi.get(c), nomes = [c.cli].concat(o ? [o.nome].concat(o.apelidos || []) : []).map((n) => E.key(n || '')); const i = TP.findIndex((t) => nomes.some((n) => n && n.includes(t))); return i >= 0 ? i : CR.get(c) ? TP.length : TP.length + 1; };
+    const CM = new Map(L.map((c) => [c, camada(c)]));
     /* vence primeiro: cada pedido com o seu prazo (o do crítico é menor, então ele sobe sozinho); sem NF vai para o fim; empate, o crítico na frente */
     const FZ = new Map(L.map((c) => { const f = cqFalta(c); return [c, f == null ? 9e9 : f]; }));
-    L.sort((a, b) => (b.pend ? 1 : 0) - (a.pend ? 1 : 0) || FZ.get(a) - FZ.get(b) || (CR.get(b) ? 1 : 0) - (CR.get(a) ? 1 : 0) || (a.fat || 9e15) - (b.fat || 9e15) || cmp(a.pv, b.pv) || (a.seq || 0) - (b.seq || 0));
+    L.sort((a, b) => (b.pend ? 1 : 0) - (a.pend ? 1 : 0) || CM.get(a) - CM.get(b) || FZ.get(a) - FZ.get(b) || (CR.get(b) ? 1 : 0) - (CR.get(a) ? 1 : 0) || (a.fat || 9e15) - (b.fat || 9e15) || cmp(a.pv, b.pv) || (a.seq || 0) - (b.seq || 0));
     return L;
   }
   function cqPendHTML(pend, soPend, nfMode, critMode) {
@@ -19599,6 +19604,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         <div class="twrap"><table class="t" id="cq-rg"><thead><tr><th>Cliente (contém)</th><th>Vai para</th><th>Ativa</th><th></th></tr></thead><tbody>
         ${cf.regras.map((r, i) => `<tr data-i="${i}"><td><input class="inp" data-cqr="cli" value="${esc(r.cli)}" ${dis}></td><td>${opSel(r.em)}</td><td><input type="checkbox" data-cqr="on" ${r.on !== false ? 'checked' : ''} ${dis}></td><td>${ro ? '' : '<button type="button" class="btn small ghost" data-cqrdel="1">Tirar</button>'}</td></tr>`).join('') || '<tr class="none"><td colspan="4" class="muted">Nenhuma regra ainda.</td></tr>'}
         </tbody></table></div>${ro ? '' : `<button class="btn small" type="button" id="cq-rgadd">+ Nova regra</button><datalist id="cq-clis">${clis.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`}</div>
+      <div class="cfgitem"><b>Clientes no topo da fila</b><span class="use">Um por linha (parte do nome), na ordem: o 1º fica no topo, o 2º logo abaixo… Depois vêm os outros clientes críticos (vinho) e por último o resto. Dentro de cada grupo, o que vence primeiro em cima.</span><textarea id="cq-topo" spellcheck="false" ${dis}>${esc(cf.topo.join('\n'))}</textarea></div>
       <div class="cfgitem"><b>Clientes que não precisam de certificado</b><span class="use">Um por linha (parte do nome). Entram direto em Concluídos como "Não precisa", sem passar pela fila.</span><textarea id="cq-sc" spellcheck="false" ${dis}>${esc(cf.semCert.join('\n'))}</textarea></div>
       <div class="cfgitem"><b>Clientes que pedem Data Book</b><span class="use">Um por linha (parte do nome). Os certificados desses clientes sem Data Book salvo entram na "Fila de Data Book" do Painel (Desempenho por operador).</span><textarea id="cq-dbc" spellcheck="false" ${dis}>${esc(cf.dbCli.join('\n'))}</textarea></div>
       <div class="cfgitem"><b>Prazo</b><span class="use">Dias úteis depois do faturamento para o pedido contar como atrasado (só nos indicadores e para os administradores).</span><input class="inp" id="cq-pz" type="number" min="0" step="1" value="${cf.prazo}" style="width:110px" ${dis}></div>
@@ -19658,7 +19664,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const rows = () => $$('#cq-rg tbody tr[data-i]').map((tr) => { const em = tr.querySelector('[data-cqr="em"]').value, o = ops.find((x) => E.low(x.em) === E.low(em)); return { cli: tr.querySelector('[data-cqr="cli"]').value.trim(), em: em || null, nome: o ? o.nome || o.em : null, on: tr.querySelector('[data-cqr="on"]').checked }; }).filter((r) => r.cli);
     const save = async (opsNew) => {
       const b = $('#cq-cfgsave'); if (b) { b.disabled = true; b.textContent = 'Gravando…'; }
-      const o = { regras: rows().map(clean), semCert: lines('cq-sc'), dbCli: lines('cq-dbc'), prazo: Math.max(0, parseInt($('#cq-pz').value, 10) || 0), prazoCrit: Math.max(0, parseInt($('#cq-pzc').value, 10) || 0), motivos: lines('cq-mt').length ? lines('cq-mt') : CQ_MOT.slice(), ops: (opsNew || ops).map(clean) };
+      const o = { regras: rows().map(clean), semCert: lines('cq-sc'), dbCli: lines('cq-dbc'), topo: lines('cq-topo'), prazo: Math.max(0, parseInt($('#cq-pz').value, 10) || 0), prazoCrit: Math.max(0, parseInt($('#cq-pzc').value, 10) || 0), motivos: lines('cq-mt').length ? lines('cq-mt') : CQ_MOT.slice(), ops: (opsNew || ops).map(clean) };
       try { await DB.db.doc('cfg/main').update({ certq: o }); logEntry('GERAL', 'cfg', 'alterado', 'Regras dos certificados', null); toast('Regras dos certificados gravadas.'); setTimeout(render, 300); }
       catch (err) { cqErr(err); if (b) { b.disabled = false; b.textContent = 'Salvar regras dos certificados'; } }
     };
