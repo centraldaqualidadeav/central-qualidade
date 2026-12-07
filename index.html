@@ -1190,7 +1190,9 @@ table.t tbody tr.pend td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 .relrt td:nth-child(2), .relrt th:nth-child(2) { width: auto; }
 .reldet .rsec { margin-top: 6px; } .reldet .rsec h3 { font-size: 15px; } .relvaz { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); } .relvaz b { color: var(--ink-2); }
 #report > .relc { margin-bottom: 14px; }
-.relrit .relsvg { max-height: 250px; }   /* v304 */
+.relrit .relsvg { max-height: 250px; }
+.rimsd { display: grid; gap: 8px; border: 1px solid var(--warn, #d97706); border-radius: 10px; padding: 12px; background: color-mix(in srgb, var(--warn, #d97706) 8%, transparent); } .rimsd small { color: var(--ink-3); } .rimsd .ms-cs { margin: 0; }   /* v310 */
+.rimfesc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 4px; } .rimfesc .btn { min-height: 64px; font-size: 15px; justify-content: center; }   /* v309 */   /* v304 */
 .relmods { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }   /* v302: módulos do relatório */
 .relmc { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); border-radius: 18px; padding: 7px 13px; font: 600 13px var(--f-body); cursor: pointer; min-height: 36px; }
 .relmc i { font: 600 11px var(--f-mono); font-style: normal; background: var(--sunken); border-radius: 9px; padding: 1px 6px; }
@@ -7004,7 +7006,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 308; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 310; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -20427,6 +20429,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (/\b(tubo|tube|pipe)\b/.test(t)) return 'tubo';
     return '';
   }
+  const RI_SDM_SUG = ['Sem cota no pedido · só conferência visual', 'Medido em outro lote do mesmo material', 'Sem instrumento para esta medida', 'Não se aplica a este material'];   /* v310 */
   function riMedidaNova(sec, padrao) {
     const ed = RI.ed; if (!ed || ed.ro) return; const rel = ed.rel;
     const lotId = (k) => ((findRec('AV', k) || {}).id || (rel.ids || [])[rel.lotes.indexOf(k)] || k);
@@ -20446,15 +20449,26 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <div class="ms-sep">Todas as medidas</div>
       ${RI_MGR.map(([g, ins, L]) => `<div class="ms-g"><div class="ms-h"><b>${esc(g)}</b><small>${esc(ins)}</small></div><div class="ms-cs">${L.map((n) => chip(n)).join('')}</div></div>`).join('')}
       <label class="field"><span>Outra medida</span><input id="rim-n" autocomplete="off" placeholder="digite o nome, ex.: Ø do anel de vedação"></label>
-      ${rel.lotes.length > 1 ? `<div class="field"><span>Lotes que levam estas medidas</span>${rel.lotes.some(pelaNorma) ? '<small class="muted" style="margin:-2px 0 2px">Os lotes já medidos pela norma vêm desmarcados.</small>' : ''}<div class="rimls">${rel.lotes.map((k) => `<label class="check"><input type="checkbox" class="rim-l" value="${esc(k)}" ${pelaNorma(k) ? '' : 'checked'}> <span class="mono">${esc(lotId(k))}</span></label>`).join('')}</div></div>` : ''}
+      ${rel.lotes.length > 1 ? `<div class="field"><span>Lotes que levam estas medidas</span>${rel.lotes.some(pelaNorma) ? '<small class="muted" style="margin:-2px 0 2px">Os lotes já medidos pela norma vêm desmarcados.</small>' : ''}<div class="rimls">${rel.lotes.map((k) => `<label class="check"><input type="checkbox" class="rim-l" value="${esc(k)}" ${pelaNorma(k) ? '' : 'checked'}> <span class="mono">${esc(lotId(k))}</span></label>`).join('')}</div></div>
+      <div class="rimsd" id="rim-sd" hidden><b>Por que <span id="rim-sdl"></span> não <span id="rim-sdv">leva</span> medida?</b><small>O motivo vale para todos os lotes desmarcados e entra como “Sem medição dimensional” de cada um.</small><div class="ms-cs">${RI_SDM_SUG.map((t) => `<button type="button" class="ms-c" data-sdm="${esc(t)}">${esc(t)}</button>`).join('')}</div><input class="inp" id="rim-sdm" autocomplete="off" placeholder="motivo (obrigatório): toque numa sugestão ou escreva"></div>` : ''}
       <div class="formfoot"><span class="ms-n" id="rim-q"></span><button class="btn" type="button" data-act="close">Cancelar</button><button class="btn primary" type="button" id="rim-ok">Adicionar</button></div></div>`);
     const md = $('#layer .modal'); if (md) md.classList.add('wide', 'msmodal');
     const nomes = () => { const o = Array.from(sel), t = ($('#rim-n').value || '').trim(); if (t && !o.some((n) => E.key(n) === E.key(t))) o.push(t); return o; };
     const conta = () => { const n = nomes().length; $('#rim-q').textContent = n ? `${n} ${n === 1 ? 'medida escolhida' : 'medidas escolhidas'}` : 'Escolha uma ou mais medidas'; $('#rim-ok').textContent = n > 1 ? `Adicionar ${n} medidas` : 'Adicionar medida'; $('#rim-ok').disabled = !n; };
     $$('#layer [data-ms]').forEach((b) => { b.onclick = () => { const n = b.dataset.ms; if (sel.has(n)) sel.delete(n); else sel.add(n); $$('#layer [data-ms]').forEach((c) => c.classList.toggle('on', sel.has(c.dataset.ms))); conta(); }; });
     $('#rim-n').oninput = conta; conta();
+    /* v310: lote desmarcado que ainda não tem verificação dimensional (norma, medida respondida ou "sem medição") pede o motivo na hora */
+    const verif = (k) => { const o = (rel.lotRes || {})[k] || {}; if (o.semDim && String(o.semDimMot || '').trim()) return true; if (pelaNorma(k) || rnzRes(rel, k)) return true; return rel.itens.some((it) => { if (!it.med || it.esc === 'nf') return false; const a = riAns(rel, it, k); return !!a.r && a.r !== 'NA'; }); };
+    const semMed = () => ($$('.rim-l').length ? $$('.rim-l').filter((c) => !c.checked).map((c) => c.value).filter((k) => !verif(k)) : []);
+    const sdAtu = () => { const bx = $('#rim-sd'); if (!bx) return; const L0 = semMed(); bx.hidden = !L0.length; if (L0.length) { $('#rim-sdl').textContent = L0.length === 1 ? 'o lote ' + lotId(L0[0]) : L0.length + ' lotes (' + L0.map(lotId).join(', ') + ')'; $('#rim-sdv').textContent = L0.length === 1 ? 'leva' : 'levam'; } };
+    $$('.rim-l').forEach((c) => { c.onchange = sdAtu; }); sdAtu();
+    $$('#layer [data-sdm]').forEach((b) => { b.onclick = () => { const i = $('#rim-sdm'); i.value = b.dataset.sdm; i.classList.remove('obr'); $$('#layer [data-sdm]').forEach((c) => c.classList.toggle('on', c === b)); }; });
+    { const i = $('#rim-sdm'); if (i) i.oninput = () => { i.classList.remove('obr'); $$('#layer [data-sdm]').forEach((c) => c.classList.toggle('on', c.dataset.sdm === i.value)); }; }
     $('#rim-ok').onclick = () => {
       const L = nomes().filter((n) => !ja(n)); if (!L.length) { toast('Escolha uma medida que ainda não esteja no RIR.', true); return; }
+      const sdL = semMed(), sdM = String(($('#rim-sdm') || {}).value || '').trim();
+      if (sdL.length && !sdM) { const i = $('#rim-sdm'); if (i) { i.classList.add('obr'); i.focus(); } toast('Escreva por que os lotes desmarcados não levam medida.', true); return; }
+      if (sdL.length) { rel.lotRes = rel.lotRes || {}; sdL.forEach((k) => { rel.lotRes[k] = Object.assign({}, rel.lotRes[k] || {}, { semDim: true, semDimMot: sdM }); }); }
       const marc = $$('.rim-l').length ? $$('.rim-l').filter((c) => c.checked).map((c) => c.value) : rel.lotes.slice();
       if (!marc.length) { toast('Marque pelo menos um lote.', true); return; }
       let pos = -1; rel.itens.forEach((o, i) => { if (o.sec === sec) pos = i; });
@@ -21954,7 +21968,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const side = `<aside class="rdside"><div class="rdmz"><button type="button" class="btn small" data-act="rd-mini" title="Minimizar o painel">Minimizar ›</button></div>
       ${card('res', 'Resultado por lote', resHTML)}
       ${card('ins', 'Instrumentos', `<div class="rils" id="ri-ins">${insHTML}</div>`)}
-      ${card('fot', 'Fotos', `<div class="rphs" id="ri-fotos"><span class="muted">${nF ? 'Carregando fotos…' : 'Sem fotos.'}</span></div>${ro ? '' : '<div class="formfoot"><button class="btn small" type="button" data-act="ri-fadd">Tirar ou escolher fotos</button></div>'}`, nF ? `<em>${nF}</em>` : '')}
+      ${card('fot', 'Fotos', `<div class="rphs" id="ri-fotos"><span class="muted">${nF ? 'Carregando fotos…' : 'Sem fotos.'}</span></div>${ro ? '' : '<div class="formfoot"><button class="btn small" type="button" data-act="ri-fadd">📷 Tirar foto</button><button class="btn small" type="button" data-act="ri-fgal">🖼 Escolher da galeria</button></div>'}`, nF ? `<em>${nF}</em>` : '')}
       ${ro ? '' : card('falta', 'Falta para concluir', falta.length ? `<ul class="rdpd">${falta.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : '<p class="rdok">✓ Tudo respondido. Pode concluir.</p>')}
       ${card('obs', 'Observações', `<textarea class="inp" id="ri-obs"${dis} placeholder="${ro ? 'sem observações' : 'opcional'}">${esc(rel.obs || '')}</textarea>`)}
       ${fin ? `<div class="rdsig"><i>✓</i><div><span>Assinatura eletrônica${rel.numero ? ' · ' + esc(rel.numero) : ''}</span><b>${esc((rel.assin && rel.assin.nome) || rel.inspetor || rel.nome || '')}</b><small>${rel.assin && rel.assin.at ? `assinado em ${esc(dmy(rel.assin.at))} às ${esc(hhmm(rel.assin.at))}` : rel.fin ? `concluído em ${esc(dmy(rel.fin))} às ${esc(hhmm(rel.fin))}` : 'RIR concluído'}</small></div></div>`
@@ -21967,7 +21981,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       : ro   /* v280: só olhando: sem rascunho e sem concluir; RIR concluído imprime (só na Central) */
       ? `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo" id="rie-ro"><i></i>${fin ? 'concluído' : 'só olhando'}</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button>${fin && S.view !== 'rirtab' ? '<button class="btn big" type="button" data-act="ri-print">Imprimir</button>' : ''}`
       : `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button><button class="btn big" type="button" data-act="ri-print">Imprimir</button><button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`;
-    return `<div class="tbw rirt rdesk${ro ? ' rdro' : ''}">${tbHead('Recebimento · RIR', ['NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb rdb"><div class="rdx0" id="rix"><input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden>${head}<div class="rdgrid"><div class="rdmain">${tabela}</div>${side}</div></div></div><div class="tbf">${foot}</div></div>`;
+    return `<div class="tbw rirt rdesk${ro ? ' rdro' : ''}">${tbHead('Recebimento · RIR', ['NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb rdb"><div class="rdx0" id="rix"><input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden><input type="file" id="ri-foto-g" accept="image/*" multiple hidden>${head}<div class="rdgrid"><div class="rdmain">${tabela}</div>${side}</div></div></div><div class="tbf">${foot}</div></div>`;
   }
   function riTabHTML(o) { return riDeskHTML(o); }   /* v280: a tela antiga do tablet saiu; o RIR tem uma tela só */
 
@@ -22052,7 +22066,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const t = e.target, r = RI.ed && RI.ed.rel; if (!r || RI.ed.ro) return;
       if (t.id === 'ri-insadd' && t.value) { const x = rfInstr().find((y) => y.id === t.value); if (x && !(r.ins || []).some((y) => y.id === x.id)) { r.ins = (r.ins || []).concat([{ id: x.id, codigo: x.codigo, desc: x.desc, val: x.val }]); riAgendar(); riRender(); } }
       if (t.dataset && t.dataset.ricor) { if (!t.value.trim()) riRender(); return; }   /* v74: apagou a corrida: o aviso volta */
-      if (t.id === 'ri-foto') { const fs = Array.from(t.files || []), alvo = RI.fotoAlvo; t.value = ''; RI.fotoAlvo = null; if (fs.length) riFotosAdd(fs, alvo); }
+      if (t.id === 'ri-foto' || t.id === 'ri-foto-g') { const fs = Array.from(t.files || []), alvo = RI.fotoAlvo; t.value = ''; RI.fotoAlvo = null; if (fs.length) riFotosAdd(fs, alvo); }
       if (t.dataset.riv || t.dataset.rio || t.dataset.rimot) riFaltaSync();
       if (t.closest && t.closest('[data-rtlot]') && (t.tagName === 'SELECT' || t.type === 'date')) { const k = t.closest('[data-rtlot]').dataset.rtlot, f = 'setor'; if (!/-setor$/.test(t.id)) return; r.lotRes = r.lotRes || {}; const lr = r.lotRes[k] = Object.assign({}, r.lotRes[k] || {}); lr.rt = Object.assign({}, lr.rt || {}, { [f]: t.value }); riAgendar(); riFaltaSync(); }   /* v161 */
       if (t.dataset.riv && t.value.trim()) insFaixaConf(r, t.value, () => { riAgendar(); riRender(); });   /* v63 */
@@ -22115,13 +22129,17 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     $$('.rgmf.tem').forEach((b) => { const L = ed.fotos.filter((f) => f.med === b.dataset.key && f.sc === b.dataset.sc); if (L.length) b.style.backgroundImage = `url("${L[L.length - 1].img}")`; });
   }
   function riMfCamera(it, sc) { RI.fotoAlvo = { it, sc }; const i = $('#ri-foto'); if (i) i.click(); }
+  function riMfGaleria(it, sc) { RI.fotoAlvo = it ? { it, sc } : null; const i = $('#ri-foto-g'); if (i) i.click(); }   /* v309: fotos que já estão no celular */
   async function riMfAbrir(itId, sc) {
     const ed = RI.ed; if (!ed) return; const rel = ed.rel, it = (rel.itens || []).find((o) => o.id === itId); if (!it) return;
-    if (!riMfN(rel, itId, sc) && !ed.ro) { riMfCamera(itId, sc); return; }
+    if (!riMfN(rel, itId, sc) && !ed.ro) {   /* v309: sem foto ainda: câmera ou galeria */
+      openModal(`${it.t} · ${riLotId(rel, sc)}`, `<p class="muted" style="margin:0">Foto desta medida:</p><div class="rimfesc"><button class="btn primary" type="button" data-act="ri-mfoto2" data-key="${esc(itId)}" data-sc="${esc(sc)}">📷 Tirar foto</button><button class="btn" type="button" data-act="ri-mfgal" data-key="${esc(itId)}" data-sc="${esc(sc)}">🖼 Escolher da galeria</button></div><div class="formfoot"><button class="btn" type="button" data-act="close">Cancelar</button></div>`);
+      return;
+    }
     if (!ed.fotos) { try { ed.fotos = await riFotosLoad(ed); } catch (e) { toast('Sem internet: as fotos não abriram.', true); return; } }
     const L = ed.fotos.filter((f) => f.med === itId && f.sc === sc);
     openModal(`${it.t} · ${riLotId(rel, sc)}`, `<div class="rphs">${L.map((f) => `<figure><a href="${f.img}" target="_blank" rel="noopener"><img src="${f.img}" alt=""></a><figcaption>${esc(riFotoLeg(rel, f))}</figcaption>${ed.ro ? '' : `<button class="btn small ghost" type="button" data-act="ri-fdel" data-key="${esc(f.id)}">Excluir</button>`}</figure>`).join('') || '<span class="muted">Sem fotos.</span>'}</div>
-      <div class="formfoot">${ed.ro ? '' : `<button class="btn primary" type="button" data-act="ri-mfoto2" data-key="${esc(itId)}" data-sc="${esc(sc)}">Tirar outra foto</button>`}<button class="btn" type="button" data-act="close">Fechar</button></div>`);
+      <div class="formfoot">${ed.ro ? '' : `<button class="btn primary" type="button" data-act="ri-mfoto2" data-key="${esc(itId)}" data-sc="${esc(sc)}">📷 Tirar outra foto</button><button class="btn" type="button" data-act="ri-mfgal" data-key="${esc(itId)}" data-sc="${esc(sc)}">🖼 Da galeria</button>`}<button class="btn" type="button" data-act="close">Fechar</button></div>`);
   }
   async function riFotosAdd(files, alvo) {
     const ed = RI.ed; if (!ed || ed.ro) return;
@@ -22270,6 +22288,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'ri-fadd') { RI.fotoAlvo = null; const i = $('#ri-foto'); if (i) i.click(); return true; }
     if (a === 'ri-mfoto') { riMfAbrir(key, el.dataset.sc); return true; }   /* v73 */
     if (a === 'ri-mfoto2') { closeLayer(); riMfCamera(key, el.dataset.sc); return true; }
+    if (a === 'ri-mfgal') { closeLayer(); riMfGaleria(key, el.dataset.sc); return true; }   /* v309 */
+    if (a === 'ri-fgal') { riMfGaleria(null); return true; }
     if (a === 'ri-rpfoto') { riMfCamera(key, el.dataset.sc); return true; }   /* v75: foto do RP já sai com o item e o lote */
     if (a === 'ri-rped') { RI.rpEd = key; riRender(); const [k1, s1] = String(key).split('|'); setTimeout(() => { const i = $(`[data-rio="${k1}"][data-sc="${s1}"]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 30); return true; }
     if (a === 'ri-fdel') { confirmBox('Excluir foto', 'A foto sai deste RIR.', 'Excluir', async () => { try { const fx = (ed.fotos || []).find((f) => f.id === key); if (ed.corr && fx && fx._src === 'o') rel.cfDel = uniq((rel.cfDel || []).concat([key])); else await FT.del('rirf', riFotoKey(ed), key); if (ed.corr && fx && fx._src === 'c') rel.cfNovas = Math.max(0, (rel.cfNovas || 1) - 1);   /* v295 */ ed.fotos = null; if (fx && fx.med) { const k = fx.med + '|' + fx.sc; rel.fotMed = Object.assign({}, rel.fotMed || {}, { [k]: Math.max(0, ((rel.fotMed || {})[k] || 1) - 1) }); } rel.nFotos = Math.max(0, (rel.nFotos || 1) - 1); await riGravar(); riRender(); } catch (e) { toast('Não foi possível excluir.', true); } }, true); return true; }
