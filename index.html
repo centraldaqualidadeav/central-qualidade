@@ -906,6 +906,7 @@ body.cq-wp .vhead h1 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0
 .rifx button[aria-pressed="true"] { background: color-mix(in srgb, var(--rir) 22%, transparent); color: var(--ink); font-weight: 600; }
 .rifx button[aria-pressed="true"] i { color: var(--ink-2); }
 @media (min-width: 1760px) { .rifb { grid-template-columns: minmax(0, 1fr) 640px 210px 250px; } .rifb .rifx { grid-column: 2; grid-row: 1; } .rifb #ri-fi { grid-column: 3; } .rifb #ri-ff { grid-column: 4; } }
+@media (min-width: 1760px) { .rifb.has-tg .rifx { grid-column: 1 / -1; grid-row: 2; } .rifb.has-tg #ri-fi, .rifb.has-tg #ri-ff { grid-column: auto; } }   /* v311: com o filtro de Tag, os 5 botões ficam na 2ª linha (na tela larga eles iam para uma coluna de 190px e encavalavam) */
 @media (max-width: 1180px) { .rifb { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 860px) { .rifb { position: static; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .rifb #ri-q { grid-column: 1 / -1; } .rifb .rifx { grid-row: 3; overflow-x: auto; grid-template-columns: repeat(5, minmax(96px, 1fr)); } }
 @media (max-width: 520px) { .rifb { grid-template-columns: minmax(0, 1fr); } }
@@ -1191,6 +1192,7 @@ table.t tbody tr.pend td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 .reldet .rsec { margin-top: 6px; } .reldet .rsec h3 { font-size: 15px; } .relvaz { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); } .relvaz b { color: var(--ink-2); }
 #report > .relc { margin-bottom: 14px; }
 .relrit .relsvg { max-height: 250px; }
+.irlls { display: grid; gap: 4px; max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 8px; } .irlls .check { display: flex; gap: 8px; align-items: center; } .irlls .isst { margin-left: auto; font: 600 11px var(--f-body); padding: 1px 7px; border-radius: 8px; } .isst.ok { background: #e3f1e8; color: #1d7446; } .isst.w { background: #fdf0dc; color: #9a5b00; } .isst.r { background: #f9e3e1; color: #b3261e; } .isst.i { background: #e6eefb; color: #2c5aa0; }   /* v312 */
 .rimsd { display: grid; gap: 8px; border: 1px solid var(--warn, #d97706); border-radius: 10px; padding: 12px; background: color-mix(in srgb, var(--warn, #d97706) 8%, transparent); } .rimsd small { color: var(--ink-3); } .rimsd .ms-cs { margin: 0; }   /* v310 */
 .rimfesc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 4px; } .rimfesc .btn { min-height: 64px; font-size: 15px; justify-content: center; }   /* v309 */   /* v304 */
 .relmods { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }   /* v302: módulos do relatório */
@@ -7006,7 +7008,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 310; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 312; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -8993,6 +8995,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
         + (x.status !== 'DESCARTADO' ? bt('ins-etq', 'Etiqueta QR') : '')
         + bt('ins-cert', ic.certUrl ? 'Enviar novo certificado' : 'Enviar certificado')
         + editBtn + (x.status !== 'DESCARTADO' ? bt('ins-baixa', 'Dar baixa') : '') + bt('ins-foto', 'Fotos e estado') + (tuVivo(x) ? bt('tu-ver', 'Termo de uso') + (tuEmp(x) ? bt('tu-volta', 'Registrar volta') : bt('tu-emp', 'Emprestar')) : '') : '';
+      if (!inFrame && x.status !== 'DESCARTADO') acts += bt('ins-cli', 'Ficha para cliente');   /* v312 */
       extra += eqFichaHTML(x);
       if (tuVivo(x) || tuLista(x).length) extra += tuFichaHTML(x);   /* v215 */
       S.insHist = insHistHTML(x);
@@ -13468,6 +13471,108 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     }
     return /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, add + '</body>') : html + add;
   }
+  /* ================= v312: relatório de instrumentos para o cliente =================
+     Relação dos instrumentos com a situação da calibração e/ou a ficha de cada instrumento (identificação, última calibração,
+     histórico, verificação intermediária). Sai em PDF com o cabeçalho padrão. Não sai: custos, observações internas, quem lançou, fora de uso e descartados. */
+  const INSR_FORA = ['FORA DE USO', 'DESCARTADO'];
+  const insrSt = (x) => { const m = INS_ST.find((o) => o[0] === x.status); const tom = !m ? 'i' : m[1] === 'ok' ? 'ok' : m[1] === 'warn' ? 'w' : m[1] === 'crit' ? 'r' : 'i'; let t = m ? m[3] : (x.status || '—'); if (x.status === 'VENCE EM BREVE' && x.dias != null) t = `Vence em ${x.dias} dia${x.dias === 1 ? '' : 's'}`; if (x.status === 'CONFORME') t = 'Em dia'; return `<span class="isst ${tom}">${esc(t)}</span>`; };
+  const insrN = (v) => (v == null || v === '' ? '—' : fNum(v));
+  const insrFreq = (x) => (x.freq ? `${NF.format(x.freq)} ${x.freq === 1 ? 'mês' : 'meses'}` : '—');
+  function insrCals(x) {   /* calibrações do instrumento, a mais nova primeiro (histórico + a do cadastro, sem repetir a data) */
+    const L = insHistAll().filter((h) => h.codigo === x.codigo && h.t === 'cal').map((h) => ({ d: h.d, cert: h.cert, lab: h.lab, erro: h.erro, inc: h.inc, ema: h.ema }));
+    if (x.dataCal != null && !L.some((h) => h.d === x.dataCal)) L.push({ d: x.dataCal, cert: x.cert, lab: x.lab, erro: typeof x.resCal === 'number' ? x.resCal : null, inc: x.incert, ema: x.ema });
+    return L.sort((a, b) => (b.d || 0) - (a.d || 0));
+  }
+  function insrFichaHTML(x, foto, comTitulo) {
+    const cs = insrCals(x), u = cs[0] || {}, res = insCalc(u.erro, u.inc, u.ema != null ? u.ema : x.ema), ema = u.ema != null ? u.ema : x.ema;
+    const ver = insHistAll().filter((h) => h.codigo === x.codigo && h.t === 'ver').slice(0, 4);
+    const dl = (l, v) => `<div><span>${esc(l)}</span><b>${v}</b></div>`;
+    const soma = u.erro != null ? Math.abs(u.erro) + Math.abs(u.inc || 0) : null, pc = soma != null && ema ? Math.min(100, (soma / ema) * 100) : null;
+    const resTxt = { APROVADO: ['ok', 'Aprovado'], REPROVADO: ['r', 'Reprovado'], 'AGUARDANDO ANÁLISE': ['w', 'Aguardando análise'], 'SEM CRITÉRIO': ['w', 'Sem critério (EMA)'] }[res] || ['i', '—'];
+    return `<div class="relc relkeep isfi"${comTitulo ? ' data-pg="nova"' : ''}>${comTitulo ? `<div class="isfit"><span>Ficha do instrumento de medição</span><b>${esc(x.codigo)} · ${esc(x.desc || '')}</b></div>` : ''}
+      <h3>Identificação</h3><div class="isg2"><div class="isfoto">${foto ? `<img src="${foto}" alt="">` : '<span>sem foto no cadastro</span>'}</div><div class="isdl">
+        ${dl('Código', `<span class="mono">${esc(x.codigo)}</span>`)}${dl('Situação', insrSt(x))}${dl('Instrumento', esc(x.desc || '—'))}${dl('Tipo', esc(x.tipo || '—'))}
+        ${dl('Marca', esc(x.marca || '—'))}${dl('Nº de série', esc(x.serie || '—'))}${dl('Faixa', esc(x.faixa || '—'))}${dl('Resolução', esc(x.resol || '—'))}
+        ${dl('Setor / local', esc([x.depto, x.local].filter(Boolean).join(' · ') || '—'))}${dl('Frequência', insrFreq(x))}</div></div>
+      <h3>Última calibração<small>critério: |erro| + incerteza ≤ EMA</small></h3>
+      ${u.d != null ? `<div class="isbig"><div><span>Calibrado em</span><b>${fD(u.d)}</b></div><div><span>Válido até</span><b>${x.validade != null ? fD(x.validade) : '—'}</b></div><div><span>Certificado</span><b>${esc(u.cert || '—')}</b></div><div><span>Laboratório</span><b>${esc(u.lab || '—')}</b></div></div>
+      <div class="isbig"><div><span>Maior erro</span><b>${u.erro == null ? '—' : (u.erro > 0 ? '+' : '') + fNum(u.erro)}</b></div><div><span>Incerteza (U)</span><b>${u.inc == null ? '—' : '±' + fNum(u.inc)}</b></div><div><span>EMA (critério)</span><b>${ema == null ? '—' : '±' + fNum(ema)}</b></div><div><span>Resultado</span><b class="${resTxt[0]}">${resTxt[1]}</b></div></div>
+      ${pc != null ? `<div class="iscrit"><span>|erro| + U = ${fNum(Math.round(soma * 10000) / 10000)}</span><div class="isbar"><i style="width:${pc.toFixed(1)}%"></i><u></u></div><span>EMA ${fNum(ema)}</span></div>` : ''}` : '<p class="muted">Ainda sem calibração registrada.</p>'}
+      ${cs.length > 1 ? `<h3>Histórico de calibrações</h3><table class="ist"><thead><tr><th>Data</th><th>Certificado</th><th>Laboratório</th><th>Maior erro</th><th>Incerteza</th><th>Resultado</th></tr></thead><tbody>${cs.slice(0, 8).map((h) => { const r = insCalc(h.erro, h.inc, h.ema != null ? h.ema : x.ema); return `<tr><td>${fD(h.d)}</td><td class="mono">${esc(h.cert || '—')}</td><td>${esc(h.lab || '—')}</td><td class="mono">${h.erro == null ? '—' : (h.erro > 0 ? '+' : '') + fNum(h.erro)}</td><td class="mono">${h.inc == null ? '—' : '±' + fNum(h.inc)}</td><td>${r === 'APROVADO' ? '<span class="isst ok">Aprovado</span>' : r === 'REPROVADO' ? '<span class="isst r">Reprovado</span>' : '<span class="isst w">—</span>'}</td></tr>`; }).join('')}</tbody></table>` : ''}
+      ${ver.length ? `<h3>Verificação intermediária</h3><table class="ist"><thead><tr><th>Data</th><th>Como</th><th>Resultado</th></tr></thead><tbody>${ver.map((h) => `<tr><td>${fD(h.d)}</td><td>${esc(h.padrao ? 'padrão: ' + h.padrao : '—')}</td><td>${h.ok === 'NOK' ? '<span class="isst r">Não conforme</span>' : '<span class="isst ok">Conforme</span>'}</td></tr>`).join('')}</tbody></table>` : ''}
+      <div class="isdec"><b>Declaração.</b> ${x.emUso && x.status !== 'VENCIDO' && res !== 'REPROVADO' ? 'Instrumento identificado, calibrado e apto para uso na data de emissão desta ficha.' : 'Situação do instrumento conforme o sistema na data de emissão desta ficha.'}</div></div>`;
+  }
+  function insrListaHTML(L) {
+    const n = (f) => L.filter(f).length, uso = L.filter((x) => x.emUso);
+    const k = (l, v, c) => `<div class="isk ${c || ''}"><span>${esc(l)}</span><b>${NF.format(v)}</b></div>`;
+    return `<div class="relc relkeep"><h3>Resumo<small>instrumentos da relação</small></h3><div class="iskp">${k('Instrumentos', L.length)}${k('Em dia', n((x) => x.status === 'CONFORME'), 'ok')}${k('Vencem em 30 dias', n((x) => ['VENCE EM BREVE', 'VENCE HOJE'].includes(x.status)), 'w')}${k('Vencidos', n((x) => x.status === 'VENCIDO'), 'r')}${k('No laboratório', n((x) => x.status === 'NO LABORATÓRIO'))}</div></div>
+      <div class="rsec"><h3>Instrumentos<small>${uso.length === L.length ? 'em uso' : NF.format(uso.length) + ' em uso'} · ordem: código</small></h3><div class="twrap"><table class="ist"><thead><tr><th>Código</th><th>Instrumento · marca · faixa/resolução</th><th>Setor</th><th>Calibrado em</th><th>Freq.</th><th>Válido até</th><th>Certificado · laboratório</th><th>Situação</th></tr></thead><tbody>
+      ${L.map((x) => `<tr><td class="mono">${esc(x.codigo)}</td><td>${esc(x.desc || '—')}<br><small>${esc([x.marca, [x.faixa, x.resol].filter(Boolean).join(' · ')].filter(Boolean).join(' · ') || '')}</small></td><td>${esc(x.depto || '—')}</td><td>${x.dataCal != null ? fD(x.dataCal) : '—'}</td><td>${x.freq ? NF.format(x.freq) + ' m' : '—'}</td><td>${x.validade != null ? fD(x.validade) : '—'}</td><td><span class="mono">${esc(x.cert || '—')}</span><br><small>${esc(x.lab || '')}</small></td><td>${insrSt(x)}</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="relc relkeep isdec"><b>Declaração.</b> Os instrumentos listados são controlados pela Qualidade da Aços Vital, identificados por código e calibrados na frequência indicada por laboratórios com rastreabilidade ao padrão nacional. Instrumento vencido ou reprovado é bloqueado e não é usado. Situação conforme o sistema em ${fD(S.today)}.<br><small>Os certificados de calibração estão disponíveis mediante solicitação.</small></div>`;
+  }
+  async function insRelPrint(L, modo, filtroTxt) {   /* modo: 'lista' | 'ambos' | 'fichas' */
+    L = L.slice().sort((a, b) => cmp(a.codigo, b.codigo));
+    if (!L.length) { toast('Nenhum instrumento para o relatório.', true); return; }
+    const fichas = modo !== 'lista', lista = modo !== 'fichas', fotos = {};
+    if (fichas) { toast('Montando as fichas…'); for (const x of L) { try { fotos[x.key] = (await insFotoIdx(x.key)).th || null; } catch (e) { fotos[x.key] = null; } } }
+    const um = !lista && L.length === 1, x1 = L[0];
+    const tit = um ? 'Ficha do instrumento de medição' : lista ? 'Relação de instrumentos de medição e situação da calibração' : 'Fichas dos instrumentos de medição';
+    const tit2 = um ? `${x1.codigo} · ${x1.desc || ''}` : '';
+    let corpo = lista ? insrListaHTML(L) : '';
+    if (fichas) corpo += L.map((x, i) => insrFichaHTML(x, fotos[x.key], !um)).join('');
+    corpo += `<div class="relc relkeep issig"><div><b>${esc(myPessoa() || DB.meName || '')}</b>Qualidade · Aços Vital</div><div><b>&nbsp;</b>Data</div></div>`;
+    const css = $('#app-css') ? $('#app-css').textContent : '', fontes = Array.from(document.querySelectorAll('link[rel="stylesheet"][href*="fonts.googleapis"]')).map((l) => l.outerHTML).join('');
+    const cod = formTxt('INS'), agora = Date.now(), logo = DB.logo ? `<img src="${logoRel()}" alt="">` : '<b>AÇOS VITAL</b>';
+    const meta = [['Situação em', fD(S.today)], cod ? ['Formulário', cod] : null, um ? ['Instrumento', x1.codigo] : ['Filtro', filtroTxt || 'em uso · todos'], ['Emitido por', (myPessoa() || DB.meName || '') + ' · Qualidade']].filter(Boolean);
+    const titTxt = tit + (tit2 ? ' · ' + tit2 : '');
+    printHTML(`<!doctype html><html lang="pt-BR" data-theme="light"><head><meta charset="utf-8"><title>${esc(titTxt)}</title>${fontes}<style>${css}
+      @page{size:A4;margin:0}html,body{margin:0;padding:0;background:#fff}body{-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#1b2330}${PG_CSS('10mm', '11mm')}
+      .rp-hd{display:grid;grid-template-columns:40mm 1fr 62mm;align-items:center;border:1.2px solid #111;flex:none;margin-bottom:4mm}.rp-hd>div{padding:2.5mm 3mm}.rp-hd .lg{height:18mm;display:flex;align-items:center;justify-content:center;padding:1.5mm}.rp-hd .lg img{display:block;width:100%;height:100%;object-fit:contain}
+      .rp-hd .t{border-left:1.2px solid #111;border-right:1.2px solid #111;text-align:center;font:700 12pt/1.15 var(--f-display);text-transform:uppercase;min-width:0}.rp-hd .t.c2{font-size:10.5pt;letter-spacing:-.01em}.rp-hd .t2{display:block;font-size:10.5pt;margin-top:1.2mm;overflow-wrap:anywhere}.rp-hd .n{font-size:8pt;display:grid;gap:1mm}.rp-hd .n div{display:flex;justify-content:space-between;gap:2mm}.rp-hd .n b{text-align:right}
+      .rp-ft{flex:none;height:10mm;display:flex;align-items:center;justify-content:space-between;gap:4mm;font-size:7.5pt;color:#666;border-top:1px solid #ccc}.rp-ft .pgn{font-weight:700;color:#333}
+      .pgfl.report,#src .report{border:0;border-radius:0;padding:0;max-width:none;background:#fff;align-content:start;gap:10px;display:grid}.pgfl .twrap{overflow:visible}
+      .relc{border:1px solid #d7dce3;border-radius:8px;padding:9px 11px;break-inside:avoid;background:#fff}.relc h3,.rsec h3{font:600 12pt var(--f-body);text-transform:uppercase;border-bottom:2px solid #111;padding-bottom:4px;margin:0 0 7px}.relc h3 small,.rsec h3 small{font:400 8.5pt var(--f-body);text-transform:none;color:#555;margin-left:6px}
+      .rsec{border:1px solid #d7dce3;border-radius:8px;padding:9px 11px}
+      .iskp{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.isk{border:1px solid #e1e5ea;border-radius:6px;padding:6px 8px}.isk span{display:block;font:600 7pt var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#555}.isk b{display:block;font:700 18pt/1.1 var(--f-display)}.isk.ok b{color:#1d7446}.isk.w b{color:#9a5b00}.isk.r b{color:#b3261e}
+      .ist{width:100%;border-collapse:collapse;font-size:8pt}.ist th{font:600 6.8pt var(--f-body);letter-spacing:.06em;text-transform:uppercase;text-align:left;color:#444;padding:4px;border-bottom:1px solid #ccd2da;background:#f6f7f9}.ist td{padding:4px;border-bottom:1px solid #e6e9ee;vertical-align:top}.ist small{color:#777}.ist .mono{font-family:var(--f-mono);font-size:7.5pt;white-space:nowrap}
+      .isst{font:600 7pt var(--f-body);padding:1px 6px;border-radius:8px;white-space:nowrap}.isst.ok{background:#e3f1e8;color:#1d7446}.isst.w{background:#fdf0dc;color:#9a5b00}.isst.r{background:#f9e3e1;color:#b3261e}.isst.i{background:#e6eefb;color:#2c5aa0}
+      .isdec{border-left:3px solid #e74516!important;border-radius:0!important;border-top:0!important;border-right:0!important;border-bottom:0!important;background:#fafafa!important;font-size:8.5pt;line-height:1.5}.isdec small{color:#555}
+      .issig{display:grid;grid-template-columns:1fr 1fr;gap:30mm;border:0!important;padding:16mm 10mm 2mm!important}.issig div{border-top:1px solid #333;padding-top:3px;text-align:center;font-size:8.5pt}.issig b{display:block}
+      .isfit{border-bottom:2px solid #e74516;margin:-1px 0 8px;padding-bottom:5px}.isfit span{display:block;font:600 8pt var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:#e74516}.isfit b{font:700 14pt var(--f-display);text-transform:uppercase}
+      .isfi .isdec{margin-top:8px;padding:6px 10px}.isfi h3{margin-top:9px}.isfi h3:first-of-type{margin-top:0}.isg2{display:grid;grid-template-columns:36mm 1fr;gap:4mm}.isfoto{height:36mm;border:1px dashed #bbb;border-radius:6px;display:grid;place-items:center;overflow:hidden;background:#f6f7f9;font-size:7.5pt;color:#888}.isfoto img{width:100%;height:100%;object-fit:cover}
+      .isdl{display:grid;grid-template-columns:1fr 1fr;gap:0 5mm;font-size:8.5pt}.isdl div{display:grid;grid-template-columns:24mm 1fr;border-bottom:1px solid #eef0f3;padding:3px 0}.isdl span{color:#666}
+      .isbig{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:5px}.isbig div{border:1px solid #e1e5ea;border-radius:6px;padding:5px 8px}.isbig span{display:block;font-size:7.5pt;color:#555}.isbig b{display:block;font:600 11pt var(--f-body)}.isbig b.ok{color:#1d7446}.isbig b.r{color:#b3261e}.isbig b.w{color:#9a5b00}
+      .iscrit{display:flex;align-items:center;gap:8px;font-size:8pt;margin-top:6px}.isbar{flex:1;height:10px;background:#eef1f5;border-radius:3px;position:relative}.isbar i{position:absolute;left:0;top:0;bottom:0;background:#8fbfa6;border-radius:3px}.isbar u{position:absolute;right:0;top:-3px;bottom:-3px;width:2px;background:#b3261e}
+      #src{padding:10mm 11mm}</style></head><body><div id="src" data-fontes>
+      <div class="rp-hd" data-pg="hd"><div class="lg">${logo}</div><div class="t${tit2 ? ' c2' : ''}">${esc(tit)}${tit2 ? `<span class="t2">${esc(tit2)}</span>` : ''}</div><div class="n">${meta.map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div></div>
+      <div class="report" data-pg="flow">${corpo}</div>
+      <div class="rp-ft" data-pg="ft"><span>Aços Vital · Qualidade · ${esc(titTxt)}</span>${cod ? `<span>${esc(cod)}</span>` : ''}<span class="pgn"></span></div></div>
+      <script>(${relPaginar})();<\/script></body></html>`);
+    logEntry('INS', 'relatorio', 'alterado', `Relatório de instrumentos para cliente: ${L.length} instrumento(s) · ${modo === 'lista' ? 'relação' : modo === 'fichas' ? 'fichas' : 'relação e fichas'}`, null);
+  }
+  function insRelDialog() {
+    const M = S.model, base = M.ins.filter((x) => !INSR_FORA.includes(x.status) && x.codigo).sort((a, b) => cmp(a.codigo, b.codigo));
+    const setores = Array.from(new Set(base.map((x) => x.depto).filter(Boolean))).sort(), tipos = Array.from(new Set(base.map((x) => x.tipo).filter(Boolean))).sort();
+    const opt = (L, t) => `<option value="">${t}</option>` + L.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    openModal('Relatório de instrumentos para cliente', `<p class="muted" style="margin:0">Situação dos instrumentos de medição em PDF, para enviar ao cliente. Custos, observações internas e instrumentos fora de uso não saem.</p>
+      <div class="fgrid"><label class="field"><span>Setor</span><select class="inp" id="irl-set">${opt(setores, 'Todos os setores')}</select></label><label class="field"><span>Tipo</span><select class="inp" id="irl-tip">${opt(tipos, 'Todos os tipos')}</select></label></div>
+      <div class="field"><span>Instrumentos</span><div class="seg" role="group" id="irl-qual"><button type="button" data-v="todos" aria-pressed="true">Todos em uso</button><button type="button" data-v="esc" aria-pressed="false">Escolher</button></div></div>
+      <div id="irl-esc" hidden><input class="inp" id="irl-q" placeholder="buscar código ou nome" autocomplete="off" style="margin-bottom:6px"><div class="irlls" id="irl-ls"></div></div>
+      <div class="field"><span>O que sai no PDF</span><div class="seg" role="group" id="irl-modo"><button type="button" data-v="lista" aria-pressed="true">Só a relação</button><button type="button" data-v="ambos" aria-pressed="false">Relação + fichas</button><button type="button" data-v="fichas" aria-pressed="false">Só as fichas</button></div></div>
+      <div class="formfoot"><span class="ms-n" id="irl-n"></span><button class="btn" type="button" data-act="close">Cancelar</button><button class="btn primary" type="button" id="irl-ok">Gerar PDF</button></div>`);
+    const md = $('#layer .modal'); if (md) md.classList.add('wide');
+    const marc = new Set(); let qual = 'todos', modo = 'lista';
+    const filtrados = () => base.filter((x) => (!$('#irl-set').value || x.depto === $('#irl-set').value) && (!$('#irl-tip').value || x.tipo === $('#irl-tip').value));
+    const escolhidos = () => (qual === 'todos' ? filtrados().filter((x) => x.emUso || x.status === 'NO LABORATÓRIO') : filtrados().filter((x) => marc.has(x.key)));
+    const lsDraw = () => { const q = E.key($('#irl-q').value || ''); $('#irl-ls').innerHTML = filtrados().filter((x) => !q || E.key(x.codigo + ' ' + x.desc).includes(q)).map((x) => `<label class="check"><input type="checkbox" data-k="${esc(x.key)}" ${marc.has(x.key) ? 'checked' : ''}> <span class="mono">${esc(x.codigo)}</span> <span>${esc(x.desc || '')}</span> ${insrSt(x)}</label>`).join('') || '<span class="muted">Nenhum instrumento.</span>'; $$('#irl-ls [data-k]').forEach((c) => { c.onchange = () => { if (c.checked) marc.add(c.dataset.k); else marc.delete(c.dataset.k); conta(); }; }); };
+    const conta = () => { const n = escolhidos().length; $('#irl-n').textContent = `${NF.format(n)} instrumento${n === 1 ? '' : 's'}`; $('#irl-ok').disabled = !n; };
+    const seg = (id, f) => { $$(`#${id} button`).forEach((b) => { b.onclick = () => { $$(`#${id} button`).forEach((c) => c.setAttribute('aria-pressed', String(c === b))); f(b.dataset.v); }; }); };
+    seg('irl-qual', (v) => { qual = v; $('#irl-esc').hidden = v !== 'esc'; if (v === 'esc') lsDraw(); conta(); });
+    seg('irl-modo', (v) => { modo = v; });
+    $('#irl-set').onchange = $('#irl-tip').onchange = () => { if (qual === 'esc') lsDraw(); conta(); };
+    $('#irl-q').oninput = lsDraw; conta();
+    $('#irl-ok').onclick = () => { const L = escolhidos(), ft = [$('#irl-set').value, $('#irl-tip').value].filter(Boolean).join(' · ') || (qual === 'esc' ? 'escolhidos' : 'em uso · todos'); closeLayer(); insRelPrint(L, modo, qual === 'esc' ? 'escolhidos' + (ft !== 'escolhidos' ? ' · ' + ft : '') : ft); };
+  }
   function printHTML(html, op) {
     if (!(op && op.semRodape)) html = cqRodapeIns(html);   /* v289 */
     const fr = document.createElement('iframe'), m = /<title>([^<]*)<\/title>/i.exec(html), nome = m ? nomeArq(m[1]) : '';
@@ -14300,7 +14405,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   VIEWS.cal = (main) => {
     const M = S.model, f = S.f.cal || (S.f.cal = {}), sub = S.calSub || 'lista';
     const subBar = `<div class="seg calsub" role="group" aria-label="Ver">${[['lista', 'Instrumentos'], ['crono', 'Cronograma 12 meses'], ['custos', 'Custos e indicadores'], ['termos', 'Termos de uso']].map(([k, l]) => `<button type="button" data-act="cal-sub" data-key="${k}" aria-pressed="${sub === k}">${l}</button>`).join('')}</div>`;
-    const acts = (cw('ins') ? '<button class="btn" type="button" data-act="cal-imp">Importar planilha</button>' : '') + newBtn('ins', 'Novo instrumento') + newBtn('cal', 'Registrar calibração', 1);
+    const acts = (inFrame ? '' : '<button class="btn" type="button" data-act="ins-relcli">Relatório para cliente</button>') + (cw('ins') ? '<button class="btn" type="button" data-act="cal-imp">Importar planilha</button>' : '') + newBtn('ins', 'Novo instrumento') + newBtn('cal', 'Registrar calibração', 1);
     const desc = 'Instrumentos de medição. Validade = data da calibração + frequência. Aprovado quando |maior erro| + incerteza ≤ EMA (Erro Máximo Admissível).';
     if (sub === 'crono') { main.innerHTML = `<div class="view">${head('Calibração', desc, acts)}${subBar}${calCronoHTML(M)}</div>`; return; }
     if (sub === 'termos') { main.innerHTML = `<div class="view">${head('Calibração', desc, acts)}${subBar}${calTermosHTML(M)}</div>`; return; }   /* v215 */
@@ -17902,13 +18007,80 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const pes = vePes && ids.size ? `<label class="field" style="min-width:170px"><span>Pessoa</span><select class="inp" id="rep-pes"><option value="">Todas</option>${Array.from(ids).map((u) => [u, relNome(u)]).sort((p, q) => p[1].localeCompare(q[1], 'pt-BR')).map(([u, n]) => `<option value="${esc(u)}"${REL.pes === u ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : '';
     if (DB.db) ehCarrega();   /* v300: ouve as ações de hoje (o quadro de cima se atualiza sozinho) */
     main.innerHTML = `<div class="view repview">${head(tit, sub, `${seg}${campos}${pes}${btns}`)}${relModChips(ra, rb)}${relVqHTML()}${corpo}</div>`;
-    relVqLiga();
+    relVqLiga(); try { relRitHTML(); } catch (e) { /* só para já ler o mês anterior */ }
     $('#rep-mods').onclick = (e) => { const b = e.target.closest('[data-rm]'); if (b) { S.repMod = b.dataset.rm; render(); } };
     const on = (id, f) => { const e = $('#' + id); if (e) e.onchange = (ev) => { if (ev.target.value) { f(ev.target.value); render(); } }; };
     on('rep-d', (v) => { S.repDay = v; }); on('rep-m', (v) => { S.repMonth = v; }); on('rep-de', (v) => { S.repDe = v; }); on('rep-ate', (v) => { S.repAte = v; });
     const ps = $('#rep-pes'); if (ps) ps.onchange = () => { REL.pes = ps.value; render(); };
     $('#rep-tipo').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { S.repTipo = b.dataset.t; render(); } };
   };
+  /* ================= v311: página "Na Qualidade" no relatório impresso =================
+     Mês, Dia e Hora com total e média e gráficos de valores fixos (o ritmo dos indicadores, sem passar o mouse).
+     Segue a data escolhida (relVqRef), o módulo e a pessoa. Só entra no papel: a tela não muda. */
+  function relRitSvg(vals, labs, W, H, hi, ref, sub) {
+    const L = 24, n = Math.max(1, vals.length), bw = (W - L) / n, mx = Math.max(1, ref || 0, ...vals) * 1.15, Hb = H - (sub ? 30 : 18), o = [`<svg class="rrsvg" viewBox="0 0 ${W} ${H}" width="100%">`];
+    [0.5, 1].forEach((g) => { const y = Hb - (g * Hb) / 1.15; o.push(`<line class="g" x1="${L}" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`); });
+    vals.forEach((v, i) => {
+      const w = Math.min(bw * 0.66, 34), x = L + i * bw + (bw - w) / 2, h = (v / mx) * Hb, y = Hb - h;   /* barra com no máximo 34 de largura (poucos dias não viram blocos) */
+      if (v) o.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" class="${i === hi ? 'pk' : 'b'}"/><text class="vl" x="${(x + w / 2).toFixed(1)}" y="${(y - 3).toFixed(1)}" text-anchor="middle">${esc(NF.format(v))}</text>`);
+      o.push(`<text x="${(x + w / 2).toFixed(1)}" y="${Hb + 11}" text-anchor="middle">${esc(labs[i])}</text>`);
+      if (sub) o.push(`<text class="s" x="${(x + w / 2).toFixed(1)}" y="${Hb + 22}" text-anchor="middle">${esc(sub[i])}</text>`);
+    });
+    if (ref) { const y = Hb - (ref / mx) * Hb; o.push(`<line class="m" x1="${L}" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/>`); }
+    o.push('</svg>'); return o.join('');
+  }
+  function relRitHTML() {
+    const hoje = S.today, ref = relVqRef(), o = E.ymd(ref), [ma, mb] = monthRange(o.y, o.m), hol = S.model.hol, p2 = (n) => String(n).padStart(2, '0');
+    const md = relModOk(S.repMod) ? S.repMod : '', ps = relPesOk() ? REL.pes : '', vePes = !!(DB.owner || DB.admin === true);
+    const flt = (l) => (l || []).filter((x) => (!md || x.mod === md) && (!ps || x.by === ps));
+    const L0 = relLogs(ma, Math.min(mb, hoje + 1)); if (!L0) return '';
+    const L = flt(L0), fim = Math.min(mb - 1, hoje), andamento = hoje >= ma && hoje < mb;
+    const nfx = (v) => (v == null || !isFinite(v) ? '—' : v >= 10 ? NF.format(Math.round(v)) : NF1.format(Math.round(v * 10) / 10));
+    const dlt = (a, b, txt, un) => { if (a == null || b == null) return ''; const d = Math.round((a - b) * 10) / 10; return `<em class="${d > 0 ? 'up' : d < 0 ? 'dn' : 'eq'}">${d > 0 ? '▲ ' : d < 0 ? '▼ ' : '= '}${d ? nfx(Math.abs(d)) + (un || '') + ' ' : ''}${esc(txt)}</em>`; };
+    const porDia = new Map(); L.forEach((x) => { const s = relSer(x.at); porDia.set(s, (porDia.get(s) || 0) + 1); });
+    const uteis = []; let horas = 0; for (let s = ma; s <= fim; s++) { if (riUtil(s, hol) || porDia.get(s)) uteis.push(s); horas += nxHorasDia(s, hol); }
+    const tot = L.length, mDia = uteis.length ? tot / uteis.length : null, mHora = horas >= 1 ? tot / horas : null;
+    /* mês anterior: mês em andamento compara com o mesmo número de dias; mês fechado, com o mês inteiro */
+    const po = o.m === 1 ? { y: o.y - 1, m: 12 } : { y: o.y, m: o.m - 1 }, [pa, pbFull] = monthRange(po.y, po.m), pb = andamento ? Math.min(pbFull, pa + (hoje - ma + 1)) : pbFull;
+    const P0 = relLogs(pa, pb); let pTot = null, pDia = null, pHora = null;
+    if (P0) { const PL = flt(P0), pd = new Set(PL.map((x) => relSer(x.at))); let nu = 0, ph = 0; for (let s = pa; s < pb; s++) { if (riUtil(s, hol) || pd.has(s)) nu++; ph += nxHorasDia(s, hol); } pTot = PL.length; pDia = nu ? pTot / nu : null; pHora = ph >= 1 ? pTot / ph : null; }
+    const mesAnt = MESES_L[po.m - 1];
+    const LET = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'], SEMD = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+    const dv = uteis.map((s) => porDia.get(s) || 0), iBest = dv.length && tot ? dv.indexOf(Math.max(...dv)) : -1;
+    const big = (b, s, e) => `<div><b>${b}</b><span>${s}</span>${e || ''}</div>`;
+    const mesH = `<div class="rrsub"><span class="rrtag">Mês</span>${esc(MESES_L[o.m - 1])}${o.y !== E.ymd(hoje).y ? ' de ' + o.y : ''}<span>${NF.format(uteis.length)} ${uteis.length === 1 ? 'dia útil' : 'dias úteis'}${andamento ? ' até hoje' : ''}${iBest >= 0 ? ` · melhor dia ${esc(E.fmtDate(uteis[iBest]).slice(0, 5))} (${NF.format(dv[iBest])})` : ''}</span></div>
+      <div class="rrbig">${big(NF.format(tot), 'total de ações no mês', pTot != null ? dlt(tot, pTot, 'vs ' + mesAnt + (andamento ? ' (mesmos dias)' : '')) : '')}${big(nfx(mDia), 'média por dia útil', pDia != null ? `<em class="eq">${esc(mesAnt)}: ${nfx(pDia)}/dia</em>` : '')}${big(nfx(mHora), 'média por hora', pHora != null ? `<em class="eq">${esc(mesAnt)}: ${nfx(pHora)}/h</em>` : '')}</div>
+      ${tot ? `<div class="rrlg"><span>Dia a dia (dias úteis) · laranja = melhor dia</span><span>${mDia ? `<b>- - -</b> média do mês (${nfx(mDia)}/dia)` : ''}</span></div>${relRitSvg(dv, uteis.map((s) => String(E.ymd(s).d)), 700, 150, iBest, mDia, uteis.map((s) => LET[E.dow(s)]))}` : '<p class="rrvaz">Nenhuma ação no mês.</p>'}`;
+    /* dia */
+    const D = L.filter((x) => relSer(x.at) === ref), hrs = D.map((x) => new Date(x.at).getHours()), HH = []; for (let h = Math.min(6, ...hrs); h <= Math.max(17, ...hrs); h++) HH.push(h);
+    const ph = HH.map((h) => D.filter((x) => new Date(x.at).getHours() === h).length), iPk = D.length ? ph.indexOf(Math.max(...ph)) : -1, hDia = nxHorasDia(ref, hol), mhDia = hDia >= 1 ? D.length / hDia : null;
+    const pes = new Set(D.map((x) => x.by).filter(Boolean)).size;
+    /* mapa da semana (média por dia da semana e hora, nos dias úteis do mês) */
+    const nDow = [0, 0, 0, 0, 0, 0, 0]; uteis.forEach((s) => { nDow[E.dow(s)]++; });
+    const MH = []; for (let h = 7; h < 17; h++) MH.push(h);
+    const HM = [1, 2, 3, 4, 5].map(() => MH.map(() => 0)); L.forEach((x) => { const dt = new Date(x.at), w = dt.getDay(); if (w >= 1 && w <= 5) HM[w - 1][Math.max(0, Math.min(9, dt.getHours() - 7))]++; });
+    const AV = HM.map((row, w) => row.map((v) => (nDow[w + 1] ? v / nDow[w + 1] : 0))), mxH = Math.max(1e-9, ...AV.flat()); let pk = [0, 0]; AV.forEach((row, w) => row.forEach((v, h) => { if (v > AV[pk[0]][pk[1]]) pk = [w, h]; }));
+    const WN = ['seg', 'ter', 'qua', 'qui', 'sex'], temM = AV.flat().some((v) => v > 0);
+    const mapa = `<div class="rrhm" style="grid-template-columns:26px repeat(${MH.length},1fr)">${AV.map((row, w) => `<b>${WN[w]}</b>` + row.map((v) => `<i style="background:${v ? `color-mix(in srgb, #e74516 ${Math.round(10 + (v / mxH) * 85)}%, #fff)` : '#f1f3f5'}"></i>`).join('')).join('')}<b></b>${MH.map((h) => `<small>${h}h</small>`).join('')}</div>`;
+    const diaH = `<div class="rrsub"><span class="rrtag">Dia</span>${esc(SEMD[E.dow(ref)])}, ${p2(o.d)}/${p2(o.m)}<span>${pes ? `${pes} ${pes === 1 ? 'pessoa trabalhou' : 'pessoas trabalharam'}` : ''}</span></div>
+      <div class="rrbig">${big(NF.format(D.length), 'total de ações no dia', pes ? `<em class="eq">${pes} ${pes === 1 ? 'pessoa' : 'pessoas'}</em>` : '')}${big(nfx(mDia), 'média por dia no mês', mDia != null ? dlt(D.length, mDia, D.length >= mDia ? 'acima da média' : 'abaixo da média') : '')}${big(nfx(mhDia), 'média por hora no dia', mHora != null ? `<em class="eq">média do mês: ${nfx(mHora)}/h</em>` : '')}</div>
+      <div class="rr2"><div>${D.length ? `<div class="rrlg"><span>Hora a hora · laranja = hora mais forte</span><span>${mHora ? `<b>- - -</b> média do mês (${nfx(mHora)}/h)` : ''}</span></div>${relRitSvg(ph, HH.map((h) => h + 'h'), 420, 140, iPk, mHora)}` : '<p class="rrvaz">Nenhuma ação neste dia.</p>'}</div>
+      <div>${temM ? `<div class="rrlg"><span>Mapa da semana do mês · média por hora</span><span>pico: ${WN[pk[0]]} ${MH[pk[1]]}h</span></div>${mapa}` : ''}</div></div>`;
+    /* hora mais forte do dia */
+    let horaH = '';
+    if (iPk >= 0) {
+      const h = HH[iPk], X = D.filter((x) => new Date(x.at).getHours() === h).sort((p, q) => q.at - p.at), m10 = [0, 0, 0, 0, 0, 0]; X.forEach((x) => { m10[Math.min(5, Math.floor(new Date(x.at).getMinutes() / 10))]++; });
+      const i10 = m10.indexOf(Math.max(...m10)), pesH = new Set(X.map((x) => x.by).filter(Boolean)).size, ult = D.reduce((m, x) => Math.max(m, x.at), 0), MAXL = 8;
+      horaH = `<div class="rrsub"><span class="rrtag">Hora</span>hora mais forte do dia · ${h}h às ${h + 1}h<span>${pesH} ${pesH === 1 ? 'pessoa' : 'pessoas'} · última ação do dia às ${esc(hhmm(ult))}</span></div>
+        <div class="rrbig">${big(NF.format(X.length), 'total de ações na hora', `<em class="eq">das ${h}h às ${h + 1}h</em>`)}${big(nfx(mhDia), 'média por hora no dia', mhDia != null ? dlt(X.length, mhDia, 'acima nessa hora') : '')}${big(nfx(X.length / 6), 'média a cada 10 minutos', '<em class="eq">na hora mais forte</em>')}</div>
+        <div class="rr2"><div><div class="rrlg"><span>De 10 em 10 minutos</span><span></span></div>${relRitSvg(m10, [0, 10, 20, 30, 40, 50].map((mm) => h + ':' + p2(mm)), 300, 120, i10)}</div>
+        <div><div class="rrlg"><span>O que foi feito nessa hora</span><span>${X.length > MAXL ? `${MAXL} de ${X.length}` : ''}</span></div><table class="rrt">${X.slice(0, MAXL).map((x) => { const mv = ehMov(x); return `<tr><td class="m">${esc(hhmm(x.at))}</td>${vePes ? `<td>${esc(String(relNome(x.by)).split(/\s+/)[0])}</td>` : ''}<td>${esc(mv[0])}${mv[1] ? ' · ' + esc(String(mv[1]).slice(0, 60)) : ''}</td></tr>`; }).join('')}</table></div></div>`;
+    }
+    const filtro = [md ? 'só ' + relModN(md) : '', ps ? relNome(ps) : ''].filter(Boolean).join(' · ');
+    return `<div class="relc relkeep rrit"><h3>Na Qualidade em ${p2(o.d)}/${p2(o.m)}/${o.y}${filtro ? ' · ' + esc(filtro) : ''}<small>o ritmo do mês, do dia e da hora · valores fixos para impressão</small></h3>
+      <div class="rrsec">${mesH}</div><div class="rrsec">${diaH}</div>${horaH ? `<div class="rrsec">${horaH}</div>` : ''}
+      <div class="rrbase">Base: ${filtro ? esc(filtro) + ' · ' : ''}ações gravadas na Central · expediente de seg a qui 7h às 17h e sex 7h às 16h</div></div>`;
+  }
   function repPrint() {
     const rep = $('#report'); if (!rep) return;
     const css = $('#app-css') ? $('#app-css').textContent : '', fontes = Array.from(document.querySelectorAll('link[rel="stylesheet"][href*="fonts.googleapis"]')).map((l) => l.outerHTML).join('');
@@ -17916,6 +18088,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const corpo = rep.cloneNode(true); const rh = corpo.querySelector('.rephead'); if (rh) rh.remove();
     /* v301: no papel cada cartão do relatório novo vira um bloco solto (antes o bloco inteiro era cortado na 1ª página e o resto sumia) */
     corpo.querySelectorAll('.relcarr').forEach((e) => e.remove());
+    { const rr = relRitHTML(); if (rr) corpo.insertAdjacentHTML('afterbegin', rr); }   /* v311: página Na Qualidade (Mês, Dia, Hora) no começo */
     corpo.querySelectorAll('.relnovo, .rel2').forEach((w) => w.replaceWith(...Array.from(w.children)));
     corpo.querySelectorAll('.relc').forEach((c) => { if (!c.querySelector('.rsec, .rgrid') || c.classList.contains('relkeep')) return;   /* v302: relkeep = cartão pequeno que vai inteiro (o título não fica sozinho no fim da página) */ const h = c.querySelector(':scope > h3'), t = document.createElement('div'); t.className = 'relc relpt'; if (h) t.appendChild(h); c.replaceWith(t, ...Array.from(c.children)); });
     /* grade que fecha também no papel: gráficos em 2 colunas (o nome do fornecedor cabe inteiro; se sobrar um, ocupa a linha toda); indicadores em 5, 4 ou 3 */
@@ -17929,7 +18102,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       .rp-hd .t{border-left:1.2px solid #111;border-right:1.2px solid #111;text-align:center;font:700 15pt/1.1 var(--f-display);text-transform:uppercase}.rp-hd .n{font-size:8pt;display:grid;gap:1mm}.rp-hd .n div{display:flex;justify-content:space-between;gap:2mm}.rp-hd .n b{text-align:right}
       .rp-ft{flex:none;height:10mm;display:flex;align-items:center;justify-content:space-between;gap:4mm;font-size:7.5pt;color:#666;border-top:1px solid #ccc}.rp-ft .pgn{font-weight:700;color:#333}
       .pgfl.report,#src .report{border:0;border-radius:0;padding:0;max-width:none;background:#fff;align-content:start;gap:14px}.pgfl .twrap{overflow:visible}.pgfl table.t thead th{position:static}
-      #src{padding:10mm 11mm}.pgfl .relc,#src .relc{break-inside:avoid;padding:10px 12px;margin:0}.pgfl .relc.relpt,#src .relc.relpt{border:0;padding:0;background:none}.pgfl .relc.relpt h3,#src .relc.relpt h3{margin:4px 0 0}.pgfl .relresg,#src .relresg{grid-template-columns:1fr 1fr 1fr}.pgfl .relcb,#src .relcb{min-width:80px}.pgfl .relsp,#src .relsp{min-width:0}.pgfl .relt,#src .relt{font-size:11px}.pgfl .relt td,.pgfl .relt th,#src .relt td,#src .relt th{padding:4px 6px}.pgfl .relfl,#src .relfl{grid-template-columns:repeat(4,1fr)}.pgfl .relsvg,#src .relsvg{max-height:62mm;width:100%}.pgfl .relpp td:nth-child(6),#src .relpp td:nth-child(6){white-space:normal}</style></head><body><div id="src" data-fontes>
+      #src{padding:10mm 11mm}.pgfl .relc,#src .relc{break-inside:avoid;padding:10px 12px;margin:0}.pgfl .relc.relpt,#src .relc.relpt{border:0;padding:0;background:none}.pgfl .relc.relpt h3,#src .relc.relpt h3{margin:4px 0 0}.pgfl .relresg,#src .relresg{grid-template-columns:1fr 1fr 1fr}.pgfl .relcb,#src .relcb{min-width:80px}.pgfl .relsp,#src .relsp{min-width:0}.pgfl .relt,#src .relt{font-size:11px}.pgfl .relt td,.pgfl .relt th,#src .relt td,#src .relt th{padding:4px 6px}.pgfl .relfl,#src .relfl{grid-template-columns:repeat(4,1fr)}.pgfl .relsvg,#src .relsvg{max-height:62mm;width:100%}.pgfl .relpp td:nth-child(6),#src .relpp td:nth-child(6){white-space:normal}.rrit{padding:10px 13px!important}.rrit h3{margin-bottom:8px}.rrsec{border-top:1px solid #e3e6ea;padding:8px 0 4px}.rrsec:first-of-type{border-top:0;padding-top:0}.rrsub{font:600 12.5px var(--f-body);margin:2px 0 7px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.rrsub span:not(.rrtag){font:400 9.5px var(--f-body);color:#666}.rrtag{background:#e74516;color:#fff;font:700 8.5px var(--f-body);letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:3px}.rrbig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:7px}.rrbig>div{border:1px solid #e3e6ea;border-radius:6px;padding:6px 10px}.rrbig b{display:block;font:700 22px/1.1 var(--f-display)}.rrbig span{display:block;color:#555;font-size:9.5px}.rrbig em{font:600 9px var(--f-body);font-style:normal}.rrbig .up{color:#1d7446}.rrbig .dn{color:#b3261e}.rrbig .eq{color:#666}.rrlg{display:flex;justify-content:space-between;font-size:9px;color:#555;margin:0 0 2px}.rrlg b{font-family:var(--f-mono)}.rrsvg{display:block;width:100%;height:auto}.rrsvg text{font:500 8px var(--f-mono);fill:#666}.rrsvg .vl{font-weight:600;font-size:8.5px;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:3px}.rrsvg .s{fill:#999}.rrsvg .b{fill:#8fbfa6}.rrsvg .pk{fill:#e74516}.rrsvg .g{stroke:#e8ebef}.rrsvg .m{stroke:#111;stroke-dasharray:4 3;stroke-width:1.1}.rr2{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}.rrhm{display:grid;gap:2px;margin-top:3px}.rrhm i{height:12px;border-radius:2px}.rrhm b{font:600 8.5px var(--f-body);color:#444}.rrhm small{font:500 7.5px var(--f-mono);color:#777;text-align:center}.rrt{width:100%;border-collapse:collapse;font-size:9.5px}.rrt td{padding:3px 4px;border-bottom:1px solid #eceef1}.rrt td.m{font-family:var(--f-mono);width:40px}.rrvaz{color:#777;font-size:10px;margin:4px 0}.rrbase{font-size:8.5px;color:#777;margin-top:4px}</style></head><body><div id="src" data-fontes>
       <div class="rp-hd" data-pg="hd"><div class="lg">${logo}</div><div class="t">${esc(tit)}</div><div class="n"><div><span>Emitido em</span><b>${esc(dmy(agora) + ' ' + hhmm(agora))}</b></div>${cod ? `<div><span>Formulário</span><b>${esc(cod)}</b></div>` : ''}${rep.dataset.pes ? `<div><span>Pessoa</span><b>${esc(rep.dataset.pes)}</b></div>` : ''}${rep.dataset.mod ? `<div><span>Módulo</span><b>${esc(rep.dataset.mod)}</b></div>` : ''}<div><span>Emitido por</span><b>${esc(myPessoa() || DB.meName || '')}</b></div></div></div>
       <div class="report" data-pg="flow">${corpo.innerHTML}</div>
       <div class="rp-ft" data-pg="ft"><span>Aços Vital · Qualidade · ${esc(tit)}</span>${cod ? `<span>${esc(cod)}</span>` : ''}<span class="pgn"></span></div></div>
@@ -26938,7 +27111,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     RIF: ['FOR-QUA-03', 'Relatório de Inspeção Final · usinagem (RIF)'],
     NCC: ['FOR-QUA-04', 'Relatório de Análise de Reclamação · 8D (NCC)'],
     IQF: ['FOR-QUA-05', 'Relatório de Desempenho do Fornecedor (IQF)'],
-    REL: ['FOR-QUA-06', 'Relatório da Qualidade · diário e mensal'] };
+    REL: ['FOR-QUA-06', 'Relatório da Qualidade · diário e mensal'],
+    INS: ['FOR-QUA-07', 'Relação e ficha de instrumentos de medição (para cliente)'] };   /* v312 */
   function formInfo(k) {
     const f = ((DB.cfg && DB.cfg.formularios) || {})[k] || {}, pad = FORM_PAD[k] || ['', k];
     let cod = f.cod, rev = f.rev;
@@ -27029,6 +27203,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       }
     }
     function place(b) {
+      if (b.getAttribute && b.getAttribute('data-pg') === 'nova' && !fresh) newPage();   /* v312: a ficha de cada instrumento começa numa página nova */
       var sec = b.classList && (b.classList.contains('sec') || b.classList.contains('rsec') || b.classList.contains('rgrid') || b.classList.contains('kpis') || b.tagName === 'SECTION');
       cur.appendChild(b); if (!over()) { fresh = false; return; }
       cur.removeChild(b);
@@ -29231,6 +29406,8 @@ ${trGuil(W, H, M, B)}
       if (a === 'sold-ed') { soldWDialog(key); return; }
       if (a === 'sold-imp') { soldImport(); return; }
       if (a === 'cal-imp') { calImport(); return; }
+      if (a === 'ins-relcli') { insRelDialog(); return; }   /* v312 */
+      if (a === 'ins-cli') { const x = findRec('INS', key); if (x) insRelPrint([x], 'fichas'); return; }
       if (a === 'sold-cfg') { soldCfgDialog(); return; }
       if (a === 'sold-lote') { soldLoteDialog(); return; }
       if (a === 'sold-eps') { soldEpsDialog(key || null); return; }
