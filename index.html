@@ -6860,6 +6860,12 @@ re2js/build/index.js:
         merge: (d) => ro(() => { USO.grav++; return w(SDK.setDoc(ref, d, { merge: true })); }),
         /* "update" do Claude junta objetos aninhados; aqui é feito numa transação para não perder alterações de outras pessoas */
         /* grava o documento inteiro só se a condição valer para o que está no banco agora (mesma transação) */
+        /* v319: calcula o documento novo a partir do que está no banco, dentro da transação (fn devolve null = não grava) */
+        xform: (fn) => ro(() => w(SDK.runTransaction(fs, async (tx) => {
+          const s = await tx.get(ref); contaL(nomeDe(path), 1);
+          const r = fn(s.exists() ? s.data() : null); if (!r || !r.doc) return r ? r.n || 0 : 0;
+          USO.grav++; tx.set(ref, r.doc); return r.n || 0;
+        }))),
         setIf: (d, ok) => ro(() => w(SDK.runTransaction(fs, async (tx) => {
           const s = await tx.get(ref); USO.grav++; contaL(nomeDe(path), 1);
           if (!ok(s.exists() ? s.data() : null)) throw { code: 'failed-precondition', message: 'O documento mudou no banco (outra pessoa já finalizou).' };
@@ -7028,7 +7034,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 318; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 319; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -18777,14 +18783,14 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     try {
       for (const d of docs) {
         const ks = porDoc[d], ref = DB.db.doc('certq/' + d);
-        for (let t = 0; t < 4; t++) {   /* lê, tira os pedidos e grava o documento inteiro só se ninguém mexeu nele no meio */
-          const sn = await ref.get(), cur = (sn.exists && sn.data()) || null; if (!cur) break;
-          const it = Object.assign({}, cur.items || {}); let n = 0; ks.forEach((k) => { const c = it[k]; if (c && cqImpLivre(Object.assign({}, c, { k }))) { delete it[k]; n++; } });
-          if (!n) break;
-          const ver = JSON.stringify(cur.items || {});
-          try { await ref.setIf(Object.assign({}, cur, { items: it }), (now) => !!now && JSON.stringify(now.items || {}) === ver); tirados += n; break; }
-          catch (e) { if (t === 3) throw e; }
-        }
+        /* v319: tira dentro da transação, a partir do que está no banco (antes comparava o texto do documento e sempre dava "mudou") */
+        tirados += await ref.xform((cur) => {
+          if (!cur) return null;
+          const it = Object.assign({}, cur.items || {}); let n = 0;
+          ks.forEach((k) => { const c = it[k]; if (c && cqImpLivre(Object.assign({}, c, { k }))) { delete it[k]; n++; } });
+          return n ? { doc: Object.assign({}, cur, { items: it }), n } : null;
+        }) || 0;
+        toast(`Tirando pedidos… ${NF.format(tirados)} de ${NF.format(L.length)} (parte ${feitos + 1} de ${docs.length})`);
         feitos++;
       }
       logEntry('CERTQ', 'importacao', 'excluido', `Importação desfeita: ${NF.format(tirados)} pedido(s) tirados da Central (importados em ${dmy(g.ini)} ${hhmm(g.ini)}${g.by ? ' por ' + relNome(g.by) : ''})`, null);
