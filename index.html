@@ -7028,7 +7028,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 313; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 315; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -17732,11 +17732,11 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   /* ================= v302: relatório por módulo =================
      Os botões dos módulos ficam embaixo do período. "Todos" = o relatório geral de sempre (não muda nada).
      Escolhendo um módulo, o relatório mostra só ele: resumo, números, movimentação, quem trabalhou, de quem e por quê, pendências e a lista completa. */
-  const REL_MODS = [['AV', 'Lotes', 'av'], ['RIR', 'RIR', 'rir'], ['RNC', 'NCF', 'rnc']];
-  const relModOk = (m) => { const o = REL_MODS.find((r) => r[0] === m); return !!o && vis(o[2]) && (m !== 'RIR' || RI.ready); };
+  const REL_MODS = [['AV', 'Lotes', 'av'], ['CERTQ', 'Certificados', 'certq'], ['RIR', 'RIR', 'rir'], ['RNC', 'NCF', 'rnc'], ['RNCC', 'NCC', 'rncc']];   /* v315: + NCC */   /* v314: + Certificados */
+  const relModOk = (m) => { const o = REL_MODS.find((r) => r[0] === m); return !!o && vis(o[2]) && (m !== 'RIR' || RI.ready) && (m !== 'CERTQ' || CQF.ready); };
   const relModN = (m) => (REL_MODS.find((r) => r[0] === m) || [m, m])[1];
   /* quem trabalhou: as entregas de cada módulo em colunas; o resto é ajuste */
-  const REL_ENTC = { AV: [['av', 'Lançou lotes']], RIR: [['rir', 'Concluiu RIR']], RNC: [['ncfab', 'Abriu'], ['ncfok', 'Fechou']] };
+  const REL_ENTC = { AV: [['av', 'Lançou lotes']], RIR: [['rir', 'Concluiu RIR']], RNC: [['ncfab', 'Abriu'], ['ncfok', 'Fechou']], CERTQ: [['cq', 'Emitiu'], ['cqav', 'Avulsos']], RNCC: [['nccab', 'Abriu'], ['nccok', 'Fechou']] };
   function relModChips(a, b) {
     const L0 = relLogs(a, b), vePes = !!(DB.owner || DB.admin === true), pesSel = vePes && REL.pes ? REL.pes : '';
     const L = L0 ? L0.filter((x) => !pesSel || x.by === pesSel) : null, n = (m) => (L ? `<i>${NF.format(m ? L.filter((x) => x.mod === m).length : L.length)}</i>` : '');
@@ -17793,6 +17793,42 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       listas = blk(`RIR concluídos ${qm} (${rir.length})`, tbl(rir.slice().sort((p, q) => (p.fin || 0) - (q.fin || 0)), [{ l: 'RIR', f: (c) => mono(c.num) }, { l: 'Concluído', f: (c) => esc(dmy(c.fin)) }, { l: 'NF', f: (c) => mono(c.nf) }, { l: 'Fornecedor', f: (c) => esc(c.forn || '') }, { l: 'Lotes', f: (c) => esc(lt(c)) }, { l: 'Inspetor', f: (c) => esc(c.nome || '') }]));
       xl.lista = [['Lista', `RIR concluídos ${qm}`], ['RIR', 'Concluído', 'NF', 'Fornecedor', 'Lotes', 'Inspetor']].concat(rir.map((c) => [c.num || '', dmy(c.fin), c.nf || '', c.forn || '', lt(c), c.nome || '']));
       xl.w = [16, 12, 10, 30, 50, 22];
+    } else if (mod === 'RNCC') {   /* v315 */
+      const RC = M.rncc || [], ab = RC.filter((x) => inRange(x.data, a, b)), fe = RC.filter((x) => inRange(x.conclusao, a, b)), prev = RC.filter((x) => inRange(x.data, ca, cb)).length;
+      const dec = ab.filter((x) => isProc(x) || isImproc(x)), proc = ab.filter(isProc), resp = ab.filter((x) => x.diasResposta != null), tR = resp.length ? resp.reduce((s0, x) => s0 + x.diasResposta, 0) / resp.length : null;
+      const fch = fe.map((x) => x.diasFechamento).filter((v) => v != null), tF = fch.length ? fch.reduce((p0, q) => p0 + q, 0) / fch.length : null;
+      const abAgora = RC.filter((x) => x.aberta), atr = abAgora.filter((x) => x.status === 'Atrasado'), semResp = abAgora.filter((x) => x.respData == null), custo = ab.reduce((s0, x) => s0 + (x.custoTotal || 0), 0);
+      const cli = countBy(ab, (x) => x.cliente), mot = countBy(ab, (x) => x.motivo);
+      r = [ab.length || fe.length ? `<b>${NF.format(ab.length)} NCC ${ab.length === 1 ? 'aberta' : 'abertas'}</b> e <b>${NF.format(fe.length)} ${fe.length === 1 ? 'fechada' : 'fechadas'}</b> ${qm}${dec.length ? ` · <b>${pct(proc.length, dec.length)}% procedentes</b> das já decididas` : ''}.` : `Nenhuma NCC aberta ou fechada ${qm}.`,
+        cli.length ? `<b>${esc(cli[0].label)}</b> tem ${NF.format(cli[0].value)} ${cli[0].value === 1 ? 'NCC' : 'NCC'} (${pct(cli[0].value, ab.length)}%)${mot.length ? ` · motivo mais comum: <b>${esc(mot[0].label)}</b>` : ''}.` : '',
+        `${tR != null ? `Resposta ao cliente em <b>${NF1.format(Math.round(tR * 10) / 10)} dias</b> em média · ` : ''}agora: <b>${NF.format(abAgora.length)} ${abAgora.length === 1 ? 'aberta' : 'abertas'}</b>, ${NF.format(atr.length)} ${atr.length === 1 ? 'atrasada' : 'atrasadas'}, ${NF.format(semResp.length)} sem resposta ao cliente.`];
+      kpis = [kp('Abertas', NF.format(ab.length), dif(ab.length, prev)), kp('Fechadas', NF.format(fe.length), tF != null ? `fechamento médio ${NF1.format(Math.round(tF * 10) / 10)} dias` : ''), kp('Procedentes', dec.length ? pct(proc.length, dec.length) + '%' : '—', dec.length ? `${NF.format(proc.length)} de ${NF.format(dec.length)} decididas` : 'nenhuma decidida ainda'),
+        kp('Resposta ao cliente', tR == null ? '—' : NF1.format(Math.round(tR * 10) / 10), 'dias em média'), kp('Atrasadas', NF.format(atr.length), 'agora', atr.length ? 'warn' : ''), kp('Custo da não qualidade', custo ? 'R$ ' + money(custo) : '—', `das NCC abertas ${qm}`)];
+      gr('Por cliente', cli, 10); gr('Por motivo', mot, 10); gr('Procedência', [{ label: 'Procedente', value: proc.length }, { label: 'Não procedente', value: ab.filter(isImproc).length }, { label: 'Em análise', value: ab.length - dec.length }].filter((o) => o.value));
+      pend = [['NCC abertas agora (todas)', abAgora.length], ['NCC atrasadas', atr.length], ['Sem resposta ao cliente', semResp.length]];
+      listas = blk(`NCC abertas ${qm} (${ab.length})`, tbl(ab, [{ l: 'Nº', f: (x) => mono(x.num) }, { l: 'Abertura', f: (x) => fD(x.data) }, { l: 'Cliente', f: (x) => esc(x.cliente) }, { l: 'Motivo', f: (x) => esc(x.motivo) }, { l: 'Procedente', f: (x) => esc(x.procedente || 'Em análise') }, { l: 'Situação hoje', f: (x) => chipRnc(x.status) }]))
+        + blk(`NCC fechadas ${qm} (${fe.length})`, tbl(fe, [{ l: 'Nº', f: (x) => mono(x.num) }, { l: 'Aberta em', f: (x) => fD(x.data) }, { l: 'Fechada em', f: (x) => fD(x.conclusao) }, { l: 'Cliente', f: (x) => esc(x.cliente) }, { l: 'Motivo', f: (x) => esc(x.motivo) }, { l: 'Dias', f: (x) => (x.diasFechamento == null ? '—' : NF.format(Math.round(x.diasFechamento))) }]));
+      xl.lista = [['Lista', `NCC abertas ${qm}`], ['Nº', 'Abertura', 'Cliente', 'Motivo', 'Procedente', 'Situação hoje']].concat(ab.map((x) => [x.num, x.data == null ? '' : E.fmtDate(Math.floor(x.data)), x.cliente, x.motivo, x.procedente || 'Em análise', x.status]));
+      xl.w = [16, 12, 30, 22, 14, 16];
+    } else if (mod === 'CERTQ') {   /* v314 */
+      const emit = (c0, c1) => cqCards().filter((c) => c.st === 'c' && c.conc && c.conc.at && inRange(msDia(c.conc.at), c0, c1)), cq = emit(a, b), prev = emit(ca, cb).length;
+      const avs = cq.filter((c) => c.avulso || (c.conc && c.conc.avulso)), ped = cq.filter((c) => !(c.avulso || (c.conc && c.conc.avulso)));
+      const comPz = ped.filter((c) => c.fat), noPz = comPz.filter(cqNoPrazo), tM = comPz.length ? comPz.reduce((s0, c) => s0 + cqDias(c), 0) / comPz.length : null;
+      const crit = cq.filter(cqCrit), clis = countBy(cq, (c) => c.cli), pq = cqCards().filter((c) => c.st === 'p');
+      const fila = pq.filter((c) => !c.pend), comPend = pq.filter((c) => c.pend), aguardNF = cqCards().filter((c) => c.st === 'f'), atras = pq.filter((c) => c.fat && !c.pend && !cqNoPrazo(c));
+      r = [cq.length ? `<b>${NF.format(cq.length)} ${cq.length === 1 ? 'certificado emitido' : 'certificados emitidos'}</b> ${qm} para <b>${NF.format(clis.length)} ${clis.length === 1 ? 'cliente' : 'clientes'}</b>${avs.length ? ` · ${NF.format(avs.length)} ${avs.length === 1 ? 'avulso' : 'avulsos'}` : ''}.` : `Nenhum certificado emitido ${qm}.`,
+        comPz.length ? `<b>${pct(noPz.length, comPz.length)}% no prazo</b>${tM != null ? ` · tempo médio do faturamento à emissão: <b>${NF1.format(Math.round(tM * 10) / 10)} ${Math.round(tM * 10) / 10 === 1 ? 'dia útil' : 'dias úteis'}</b>` : ''}${clis.length ? ` · <b>${esc(clis[0].label)}</b> com ${NF.format(clis[0].value)}` : ''}.` : '',
+        `Agora: <b>${NF.format(fila.length)} ${fila.length === 1 ? 'pedido' : 'pedidos'} na fila</b>${atras.length ? ` (${NF.format(atras.length)} fora do prazo)` : ''} · ${NF.format(comPend.length)} com pendência · ${NF.format(aguardNF.length)} aguardando NF.`];
+      kpis = [kp('Certificados emitidos', NF.format(cq.length), dif(cq.length, prev)), kp('No prazo', comPz.length ? pct(noPz.length, comPz.length) + '%' : '—', comPz.length ? `${NF.format(noPz.length)} de ${NF.format(comPz.length)} pedidos` : '', comPz.length && noPz.length < comPz.length ? 'warn' : ''),
+        kp('Tempo até emitir', tM == null ? '—' : NF1.format(Math.round(tM * 10) / 10), 'dias úteis em média'), kp('Clientes atendidos', NF.format(clis.length), ''), kp('De clientes críticos', NF.format(crit.length), cq.length ? pct(crit.length, cq.length) + '% dos emitidos' : ''), kp('Avulsos', NF.format(avs.length), 'sem pedido do Omie')];
+      gr('Por cliente', clis, 10); gr('Prazo', [{ label: 'No prazo', value: noPz.length }, { label: 'Fora do prazo', value: comPz.length - noPz.length }].filter((o) => o.value));
+      if (vePes) gr('Por quem emitiu', countBy(cq, (c) => (c.conc && c.conc.nome) || ''), 10);
+      pend = [['Pedidos na fila (sem certificado)', fila.length], ['Fora do prazo agora', atras.length], ['Com pendência', comPend.length], ['Aguardando NF', aguardNF.length]];
+      const pz = (c) => (c.fat && !(c.avulso || (c.conc && c.conc.avulso)) ? (cqNoPrazo(c) ? `no prazo · ${NF.format(cqDias(c))} d` : `<b style="color:var(--crit)">fora · ${NF.format(cqDias(c))} d</b>`) : '—');
+      const L2 = cq.slice().sort((p, q) => (p.conc.at || 0) - (q.conc.at || 0));
+      listas = blk(`Certificados emitidos ${qm} (${cq.length})`, tbl(L2, [{ l: 'Pedido', f: (c) => mono(cqNum(c)) }, { l: 'Emitido em', f: (c) => esc(dmy(c.conc.at)) }, { l: 'Cliente', f: (c) => esc(c.cli || '') }, { l: 'NF', f: (c) => mono(c.nf) }].concat(vePes ? [{ l: 'Emitido por', f: (c) => esc((c.conc && c.conc.nome) || '') }] : []).concat([{ l: 'Prazo', f: pz }])));
+      xl.lista = [['Lista', `Certificados emitidos ${qm}`], ['Pedido', 'Emitido em', 'Cliente', 'NF', 'Emitido por', 'Prazo']].concat(L2.map((c) => [cqNum(c), dmy(c.conc.at), c.cli || '', c.nf || '', (c.conc && c.conc.nome) || '', String(pz(c)).replace(/<[^>]+>/g, '')]));
+      xl.w = [12, 12, 34, 10, 22, 16];
     } else {
       const de = (c0, c1) => M.av.filter((x) => inRange(x.data == null ? null : Math.floor(x.data), c0, c1)), av = de(a, b), prev = de(ca, cb).length;
       const semC = av.filter(semCert).length, conc = M.av.filter((x) => { const cc = lotSt(x).conc; return cc && inRange(cc.data, a, b); }).length, nfs = nNotas(av), nfo = new Set(av.map((x) => E.key(x.forn)).filter(Boolean)).size;
@@ -17831,7 +17867,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       if (vePes && L.length) {
         const P = new Map(); L.forEach((x) => { const k = x.by || '—'; (P.get(k) || P.set(k, []).get(k)).push(x); });
         const EC = REL_ENTC[mod], PL = Array.from(P.entries()).map(([uid, l]) => { const e = EC.map(([k]) => l.filter((x) => { const t = ehEnt(x); return t && t[0] === k; }).length), en = l.filter(ent).length; return { nome: relNome(uid), e, aj: l.length - en, t: l.length }; }).sort((p, q) => q.t - p.t);
-        quem = relSecao(`Quem trabalhou ${mod === 'AV' ? 'nos lotes' : mod === 'RIR' ? 'no RIR' : 'nas NCF'}`, EC.map((c) => E.low(c[1])).join(' · '),
+        quem = relSecao(`Quem trabalhou ${mod === 'AV' ? 'nos lotes' : mod === 'CERTQ' ? 'nos certificados' : mod === 'RIR' ? 'no RIR' : mod === 'RNCC' ? 'nas NCC' : 'nas NCF'}`, EC.map((c) => E.low(c[1])).join(' · '),
           `<table class="relt"><thead><tr><th>Pessoa</th>${EC.map((c) => `<th class="n">${esc(c[1])}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${PL.map((p) => `<tr><td class="pn">${esc(p.nome)}</td>${p.e.map((n) => `<td class="n">${NF.format(n)}</td>`).join('')}<td class="n"><b>${NF.format(p.t)}</b></td></tr>`).join('')}</tbody></table>`);
         xl.pes = [['Pessoa'].concat(EC.map((c) => c[1]), ['Ajustes', 'Total'])].concat(PL.map((p) => [p.nome].concat(p.e, [p.aj, p.t])));
         xl.acoes = [['Data', 'Hora', 'Pessoa', 'O que fez', 'Detalhe']].concat(L.slice().sort((p, q) => p.at - q.at).map((x) => { const mv = ehMov(x); return [dmy(x.at), hhmm(x.at), relNome(x.by), mv[0], mv[1]]; }));
@@ -17839,7 +17875,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     }
     const tit = `Relatório de ${nome} da Qualidade — ${perTxt}`;
     REL.um = Object.assign(xl, { mod, nome, tipo, a, b });
-    const resumo = `<div class="relc relres"><h3>Resumo ${mod === 'AV' ? 'dos lotes' : mod === 'RIR' ? 'do RIR' : 'das NCF'}<small>gerado pela Central</small></h3><div class="relresg">${r.filter(Boolean).map((t) => `<div>${t}</div>`).join('')}</div></div>`;
+    const resumo = `<div class="relc relres"><h3>Resumo ${mod === 'AV' ? 'dos lotes' : mod === 'CERTQ' ? 'dos certificados' : mod === 'RIR' ? 'do RIR' : mod === 'RNCC' ? 'das NCC' : 'das NCF'}<small>gerado pela Central</small></h3><div class="relresg">${r.filter(Boolean).map((t) => `<div>${t}</div>`).join('')}</div></div>`;
     const nums = `<div class="relc"><h3>Números ${doP}<small>comparado com o ${esc(antTxt)}</small></h3><div class="kpis sm">${kpis.join('')}</div></div>`;
     const dq = graf.length ? `<div class="relc relkeep"><h3>De quem e por quê<small>${esc(nome)} ${esc(qm)}</small></h3><div class="rgrid">${graf.join('')}</div></div>` : '';
     const pd = pend.length ? relSecao('Pendências agora', 'como está neste momento · para a reunião', `<table class="relt"><tbody>${pend.map(([t, n]) => `<tr><td>${esc(t)}</td><td class="n"><b class="${n ? 'tcrit' : ''}">${NF.format(n)}</b></td></tr>`).join('')}</tbody></table>`) : '';
