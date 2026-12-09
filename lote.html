@@ -53,6 +53,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(
 .eq { text-align: center; } .eq button { background: none; border: 0; padding: 6px; font: inherit; font-size: 12.5px; color: #e74516; border-bottom: 1px dotted #a9b1ac; cursor: pointer; }
 .vi { justify-self: stretch; background: #e2e9f1; color: var(--cx); border-radius: 6px; padding: 6px; font: 700 11px var(--fb); letter-spacing: .12em; text-align: center; }
 .card.int h3 { background: var(--cx); }
+.hero.cert { border-top-color: #24396a; } .card.cert h3 { background: #24396a; } .pdfbt { display: block; text-align: center; background: #e74516; color: #fff; font-weight: 700; padding: 14px; border-radius: 10px; text-decoration: none; font-size: 16px; }   /* v323 */
 .tl { list-style: none; margin: 0; padding: 6px 14px 10px; display: grid; gap: 0; } .tl li { display: grid; grid-template-columns: 86px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line2); font-size: 14px; } .tl li:first-child { border-top: 0; } .tl span { color: var(--ink3); font-family: var(--fm); font-size: 12.5px; } .tl b { font-weight: 600; }
 .ov { position: fixed; inset: 0; background: rgba(20,25,22,.45); display: grid; place-items: center; padding: 16px; } .ov[hidden] { display: none; }
 .bx { background: var(--surface); border-radius: 12px; padding: 18px 16px; width: 100%; max-width: 340px; display: grid; gap: 10px; } .bx b { font-size: 17px; } .bx p { margin: 0; color: var(--ink2); font-size: 14px; }
@@ -95,6 +96,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(
     if (!d || !d.fields) { msg('<b>' + (c.length === 17 && c.charAt(0) === 'k' ? 'Instrumento' : 'Lote') + ' não encontrado.</b><br>Confira se o QR code está legível ou fale com a Qualidade da Aços Vital.'); return; }
     var x = {}; Object.keys(d.fields).forEach(function (k) { x[k] = val(d.fields[k]); });
     if (x.k === 'ins') { insPage(x); return; }
+    if (x.k === 'cert') { certPage(x); return; }   /* v323: etiqueta do certificado */
     ULT = x; lotePage(x);
   }).catch(function () { msg('Não foi possível carregar os dados agora. Verifique a internet e tente de novo.'); });
   function lotePage(x) {
@@ -143,6 +145,22 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 var(
     document.getElementById('cn').onclick = function () { ov.hidden = true; };
     document.getElementById('bx').addEventListener('submit', function (e) { e.preventDefault(); if (hs(cod.value.trim()) === EQH) { try { localStorage.setItem(EQK, EQH); } catch (er2) {} ov.hidden = true; if (ULT) lotePage(ULT); } else { er.hidden = false; cod.select(); } });
   })();
+  /* v323: certificado de qualidade (etiqueta do certificado): NF, pedido, cliente, itens; o PDF (sem a NF) quando já foi enviado */
+  function certPage(x) {
+    var it = []; try { it = JSON.parse(x.it || '[]') || []; } catch (e) { it = []; }
+    var row = function (l, v, mono) { return v === '' || v == null ? '' : '<div class="r"><span>' + l + '</span><b' + (mono ? ' class="mono"' : '') + '>' + esc(v) + '</b></div>'; };
+    var pdf = /^https:\/\/(drive|docs)\.google\.com\//.test(String(x.pdf || '')) ? x.pdf : '';
+    var at = x.at ? new Date(Number(x.at)) : null;
+    out.innerHTML = '<div style="display:grid;gap:14px">'
+      + '<div class="hero cert"><span class="eb">Certificado de qualidade</span><span class="code">' + esc(x.num || x.pv) + '</span>'
+      + '<span class="desc">' + esc(x.cli || '') + '</span><span class="chip ok">✓ Certificado emitido pela Qualidade</span></div>'
+      + (pdf ? '<a class="pdfbt" href="' + esc(pdf) + '" target="_blank" rel="noopener">Abrir certificado e certificados de origem (PDF)</a>'
+        : '<div class="msg" style="padding:14px 16px">A documentação completa (PDF) ainda está em preparação pela Qualidade.</div>')
+      + '<div class="card cert"><h3>Certificado</h3>' + row('Nota fiscal', x.nf, 1) + row('Pedido de venda', x.pv, 1) + row('Cliente', x.cli) + row('O.C. do cliente', x.oc, 1) + row('Emitido em', x.data) + '</div>'
+      + it.map(function (i) { return '<div class="card g"><h3>Item ' + esc(i.n || '') + '</h3>' + row('Descrição', i.desc) + row('Quantidade', i.qtd) + row('Especificação', i.espec) + row('Material', i.mat) + row('Corrida', i.cor, 1) + row('Item da O.C.', i.oc, 1) + '</div>'; }).join('')
+      + '<div class="ft">Página somente para consulta. Os dados são os do certificado emitido pela Qualidade da Aços Vital.' + (at ? '<br>Atualizado em ' + at.toLocaleDateString('pt-BR') + ' às ' + at.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '') + '</div></div>';
+    document.title = 'Certificado ' + (x.num || '') + ' · Qualidade Aços Vital';
+  }
   /* instrumento de medição (etiqueta de calibração): a situação é calculada na hora, pela data de validade */
   function insPage(x) {
     var hoje = new Date(); hoje.setHours(0, 0, 0, 0);

@@ -60,7 +60,7 @@
 .dc-sd h3 { margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: .05em; color: var(--marinho); }
 .dc-kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 13.5px; } .dc-kv span { color: #5d6874; } .dc-kv b { text-align: right; }
 .dc-ck { display: grid; gap: 8px; font-size: 13.5px; } .dc-ck div { display: flex; gap: 8px; align-items: flex-start; } .dc-ck i { font-style: normal; font-weight: 700; flex: none; width: 14px; }
-.dc-ck .ok i { color: #1e7b4f; } .dc-ck .aviso { color: #b5410f; } .dc-ck .mut { color: #8a949e; }
+.dc-ck .ok i { color: #1e7b4f; } .dc-ck .aviso { color: #b5410f; } .dc-ck .mut { color: #8a949e; } .dc-ck .h { display: block; margin-top: 6px; padding-top: 8px; border-top: 1px solid #e3e7ec; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #5b6570; }
 .dc-op { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #3b444d; } .dc-op input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--laranja); flex: none; }
 .dc-save { height: 46px; justify-content: center; font-size: 15px; }
 /* v86: passo 2 · etiquetas */
@@ -4327,6 +4327,202 @@ async function dcConfereNf(o) {
   const re = new RegExp('(^|[^\\d.])' + nf.split('').join('[.\\s]?') + '(?![\\d])');
   return re.test(t) ? { st: 'ok', txt: `NF ${nf} confere com o certificado` } : { st: 'aviso', txt: `não achei a NF ${nf} neste PDF` };
 }
+/* ================= v322: conferência NF x certificado x certificados de origem =================
+   Nível 1 (NF x certificado): lê a tabela de produtos da DANFE (os dois modelos do Omie) e confere, item a item,
+   quantidade, unidade e os pontos principais da descrição (tipo de peça, bitola, schedule, classe, material).
+   Nível 2 (certificado x origem): a corrida de cada item aparece num certificado de origem; química (menos o CE,
+   que é calculado) e mecânica do certificado aparecem lá. Origem escaneada não tem texto: vale a etiqueta.
+   Só avisa (✓ / ⚠); nunca impede de salvar. */
+async function dcPaginas(pdf, max) {
+  const out = [];
+  for (let p = 1; p <= Math.min(pdf.numPages, max || 30); p++) {
+    try {
+      const page = await pdf.getPage(p), vp = page.getViewport({ scale: 1 }), tc = await page.getTextContent();
+      out.push({ items: tc.items.filter(i => i.str !== undefined && String(i.str).trim()).map(i => ({ s: i.str, x: +i.transform[4], y: vp.height - i.transform[5], w: +i.width })) });
+    } catch (e) { out.push({ items: [] }); }
+  }
+  return out;
+}
+function dcLinhasPdf(pages) {
+  const lines = [];
+  pages.forEach((pg, pi) => {
+    const its = pg.items.slice().sort((a, b) => a.y - b.y || a.x - b.x); let cur = null;
+    for (const it of its) { if (cur && Math.abs(it.y - cur.y) <= 2) cur.items.push(it); else { cur = { page: pi, y: it.y, items: [it] }; lines.push(cur); } }
+  });
+  lines.forEach(l => { l.items.sort((a, b) => a.x - b.x); l.t = l.items.map(i => i.s).join(' ').replace(/\s+/g, ' ').trim(); });
+  return lines;
+}
+const dcNumBR = s => { const t = String(s || '').trim(); if (!t) return null; const n = Number(/,/.test(t) ? t.replace(/\./g, '').replace(',', '.') : (/^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t)); return isFinite(n) ? n : null; };
+/* tabela de produtos da DANFE: [{ cod, desc, qtd, un, itemOC }] */
+function lerDanfe(pages) {
+  const L = dcLinhasPdf(pages), itens = []; let dentro = false, cur = null;
+  const reQ1 = /CST\.*\s*\d{3}\s+(\d[\d.]*(?:,\d+)?)\s+[\d.]+,\d{2,}\s+[\d.]+,\d{2}/;                          /* modelo 1: CST...000  6  2.973,12  17.838,72 */
+  const reQ2 = /\b\d{8}\s+\d{3,4}\s+\d{4}\s+([A-Z]{1,4})\s+(\d[\d.]*(?:,\d+)?)\s+[\d.]+,\d{2,}\s+[\d.]+,\d{2}/;    /* modelo 2: NCM CST CFOP UN QUANT VLR.UNIT VLR.TOTAL */
+  const fimDesc = (s) => /^(CST\b|CST\.|CFOP|\d{8}$|\[[A-Z]{1,4}\]$|ICMS|IBS|IPI|IS\.)/i.test(s.trim());
+  for (const ln of L) {
+    const t = ln.t;
+    if (/DADOS DOS PRODUTOS/i.test(t)) { dentro = true; cur = null; continue; }
+    if (!dentro) continue;
+    if (/DADOS ADICIONAIS|C[ÁA]LCULO DO ISSQN|INFORMA[ÇC][ÕO]ES COMPLEMENTARES/i.test(t)) { dentro = false; cur = null; continue; }
+    const its = ln.items.filter(i => String(i.s).trim());
+    const m1 = reQ1.exec(t), m2 = reQ2.exec(t);
+    let partes = [];
+    if (m1 || m2) {   /* linha que abre o item: 1º pedaço é o código (às vezes grudado no começo da descrição) */
+      const a = its[0], s0 = String(a.s).trim(), k = s0.indexOf(' ');
+      const cod = k > 0 ? s0.slice(0, k) : s0, xD = k > 0 ? a.x + a.w * (k + 1) / s0.length : (its[1] ? its[1].x : a.x + a.w);
+      cur = { cod, desc: '', qtd: dcNumBR(m2 ? m2[2] : m1[1]), un: m2 ? m2[1] : '', itemOC: '', xD };
+      const fim = its.findIndex((i, n) => n > 0 && fimDesc(i.s)); cur.xF = fim > 0 ? its[fim].x : 1e9;
+      if (k > 0) partes.push(s0.slice(k + 1));
+      its.slice(1, fim > 0 ? fim : its.length).forEach(i => partes.push(i.s));
+      itens.push(cur);
+    } else if (cur) {
+      if (!cur.un) { const u = /\[([A-Z]{1,4})\]/.exec(t); if (u) cur.un = u[1]; }
+      its.filter(i => i.x >= cur.xD - 6 && i.x < cur.xF - 3 && !fimDesc(i.s)).forEach(i => partes.push(i.s));
+    } else continue;
+    let d = partes.join(' ').replace(/\s+/g, ' ').trim();
+    const ref = /^(\d{2,5})\s*-\s*\S+/.exec(d);
+    if (ref) { if (!cur.itemOC) cur.itemOC = ref[1]; continue; }
+    if (/^\[?NCM|cClassTrib|^\d{6}\]$/i.test(d)) continue;
+    d = d.replace(/\[NCM.*$/i, '').trim();
+    if (d) cur.desc = (cur.desc + ' ' + d).trim();
+  }
+  itens.forEach(x => { delete x.xD; delete x.xF; });
+  return itens;
+}
+/* pontos principais de uma descrição (tipo, bitolas em polegadas, schedule, classe, materiais) */
+const DC_TIPOS = [['TE', /\bTE\b|\bTEE\b/], ['REDUCAO', /\bREDU[CÇ][AÃ]O\b|\bREDUCER\b/], ['CURVA', /\bCURVA\b|\bCOTOVELO\b|\bJOELHO\b|\bELBOW\b/], ['FLANGE', /\bFLANGE\b/], ['TUBO', /\bTUBO\b|\bPIPE\b/], ['CHAPA', /\bCHAPA\b|\bPLATE\b/], ['CANTONEIRA', /\bCANTONEIRA\b/], ['CAP', /\bCAP\b|\bTAMP[AÃ]O\b/], ['LUVA', /\bLUVA\b/], ['NIPLE', /\bNIPLE\b/], ['VALVULA', /\bV[AÁ]LVULA\b/], ['BARRA', /\bBARRA\b/], ['VIGA', /\bVIGA\b|\bPERFIL\b/]];
+function dcFeitio(txt) {
+  const s = ' ' + String(txt || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[“”″]/g, '"').replace(/''/g, '"') + ' ';
+  let tipo = '', pos = 1e9;
+  for (const [k, re] of DC_TIPOS) { const m = re.exec(s); if (m && m.index < pos) { pos = m.index; tipo = k; } }
+  const pol = [];
+  const rePol = /(\d+(?:[.,]\d+)?)?(?:\s*[ .\-]\s*)?(?:(\d+)\/(\d+))?\s*(?:"|\bPOL\b|\bPOLEGADAS?\b)/g; let m;
+  while ((m = rePol.exec(s))) { if (!m[1] && !m[2]) continue; let v = m[1] ? Number(m[1].replace(',', '.')) : 0; if (m[2]) { if (m[1] && /[.,]/.test(m[1])) v = Math.floor(v); v += Number(m[2]) / Number(m[3]); } if (v > 0 && v < 100) pol.push(Math.round(v * 1000) / 1000); }
+  let sch = ''; const ms = /\bSCH(?:EDULE)?[ .\-]*(XXS|XS|STD|\d{1,3}S?)\b|\bS-(\d{1,3})\b|\b(XXS|XS|STD)\b/.exec(s); if (ms) sch = ms[1] || ms[2] || ms[3];
+  const mc = /\bCL(?:ASSE|ASS)?\.?\s*(\d{3,4})\s*#|\b(\d{3,4})\s*(?:#|LBS?\b)|\bCLASSE\s+(\d{3,4})\b/.exec(s), classe = mc ? (mc[1] || mc[2] || mc[3]) : '';
+  const astm = new Set(); s.replace(/\bA\s?-?\s?(\d{2,4})\b(?!\s*MM)/g, (_, n) => { astm.add('A' + Number(n)); return _; });
+  const grau = new Set(); s.replace(/\b(WPL6|WPB|LF2|F316L?|F304L?|316L|304L|F51|F53|GR\.?\s?50|GR\.?\s?B\b|GR\.?\s?6\b)/g, (x) => { grau.add(x.replace(/[\s.]/g, '')); return x; });
+  return { tipo, pol, sch, classe, astm, grau, wn: /\bWN\b|PESCO[CÇ]O|WELD(ING)? NECK/.test(s), so: /\bSO\b|SLIP[ -]?ON|SOBREPOSTO/.test(s), sw: /\bSW\b|SOCKET|ENCAIXE/.test(s) };
+}
+/* STD = SCH 40 até 10"; XS = SCH 80 até 8" (mesma parede) */
+const dcSchCan = (sch, pol) => { const d = Math.max(0, ...(pol || [])); if (sch === 'STD' && d && d <= 10) return '40'; if (sch === 'XS' && d && d <= 8) return '80'; return sch; };
+function dcDifDesc(a, b) {
+  const F = [];
+  if (a.tipo && b.tipo && a.tipo !== b.tipo) F.push(`peça ${a.tipo.toLowerCase()} × ${b.tipo.toLowerCase()}`);
+  if (a.pol.length && b.pol.length) { const x = a.pol.slice().sort((p, q) => q - p).join(' x '), y = b.pol.slice().sort((p, q) => q - p).join(' x '); if (x !== y) F.push(`bitola ${x.replace(/\./g, ',')}" × ${y.replace(/\./g, ',')}"`); }
+  if (a.sch && b.sch && dcSchCan(a.sch, a.pol.concat(b.pol)) !== dcSchCan(b.sch, a.pol.concat(b.pol))) F.push(`schedule ${a.sch} × ${b.sch}`);
+  if (a.classe && b.classe && a.classe !== b.classe) F.push(`classe ${a.classe}# × ${b.classe}#`);
+  if (a.astm.size && b.astm.size && ![...a.astm].some(k => b.astm.has(k))) F.push(`material ${[...a.astm].join('/')} × ${[...b.astm].join('/')}`);
+  if (a.tipo === 'FLANGE' && b.tipo === 'FLANGE') { const ta = a.wn ? 'WN' : a.so ? 'SO' : a.sw ? 'SW' : '', tb = b.wn ? 'WN' : b.so ? 'SO' : b.sw ? 'SW' : ''; if (ta && tb && ta !== tb) F.push(`flange ${ta} × ${tb}`); }
+  return F;
+}
+/* itens de todos os certificados do documento: { n, qtd, un, desc, itemOC, corrida, quim:{el:v}, mec:{col:v} } */
+function dcItensCert() {
+  const out = [];
+  for (const c of (doc.certs.length ? doc.certs : [state])) {
+    const by = {};
+    for (const f of FIELDS) {
+      if (!f.item || f.item > c.itens || !/^(produto|quimica|mecanica)$/.test(f.tbl || '')) continue;
+      const v = cleanText(c.v[f.ref] == null ? '' : String(c.v[f.ref])).trim(); if (!v) continue;
+      const it = by[f.item] || (by[f.item] = { n: f.item + (c.inicio || 1) - 1, quim: {}, mec: {} });
+      if (f.tbl === 'produto') it[f.col] = v; else if (f.tbl === 'quimica') it.quim[String(f.head || f.label).trim()] = v; else it.mec[f.c1 || f.col || f.label] = v;
+    }
+    Object.keys(by).sort((a, b) => a - b).forEach(k => { const it = by[k]; if (it.desc || it.qtd) out.push(it); });
+  }
+  out.forEach(it => { const m = /^\s*(\d[\d.,]*)\s*([A-Za-z]*)/.exec(it.qtd || ''); it.qn = m ? dcNumBR(m[1]) : null; it.un = m ? m[2].toUpperCase() : ''; it.f = dcFeitio([it.desc, it.espec, it.material].filter(Boolean).join(' ')); });
+  return out;
+}
+const dcOC = (s) => { const n = parseInt(String(s || '').replace(/\D/g, ''), 10); return isFinite(n) ? n : null; };
+const dcOCbate = (a, b) => a != null && b != null && (a === b || a === b * 10 || a * 10 === b);
+function dcConfereItens(nfItens, cert) {
+  const R = [], usados = new Set();
+  if (!nfItens.length) return [['aviso', 'não consegui ler os itens da nota fiscal: confira descrição e quantidade a olho']];
+  const par = cert.map((c) => {
+    let j = nfItens.findIndex((x, i) => !usados.has(i) && dcOCbate(dcOC(x.itemOC), dcOC(c.itemoc)));
+    if (j < 0) { let best = -1, bs = 0; nfItens.forEach((x, i) => { if (usados.has(i)) return; const fx = dcFeitio(x.desc); const s = (fx.tipo && fx.tipo === c.f.tipo ? 2 : 0) + (fx.pol.length && fx.pol.join() === c.f.pol.join() ? 3 : 0) + (x.qtd === c.qn ? 1 : 0); if (s > bs) { bs = s; best = i; } }); if (bs >= 3) j = best; }
+    if (j >= 0) usados.add(j);
+    return j;
+  });
+  cert.forEach((c, k) => {
+    const j = par[k], rot = `Item ${c.n}${c.itemoc ? ' (O.C. ' + c.itemoc + ')' : ''}`;
+    if (j < 0) { R.push(['aviso', `${rot}: não achei na nota fiscal`]); return; }
+    const x = nfItens[j], P = [];
+    if (c.qn != null && x.qtd != null && Math.abs(c.qn - x.qtd) > 1e-6) P.push(`quantidade: NF ${String(x.qtd).replace('.', ',')}${x.un ? ' ' + x.un : ''} × certificado ${c.qtd}`);
+    const uc = c.un === 'MT' || c.un === 'MTS' ? 'M' : c.un, un = x.un === 'MT' ? 'M' : x.un;
+    if (!P.length && uc && un && (uc === 'M') !== (un === 'M')) P.push(`unidade: NF ${x.un} × certificado ${c.qtd}`);
+    P.push(...dcDifDesc(dcFeitio(x.desc), c.f));
+    R.push(P.length ? ['aviso', `${rot}: ${P.join(' · ')}`] : ['ok', `${rot}: ${c.qtd} · descrição e quantidade conferem com a NF`]);
+  });
+  nfItens.forEach((x, i) => { if (!usados.has(i)) R.push(['aviso', `Na NF e não no certificado: ${x.desc.slice(0, 60)}${x.qtd != null ? ' · ' + String(x.qtd).replace('.', ',') + (x.un ? ' ' + x.un : '') : ''}`]); });
+  return R;
+}
+/* ----- nível 2 ----- */
+const dcSemEsp = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const DC_MEC = { 2: 'escoamento', 3: 'resistência', 4: 'alongamento', 5: 'redução de área', 6: 'dureza', 7: 'dureza', 8: 'impacto (temp.)', 9: 'impacto (média)' };
+function dcAchaNum(v, tn, nums) {
+  const q = String(v).replace(',', '.').replace(/\s/g, ''); if (!/^-?\d+(\.\d+)?$/.test(q)) return true;
+  const alvo = Number(q), dec = (q.split('.')[1] || '').length;
+  if (nums.some(n => Math.abs(n - alvo) < 1e-9)) return true;
+  return false;
+}
+function dcNumsDoTexto(t) {
+  const s = String(t).replace(/[–−]/g, '-').replace(/(^|[^\d\s])\s*-\s*((?:\d ){1,3}\d)(?!\d)/g, (m, p, d) => p + '-' + d.replace(/ /g, '')).replace(/(\d),(\d)/g, '$1.$2').replace(/(^|[^\d])-\s+(\d)/g, '$1-$2');   /* "(- 4 5 ºC)" do PDF = -45 */
+  const out = [], pega = (z) => z.replace(/-?\d+(?:\.\d+)?/g, (x) => { out.push(Number(x)); if (x[0] === '-') out.push(Number(x.slice(1))); return x; });
+  pega(s);
+  pega(String(t).replace(/(\d[.,])\s+(\d)/g, '$1$2').replace(/([.,]\d{1,2}) (\d)(?![\d.,])/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2'));   /* o PDF às vezes quebra o número: "0, 36", "0. 183", "0,1 3" */
+  return out;
+}
+function dcMediaDe3(alvo, nums, dec) {
+  const f = Math.pow(10, dec);
+  for (let i = 0; i + 2 < nums.length; i++) { const a = nums[i], b = nums[i + 1], c = nums[i + 2]; if ([a, b, c].every(n => n > 0 && n < 600 && Number.isInteger(n))) { const m = (a + b + c) / 3; if (Math.abs(Math.round(m * f) / f - alvo) < 1e-9 || Math.abs(Math.round(m) - alvo) < 1e-9) return true; } }
+  return false;
+}
+async function dcTextoOrig(o) {
+  if (o.txt != null) return o.txt;
+  try { o.txt = o.foto ? '' : dcLinhasPdf(await dcPaginas(o.doc, 30)).map(l => l.t).join('\n'); } catch (e) { o.txt = ''; }
+  return o.txt;
+}
+async function dcConfereOrigem(cert) {
+  const R = [];
+  if (!DC.orig.length) return R;
+  const T = []; for (const o of DC.orig) T.push({ o, t: await dcTextoOrig(o) });
+  const leg = T.filter(x => x.t.replace(/\s+/g, '').length > 80);
+  const etq = (o) => { const L = []; Object.values(o.etq || {}).forEach(A => A.forEach(e => e.lin.forEach(r => L.push(dcSemEsp(r.cor), dcSemEsp(r.lote))))); return L.filter(Boolean); };
+  for (const c of cert) {
+    const cors = String(c.corrida || '').split(/\s+-\s+|\s*[\/;]\s*|(?<=\d)-(?=[A-Z0-9])|(?<=[A-Z]\d+)-/).map(x => x.trim()).filter(x => x && x !== '-' && !/^AV\s?\d+$/i.test(x) && dcSemEsp(x).length >= 4);
+    const rot = `Item ${c.n}`;
+    if (!cors.length) continue;
+    const comTxt = leg.filter(x => cors.some(k => dcSemEsp(x.t).includes(dcSemEsp(k))));
+    if (!comTxt.length) {
+      const soEtq = T.some(x => cors.some(k => etq(x.o).includes(dcSemEsp(k))));
+      const escan = T.some(x => x.t.replace(/\s+/g, '').length <= 80);
+      R.push(soEtq ? ['mut', `${rot} · corrida ${cors.join(', ')}: origem escaneada (vale a etiqueta) — confira química e mecânica a olho`]
+        : escan ? ['mut', `${rot} · corrida ${cors.join(', ')}: não está no texto das origens e há origem escaneada (sem texto) — confira a olho`]
+        : ['aviso', `${rot} · corrida ${cors.join(', ')}: não aparece em nenhum certificado de origem`]);
+      continue;
+    }
+    const txt = comTxt.map(x => x.t).join('\n'), nums = dcNumsDoTexto(txt), falta = [];
+    Object.entries(c.quim).forEach(([el, v]) => { if (/^(CE|CEQ|CEV|PCM)/i.test(el)) return; if (!dcAchaNum(v, txt, nums)) falta.push(`${el} ${v}`); });
+    Object.entries(c.mec).forEach(([k, v]) => {
+      const nome = !LYT && DC_MEC[k]; if (!nome) return;
+      String(v).split('/').forEach(p0 => {
+        const p = p0.replace(/°\s*C|ºC|\bC\b/gi, '').trim(); if (!/^-?\d+([.,]\d+)?$/.test(p)) return;
+        if (dcAchaNum(p, txt, nums)) return;
+        if (+k === 9) { const q = Number(p.replace(',', '.')); if (dcMediaDe3(q, nums, (p.split(/[.,]/)[1] || '').length)) return; }
+        falta.push(`${nome} ${p0.trim()}`);
+      });
+    });
+    R.push(falta.length ? ['aviso', `${rot} · corrida ${cors.join(', ')}: não achei na origem — ${falta.join(', ')}`] : ['ok', `${rot} · corrida ${cors.join(', ')}: química e mecânica conferem com a origem`]);
+  }
+  return R;
+}
+async function dcConferencia() {
+  const cert = dcItensCert(); let nfI = null;
+  if (DC.nf && !DC.nf.foto) { try { nfI = DC.nf.itens || (DC.nf.itens = lerDanfe(await dcPaginas(DC.nf.doc, 4))); } catch (e) { nfI = []; } }
+  const n1 = DC.nf ? (DC.nf.foto ? [['mut', 'nota fiscal em foto: confira descrição e quantidade a olho']] : dcConfereItens(nfI || [], cert)) : [];
+  const n2 = await dcConfereOrigem(cert);
+  DC.conf = { n1, n2 };
+}
 function dcFechar() { if (DC.ov) { DC.ov.remove(); DC.ov = null; document.removeEventListener('keydown', dcTecla, true); } }
 const dcTemEtq = () => DC.orig.some(o => Object.values(o.etq || {}).some(L => L.length));
 function dcTecla(e) {
@@ -4386,14 +4582,17 @@ function dcDesenhar() {
     const ck = [['ok', 'Ordem: NF, certificado Aços Vital, certificados de origem'],
       DC.nf ? [nfC && nfC.st === 'ok' ? 'ok' : 'aviso', nfC ? nfC.txt : 'nota fiscal anexada'] : ['aviso', 'sem o PDF da nota fiscal'],
       DC.orig.length ? ['ok', `${DC.orig.length} certificado${DC.orig.length > 1 ? 's' : ''} de origem`] : ['aviso', 'nenhum certificado de origem'],
-      ...dcChecaEtq(), ...(DC.excl.size ? [['mut', `${DC.excl.size} página${DC.excl.size > 1 ? 's' : ''} excluída${DC.excl.size > 1 ? 's' : ''} do PDF completo`]] : [])];
+      ...dcChecaEtq(),
+      ...(DC.conf && DC.conf.n1.length ? [['h', 'Nota fiscal × certificado'], ...DC.conf.n1] : []),
+      ...(DC.conf && DC.conf.n2.length ? [['h', 'Certificado × certificados de origem'], ...DC.conf.n2] : []),
+      ...(DC.excl.size ? [['mut', `${DC.excl.size} página${DC.excl.size > 1 ? 's' : ''} excluída${DC.excl.size > 1 ? 's' : ''} do PDF completo`]] : [])];
     const host = wsHost();
     corpo = `<div class="dc-l3"><div class="dc-strip">${F ? `<div class="dc-pgs">${F.thumbs.map((t, i) => `<div class="dc-pgw"><button type="button" class="dc-pg${i === DC.sel ? ' on' : ''}" data-dc="pg" data-i="${i}"><img src="${t.img}" alt=""><span><i>${i + 1}</i>${dcEsc(t.rot)}</span></button>${t.k ? `<div class="dc-pgb"><button type="button" class="dc-pgg" data-dc="pggira" data-k="${dcEsc(t.k)}" title="Girar esta página para a direita" aria-label="Girar a página ${i + 1}">↻ Girar</button>${F.pags > 1 ? `<button type="button" class="dc-pgx" data-dc="pgdel" data-k="${dcEsc(t.k)}" title="Excluir esta página do PDF completo" aria-label="Excluir a página ${i + 1}">✕ Excluir</button>` : ''}</div>` : ''}</div>`).join('')}</div>
         ${(DC.exclRot || []).length ? `<div class="dc-exl"><b>Páginas excluídas:</b>${DC.exclRot.map(x => `<span><s>${dcEsc(x.t)}</s><button type="button" data-dc="pgvolta" data-k="${dcEsc(x.k)}">Voltar</button></span>`).join('')}</div>` : ''}
         <div class="dc-big">${F.big ? `<img src="${F.big}" alt="Página ${DC.sel + 1}">` : '<span class="dc-mut">carregando…</span>'}</div>` : '<div class="dc-mut" style="padding:30px">Montando o PDF…</div>'}</div>
       <div class="dc-sd"><h3>Conferir</h3>
         <div class="dc-kv"><span>Páginas</span><b>${F ? F.pags : '—'}</b><span>Tamanho</span><b>${F ? '≈ ' + dcTam(F.bytes.length) : '—'}</b></div>
-        <div class="dc-ck">${ck.map(([s, t]) => `<div class="${s}"><i>${s === 'ok' ? '✓' : s === 'aviso' ? '⚠' : '·'}</i>${dcEsc(t)}</div>`).join('')}</div>
+        <div class="dc-ck">${ck.map(([s, t]) => (s === 'h' ? `<div class="h">${dcEsc(t)}</div>` : `<div class="${s}"><i>${s === 'ok' ? '✓' : s === 'aviso' ? '⚠' : '·'}</i>${dcEsc(t)}</div>`)).join('')}</div>
         <label class="dc-fl"><span>Nome do arquivo</span><input id="dc-nome" class="dc-in" value="${dcEsc(DC.nome)}" spellcheck="false"></label>
         ${host && host.acao ? '<label class="dc-op"><input type="checkbox" id="dc-log" checked><span>Registrar no histórico do certificado quem gerou e quando (o PDF não fica guardado na Central)</span></label>' : ''}
         <button type="button" class="btn primary dc-save" data-dc="salvar" ${F ? '' : 'disabled'}>Salvar PDF completo</button>
@@ -4513,6 +4712,7 @@ function dcChecaEtq() {
 async function dcIr3(manterSel) {
   const sel0 = DC.sel; DC.passo = 3; DC.final = null; DC.sel = manterSel ? sel0 : 0; dcDesenhar();
   await dcComBusy('Montando o PDF completo…', async () => {
+    try { await dcConferencia(); } catch (e) { console.error(e); DC.conf = null; }   /* v322 */
     const m = await dcMontar(), d = await dcPdfJs(m.bytes), thumbs = [];
     for (let i = 1; i <= Math.min(d.numPages, 60); i++) thumbs.push({ img: await dcRender(d, i, 110), rot: (m.rot[i - 1] || {}).t || '', k: (m.rot[i - 1] || {}).k });
     DC.exclRot = m.exclRot;
@@ -4538,6 +4738,7 @@ async function dcSalvar(btn) {
     if (!salvo) { btn.disabled = false; return; }
     if (querLog) { try { const h = wsHost(); const ne = DC.orig.reduce((n, o) => n + Object.values(o.etq || {}).reduce((m, L) => m + L.length, 0), 0); if (h && h.acao) h.acao('log', `Documento completo salvo: ${salvo} · ${DC.final.pags} página(s)${DC.nf ? ' · com a NF' : ' · sem a NF'} · ${DC.orig.length} certificado(s) de origem · ${ne} etiqueta(s)`); } catch (e) { /* só o histórico */ } }
     toast(`Documento completo salvo: ${salvo} (${DC.final.pags} páginas)`);
+    try { const h = wsHost(); if (h && typeof h.etqPdf === 'function' && h.etqPdf() && h.acao) { const nf = DC.nf; DC.nf = null; let m = null; try { m = await dcMontar(); } finally { DC.nf = nf; } if (m && m.bytes) h.acao('etqPdf', { bytes: m.bytes, nome: salvo }); } } catch (e) { console.error(e); }   /* v323: PDF sem a NF para a página do QR do certificado */
     dcFechar();
   } catch (e) { console.error(e); toast('Não foi possível salvar: ' + (e && e.message ? e.message : e), true); btn.disabled = false; }
 }
@@ -5353,28 +5554,7 @@ function hexRgb(hex) {
 }
 
 /* um PDF com uma ou mais folhas (cada folha começa numa página nova) */
-/* Central v290: linha "Impresso em …" no pé de cada página do certificado (PDF e impressão pelo navegador).
-   Só data e hora, sem o nome de quem gerou (o certificado vai para o cliente). À direita: versão da Central (vem no endereço ?v=) e "Powered by Central da Qualidade". */
-const CQ_VER = (() => { try { const v = new URLSearchParams(location.search).get('v') || (window.parent !== window && window.parent.CQ_V) || ''; return /^\d+$/.test(String(v)) ? String(v) : ''; } catch (e) { return ''; } })();
-let CQ_IMP = null;
-function cqImpTextos() {
-  const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
-  return [`Impresso em ${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} às ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`, `${CQ_VER ? 'v. ' + CQ_VER + ' - ' : ''}Powered by Central da Qualidade © ${d.getFullYear()}`];
-}
-function cqImpPdf(pdf, xl, xr, PH) {
-  const [a, b] = CQ_IMP || cqImpTextos();
-  pdf.setFont('courier', 'italic'); pdf.setFontSize(6.6); pdf.setTextColor(119, 119, 119);
-  pdf.text(pdfSafe(a), xl, PH - 9, { baseline: 'alphabetic' });
-  pdf.text(pdfSafe(b), xr, PH - 9, { baseline: 'alphabetic', align: 'right' });
-}
-window.addEventListener('beforeprint', () => {
-  const [a, b] = cqImpTextos(), q = (t) => '"' + String(t).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"', F = 'font:italic 6.6pt "Courier New",Courier,monospace;color:#777;vertical-align:bottom;padding-bottom:2.5mm';
-  let st = document.getElementById('cq-imp'); if (!st) { st = document.createElement('style'); st.id = 'cq-imp'; document.head.appendChild(st); }
-  st.textContent = `@media print{@page{@bottom-left{content:${q(a)};${F}}@bottom-right{content:${q(b)};${F}}}}`;
-});
-
 function buildPdf(certs = [state]) {
-  CQ_IMP = cqImpTextos();   /* Central v290: a mesma hora em todas as páginas do PDF */
   const { jsPDF } = window.jspdf;
   const pdf = new jsPDF({ unit: 'pt', format: 'a4', orientation: 'portrait', compress: true, putOnlyUsedFonts: true });
   let primeira = true;
@@ -5508,7 +5688,6 @@ function drawCertPdf(pdf, cert, novaPagina) {
       }
     }
     pdf.restoreGraphicsState();
-    cqImpPdf(pdf, X(0), X(L.W), P.PH);   /* Central v290: linha "Impresso em" no pé da página */
   });
 }
 
@@ -8742,7 +8921,7 @@ window.__cert = {
   FIELDS, CHECKS, layoutFor, pageSetup,
   conferir, opItem, desfazer, refazerHist, HIST, selCampos, LIMITES, limiteDe, foraDaNorma, carregarPdfLib, juntarUsina, ED,
   WS, htPorItem, htLinhas, htVis, wsRender, wsIrPara, descSugerida, wsEncurtar,
-  dcCliCurto, dcNomePadrao, abrirDocCompleto, dcEtqCanvas, DC, dcParteCor,
+  dcCliCurto, dcNomePadrao, abrirDocCompleto, dcEtqCanvas, DC, dcParteCor, lerDanfe, dcFeitio, dcItensCert, dcConferencia, dcPaginas,
 };
 })();
 

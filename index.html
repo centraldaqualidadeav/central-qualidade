@@ -7034,7 +7034,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 321; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 323; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -16559,6 +16559,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <div class="fgrid cm-grid"><label class="field"><span>Contato</span><input id="ed-contato" value="${esc(i.contato || '')}" placeholder="nome da pessoa" autocomplete="off" ${dis}></label><label class="field"><span>Telefone</span><input id="ed-tel" value="${esc(i.tel || '')}" placeholder="(11) 0000-0000" autocomplete="off" ${dis}></label></div>
       <label class="field"><span>Apelidos (outras grafias)</span><input id="ed-apel" value="${esc((i.apelidos || []).join(', '))}" placeholder="ex.: como vem na nota fiscal, nome antigo" autocomplete="off" ${dis}></label>
       <label class="field"><span>Observação</span><textarea id="ed-obs" style="min-height:64px" ${dis}>${esc(i.obs || '')}</textarea></label>
+      ${kind === 'cli' ? `<div class="field"><span>Etiqueta de certificado (QR) <small class="muted">· oferece a etiqueta ao concluir o certificado</small></span><div class="seg" id="ed-etq"><button type="button" data-s="1" aria-pressed="${!!i.etqCert}" ${dis}>Imprimir</button><button type="button" data-s="0" aria-pressed="${!i.etqCert}" ${dis}>Não</button></div></div>` : ''}
       <div class="field"><span>Situação</span><div class="seg" id="ed-sit"><button type="button" data-s="1" aria-pressed="${!i.inativo}" ${dis}>Ativo</button><button type="button" data-s="0" aria-pressed="${!!i.inativo}" ${dis}>Inativo</button></div></div>
       <div class="okbox" style="border-color:var(--info)">Para mais de um e-mail ou apelido, separe com vírgula. Filial da mesma empresa: ponha o CNPJ dela em Outros CNPJs (não precisa de outra ficha). Quem digitar um apelido grava o nome oficial. Renomear atualiza o nome em todos os registros. Inativo some das listas de escolha${uso ? `, mas continua nos ${NF.format(uso)} registro(s) em que aparece` : ''}.</div>
       ${kind === 'cli' && nome && DB.owner ? `<div class="field" id="ed-img-f"><span>Imagem nos cartões de certificados <small class="muted">· só a conta dona vê</small></span><div class="edimg"><div class="edimg-th" id="ed-img-th"></div><div><button class="btn small" type="button" id="ed-img-in">${i.foto ? 'Trocar a imagem…' : 'Incluir uma imagem…'}</button> ${i.foto ? '<button class="btn small ghost" type="button" id="ed-img-del">Tirar a imagem</button>' : ''}<small class="muted" style="display:block;margin-top:6px">JPG ou PNG. A Central diminui a foto antes de guardar (fica leve). Aparece só dentro da Central, nos cartões deste cliente — nunca no certificado nem em e-mail.</small><input type="file" id="ed-img-file" accept="image/*" hidden></div></div></div>` : ''}
@@ -16568,6 +16569,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (kind === 'cli' && nome && DB.owner) cliImgWire(nome, i);   /* v157 */
     if (ro) { const l = $('#ed-cjs-l'); if (l) l.innerHTML = (i.cnpjs || []).map((c) => `<span class="pvschip mono">${esc(c)}</span>`).join('') || '<span class="muted">nenhum</span>'; return; }
     $$('#ed-sit [data-s]').forEach((b) => { b.onclick = () => $$('#ed-sit [data-s]').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
+    $$('#ed-etq [data-s]').forEach((b) => { b.onclick = () => $$('#ed-etq [data-s]').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
     $$('#ed-tipo [data-t]').forEach((b) => { b.onclick = () => $$('#ed-tipo [data-t]').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
     const cjIn = $('#ed-cnpj'), cjM = $('#ed-cnpj-m');
     const cjMsg = () => { const v = cjIn.value, n = cnpjRaw(v).length; cjM.className = 'cjm'; cjM.textContent = '';
@@ -16645,6 +16647,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       if (outro) { toast(`“${outro.nome}” já usa esse nome ou apelido.`, true); return; }
       [['contato', 'ed-contato'], ['tel', 'ed-tel'], ['obs', 'ed-obs']].forEach(([k, id]) => { const v = $('#' + id).value.trim(); if (v) ni[k] = v; });
       if ($('#ed-sit [data-s="0"]').getAttribute('aria-pressed') === 'true') ni.inativo = true;
+      if ($('#ed-etq [data-s="1"]') && $('#ed-etq [data-s="1"]').getAttribute('aria-pressed') === 'true') ni.etqCert = true;
       if (CJS.length) ni.cnpjs = CJS.slice();   /* v64 */
       /* v64: ficha nova com CNPJ do mesmo grupo (mesma raiz) de uma ficha que já existe: provável filial */
       if (novo && cj && !grupoOk) { const g = entPorRaiz(kind, cj); if (g) { grupoBox(g, cj, nn); return; } }
@@ -16663,6 +16666,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
             entCnpjs(o).forEach((x) => { if (cnpjRaw(x) !== cnpjRaw(ni.cnpj || '') && !(ni.cnpjs || []).some((y) => cnpjRaw(y) === cnpjRaw(x))) ni.cnpjs = (ni.cnpjs || []).concat([cnpjFmt(x)]); });
             if (o.email) ni.email = normMails([ni.email, o.email].filter(Boolean).join(', ')).split(', ').filter((m, j2, A) => A.findIndex((b) => E.low(b) === E.low(m)) === j2).join(', ');
             if (o.critico) ni.critico = true;
+            if (o.etqCert) ni.etqCert = true;
             if (o.zebra && !ni.zebra) ni.zebra = o.zebra;
             if (!ni.cnpj && entCnpjs(o).length && !ni.estrangeiro) { ni.cnpj = cnpjFmt(entCnpjs(o)[0]); ni.cnpjs = (ni.cnpjs || []).filter((y) => cnpjRaw(y) !== cnpjRaw(ni.cnpj)); }
             JUNTA_IDS.push(o.id); JUNTA_NOMES.push(o.nome);
@@ -19219,6 +19223,88 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       try { await cqPatch(c, { st: nao ? 'n' : 'c', conc: clean(conc), pend: null, porEm: c.porEm || cqMe(), porNome: c.porNome || cqMeNome() }, nao ? 'Não precisa de certificado' : 'Concluído (feito fora da Central)'); closeLayer(); toast(`Pedido ${cqNum(c)} foi para Concluídos.`); render(); } catch (err) { cqErr(err); }
     };
   }
+  /* ================= v323: etiqueta do certificado (QR) =================
+     Só para os clientes marcados na ficha (Configurações › Clientes › "Etiqueta de certificado").
+     Sai na conclusão do certificado (e de novo pelo pedido em Concluídos). O QR abre a página pública do certificado
+     (pub/<código>, a mesma área da etiqueta do lote): NF, PV, cliente, O.C. e itens; o PDF (certificado + origens, sem a NF)
+     entra sozinho quando alguém salva o Documento completo. Reimprimir não muda o QR. */
+  const CQ_ETQ_TAM = [['100x35', '100 × 35 mm'], ['74x210', '74 × 210 mm']];
+  const cqEtqCli = (c) => { const o = c && cqFicha(c); return !!(o && o.etqCert && !o.inativo); };
+  const cqEtqQuer = (c) => !!(c && (c.etq || cqEtqCli(c)));
+  function cqEtqDados(c, app) {
+    const v = (app && app.doc && app.doc.certs && app.doc.certs[0] && app.doc.certs[0].v) || {}, t = (s) => String(s == null ? '' : s).trim();
+    let it = [];
+    try { it = app && typeof app.dcItensCert === 'function' ? app.dcItensCert().slice(0, 40).map((x) => clean({ n: x.n, qtd: t(x.qtd), desc: t(x.desc), espec: t(x.espec), mat: t(x.material), cor: t(x.corrida), oc: t(x.itemoc) })) : []; } catch (e) { it = []; }
+    return { num: t(v.M10) || cqNum(c), nf: t(v.G12) || t(c.nf), cli: t(v.A10) || t(c.cli), oc: t(v.A12), data: t(v.M12), it };
+  }
+  async function cqEtqPub(c, dados, pdf) {
+    const e0 = c.etq || {}, tok = e0.tok || newToken(), d = dados || {};
+    const pub = clean({ k: 'cert', num: d.num || e0.num || cqNum(c), pv: cqNum(c), nf: d.nf || e0.nf || c.nf || '', cli: d.cli || e0.cli || c.cli || '', oc: d.oc || e0.oc || '', data: d.data || e0.data || '',
+      it: d.it && d.it.length ? JSON.stringify(d.it) : (e0.it || ''), pdf: pdf || e0.pdf || '', at: Date.now() });
+    await DB.db.doc('pub/' + tok).set(pub);
+    const etq = clean({ tok, num: pub.num, nf: pub.nf, cli: pub.cli, oc: pub.oc, data: pub.data, it: pub.it || null, pdf: pub.pdf || null, at: Date.now() });
+    await soldWrite('certq/' + c.doc, { items: { [c.k]: { etq } } });
+    c.etq = etq;
+    return etq;
+  }
+  function cqEtqHTML(e, W, H) {
+    const url = pubUrl(e.tok), cli = cqCliCurto(e.cli || '') || e.cli || '', pv = e.pv || '';
+    if (H > W) {   /* 74 × 210 em pé */
+      const q = Math.min(W - 12, 62), bx = (l, v, fs) => `<div class="bx"><span>${esc(l)}</span><b style="font-size:${fs}mm">${esc(v || '—')}</b></div>`;
+      return `<div class="lab ce v" style="width:${W}mm;height:${H}mm"><div class="k c">CERTIFICADO DE QUALIDADE</div><div class="qr c">${qrSvg(url, q, 'L')}</div><div class="mini c">Aponte a câmera para ver o certificado</div>
+        ${bx('NOTA FISCAL', e.nf, 12)}${bx('PEDIDO DE VENDA', pv, String(pv).length > 9 ? 9 : 12)}${bx('CLIENTE', e.cli, 4.6)}${e.oc ? bx('O.C. DO CLIENTE', e.oc, 4.6) : ''}</div>`;
+    }
+    const q = Math.min(H - 6, 29);
+    return `<div class="lab ce" style="width:${W}mm;height:${H}mm"><div class="qr">${qrSvg(url, q, 'L')}</div><div class="tx"><div class="k">CERTIFICADO DE QUALIDADE</div>
+      <div class="rw"><span>NF</span><b>${esc(e.nf || '—')}</b></div><div class="rw"><span>PV</span><b style="font-size:${String(pv).length > 9 ? 6 : 7.5}mm">${esc(pv)}</b></div><div class="mini">${esc([cli, e.oc ? 'O.C. ' + e.oc : ''].filter(Boolean).join(' · '))}</div></div></div>`;
+  }
+  const CQ_ETQ_CSS = `.lab.ce{gap:4mm;padding:3mm 4mm}.lab.ce .tx{gap:1mm}.lab.ce .k{font-size:2.8mm;letter-spacing:.1em;font-weight:700}.lab.ce .rw{display:flex;align-items:baseline;gap:2mm;white-space:nowrap;overflow:hidden}.lab.ce .rw span{font-size:3.6mm;font-weight:700;width:6.5mm;flex:none}.lab.ce .rw b{font-size:7.5mm;font-weight:800;line-height:1}
+    .lab.ce .mini{font-size:2.9mm;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lab.ce.v{flex-direction:column;align-items:stretch;justify-content:space-between;padding:8mm 5mm}.lab.ce .c{text-align:center;align-self:center}
+    .lab.ce .bx{border:.5mm solid #000;border-radius:1.5mm;padding:2mm 3mm;display:grid;gap:.6mm}.lab.ce .bx span{font-size:2.8mm;letter-spacing:.1em;font-weight:700}.lab.ce .bx b{font-weight:800;line-height:1.05;overflow-wrap:anywhere}`;
+  async function cqEtqDialog(c, dados) {
+    if (!c) return;
+    if (!PUB()) { toast('A página do QR precisa do banco online.', true); return; }
+    let e = c.etq;
+    try { if (!e || dados) e = await cqEtqPub(c, dados || null); }
+    catch (err) { toast('Não consegui criar a página do QR: ' + ((err && (err.message || err.code)) || err), true); return; }
+    e = Object.assign({ pv: cqNum(c) }, e);
+    const cur = lsGet('cq-etqc', '100x35'), dims = () => ($('#ce-size').value === '74x210' ? [74, 210] : [100, 35]);
+    openModal(`Etiqueta do certificado · ${cqNum(c)}`, `<div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label class="field"><span>Tamanho</span><select id="ce-size">${CQ_ETQ_TAM.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+        <label class="field"><span>Cópias</span><input id="ce-n" type="number" min="1" max="50" value="1"></label></div>
+      <div class="lbprev" id="ce-prev"></div>
+      <p class="muted" style="margin:0;font-size:12.5px">O QR abre uma página só de consulta com NF, pedido, cliente e itens. O PDF (certificado + certificados de origem, sem a nota fiscal) aparece nela quando alguém salvar o Documento completo deste certificado.${e.pdf ? ' <b>Já tem PDF.</b>' : ''}</p>
+      <div class="formfoot"><button class="btn primary" type="button" id="ce-print">Imprimir</button><button class="btn" type="button" data-act="close">Fechar</button></div>`);
+    const draw = () => { const [W, H] = dims(); $('#ce-prev').classList.toggle('chp', H > W); $('#ce-prev').innerHTML = `<style>${LABEL_CSS(W, H).replace(/@page[^}]*}/, '').replace(/html,body\{[^}]*\}/, '').replace(/body\{[^}]*\}/, '')}${CQ_ETQ_CSS}</style><div class="lbsheet">${cqEtqHTML(e, W, H)}</div>`; };
+    $('#ce-size').addEventListener('input', draw); draw();
+    $('#ce-print').onclick = () => {
+      const [W, H] = dims(), n = Math.max(1, Math.min(50, +$('#ce-n').value || 1)); lsSet('cq-etqc', $('#ce-size').value);
+      printHTML(`<!doctype html><html><head><meta charset="utf-8"><title>Etiqueta ${esc(cqNum(c))}</title><style>${LABEL_CSS(W, H)}${CQ_ETQ_CSS}</style></head><body>${Array.from({ length: n }, () => cqEtqHTML(e, W, H)).join('')}</body></html>`, { semRodape: true });
+      logEntry('CERTQ', cqNum(c), 'alterado', `Etiqueta do certificado impressa (${n} cópia${n > 1 ? 's' : ''}, ${W} × ${H} mm)`, null);
+    };
+  }
+  /* Documento completo salvo: o PDF sem a NF vai para o Drive e a página do QR passa a mostrar o botão do PDF */
+  async function cqEtqPdf(c, bytes, nome, app) {
+    if (!c || !cqEtqQuer(c)) return;
+    if (!DRIVE_URL()) { toast('Etiqueta do certificado: o envio para o Google Drive não está configurado (Configurações › Aparência, logo e Drive). A página do QR fica sem o PDF.', true); return; }
+    try {
+      toast('Enviando o certificado para a página do QR…');
+      const f = new File([bytes], String(nome || cqNum(c)).replace(/\.pdf$/i, '') + ' - certificado e origens.pdf', { type: 'application/pdf' });
+      const j = await driveEnvia(f, { pasta: 'certificados-qualidade', arquivo: fileBase(cqNum(c)) });
+      await cqEtqPub(c, app ? cqEtqDados(c, app) : null, j.url);
+      logEntry('CERTQ', cqNum(c), 'alterado', 'Documento do certificado enviado para a página do QR (sem a NF)', null);
+      toast(`Pronto: o QR do certificado ${cqNum(c)} já abre o PDF.`);
+    } catch (err) { toast('Não consegui enviar o PDF para a página do QR: ' + ((err && (err.message || err.code)) || err), true); }
+  }
+  /* certificado já concluído, sem o editor aberto: os dados vêm da revisão congelada na conclusão (modelo principal) */
+  async function cqEtqDeRev(c) {
+    const cc = c.conc || {}; if (!cc.rev) return null;
+    try {
+      const sn = await DB.db.doc('certd/' + cc.rev).get(), r = sn && sn.exists ? sn.data() : null; if (!r || !r.doc) return null;
+      const D = JSON.parse(r.doc), certs = (D && D.certs) || [], v0 = (certs[0] && certs[0].v) || {}, t = (s) => String(s == null ? '' : s).trim(), it = [];
+      if ((r.modelo || cc.modelo || 'tubos') === 'tubos') certs.forEach((s) => { for (let n = 1; n <= (s.itens || 1) && it.length < 40; n++) { const row = 16 + n, g = (L) => t((s.v || {})[L + row]); const x = clean({ n: n + (s.inicio || 1) - 1, qtd: g('B'), desc: g('C'), oc: g('J'), espec: g('K'), mat: g('N'), cor: g('Q') }); if (x.desc || x.qtd) it.push(x); } });
+      return { num: t(v0.M10) || cqNum(c), nf: t(v0.G12) || t(c.nf), cli: t(v0.A10) || t(c.cli), oc: t(v0.A12), data: t(v0.M12), it };
+    } catch (e) { return null; }
+  }
   function cqVer(c) {
     const cc = c.conc || {}, adm = cqAdm();
     const lotes = (cc.lotes || []).map((id) => `<button type="button" style="--c:var(--av)" data-open="AV:${esc(id)}">${esc(id)}</button>`).join('');
@@ -19229,7 +19315,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         cc.justRif ? ['Sem RIF aprovado · justificativa', `${esc(cc.justRif.just)} — ${esc(cc.justRif.nome)}`] : null,
         Object.keys(c.ph || {}).length ? ['Pendências que teve', Object.values(c.ph).map((p) => `${esc(p.m || '')}${p.oc ? ' · OC ' + esc(p.oc) : ''} (${esc(cqDH(p.at))} → ${esc(cqDH(p.fim))})`).join('<br>')] : null])}
       ${lotes ? `<div class="fsec"><h3>Lotes ligados (${cc.lotes.length})</h3><div class="rel">${lotes}</div></div>` : ''}
-      <div class="formfoot">${c.st === 'c' && !cc.fora && cw('certq') ? `<button class="btn primary" type="button" data-act="cq-fazer" data-key="${esc(c.k)}">Abrir o certificado</button>` : ''}${adm ? `<button class="btn" type="button" data-act="cq-reabrir" data-key="${esc(c.k)}">Voltar para a fila</button>` : ''}${DB.owner ? `<button class="btn ghost tcrit" type="button" data-act="cq-del" data-key="${esc(c.k)}">Apagar (conta dona)</button>` : ''}<button class="btn" type="button" data-act="close">Fechar</button></div>`);
+      <div class="formfoot">${c.st === 'c' && !cc.fora && cw('certq') ? `<button class="btn primary" type="button" data-act="cq-fazer" data-key="${esc(c.k)}">Abrir o certificado</button>` : ''}${c.st === 'c' && cw('certq') && PUB() ? `<button class="btn" type="button" data-act="cq-etq" data-key="${esc(c.k)}">${c.etq ? 'Reimprimir a etiqueta do certificado' : 'Etiqueta do certificado (QR)'}</button>` : ''}${adm ? `<button class="btn" type="button" data-act="cq-reabrir" data-key="${esc(c.k)}">Voltar para a fila</button>` : ''}${DB.owner ? `<button class="btn ghost tcrit" type="button" data-act="cq-del" data-key="${esc(c.k)}">Apagar (conta dona)</button>` : ''}<button class="btn" type="button" data-act="close">Fechar</button></div>`);
   }
 
   /* ---------- editor: o certificado dentro da Central ---------- */
@@ -19291,6 +19377,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       /* v41: área de trabalho do certificado (imagens G1 a G6) — o que antes ficava no painel da direita vem por aqui */
       info: () => { const e = S.cqEd, cc = e && e.k ? cqFind(e.k) : null; return { lotes: e && e.lotes ? e.lotes.length : 0, pv: cc ? cqNum(cc) : '' }; },
       acao: (k, v) => cqWsAcao(k, v),
+      etqPdf: () => { const e = S.cqEd, cc = e && e.k ? cqFind(e.k) : null; return cqEtqQuer(cc); },   /* v323: Documento completo manda o PDF sem a NF para a página do QR */
       linkPendente: () => cqLinkPendente(),   /* v52: pedido posto na fila pelo link do Omie */
       lotesAV: () => (S.cqLots || []).map((x) => ({ id: x.id, corrida: x.corrida == null ? '' : String(x.corrida), desc: lotTxt(x) })),   /* v86: lote sugerido pela corrida na etiqueta */
     };
@@ -19545,6 +19632,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (k === 'log') { if (c && cw('certq')) { logEntry('CERTQ', cqNum(c), 'alterado', String(v || '').slice(0, 300), null); if (/^Documento completo/i.test(String(v || ''))) { const tx = String(v), nm = (re) => { const m = re.exec(tx); return m ? +m[1] : null; };   /* v131: guarda os números do Data Book para os indicadores */
         cqPatch(c, { db: clean({ at: Date.now(), by: DB.me || null, nome: cqMeNome(), pags: nm(/(\d+) página/), orig: nm(/(\d+) certificado\(s\) de origem/), etq: nm(/(\d+) etiqueta/), nf: /com a NF/.test(tx) ? true : /sem a NF/.test(tx) ? false : null }) }, null).catch(() => {}); }; } return; }   /* v85: documento completo salvo; v113: marca o pedido (Data Book) */
     if (k === 'voltar') { cqAct('cq-voltar'); return; }
+    if (k === 'etqPdf') { if (c && v && v.bytes) cqEtqPdf(c, v.bytes, v.nome, cqApp()); return; }
     if (k === 'rif') {
       if (!c) { toast('Certificado avulso: não tem pedido para conferir o RIF.', true); return; }
       const box = cqRifBox(c);
@@ -19856,6 +19944,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         logEntry('CERTQ', R.num, 'criado', `Certificado avulso salvo (${R.itens} itens)`, null);
       }
       closeLayer(); toast(`Pedido ${c ? cqNum(c) : R.num} concluído${conc.lotes.length ? ` · ${conc.lotes.length} lote(s) ligado(s)` : ''}.`);
+      if (c && cqEtqCli(c) && PUB()) { const dd = cqEtqDados(c, app); setTimeout(() => cqEtqDialog(Object.assign({}, cqFind(c.k) || c, { conc }), dd), 400); }   /* v323: cliente com etiqueta de certificado */
       const st = $('#cq-st'); if (st) st.textContent = 'concluído ' + hhmm(Date.now());
     } catch (err) { cqErr(err); if (b) { b.disabled = false; b.textContent = 'Tentar de novo'; } }
   }
@@ -19884,6 +19973,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'cq-iraba') { abaIr(c); return true; }
     if (a === 'cq-menu') { cqMenu(c); return true; }
     if (a === 'cq-ver') { cqVer(c); return true; }
+    if (a === 'cq-etq') { closeLayer(); (async () => { const app = S.cqEd && S.cqEd.k === c.k ? cqApp() : null; cqEtqDialog(c, app ? cqEtqDados(c, app) : c.etq ? null : await cqEtqDeRev(c)); })(); return true; }   /* v323 */
     if (a === 'cq-pegar') { cqPegar(c, cqMe(), cqMeNome(), 'Pegou o pedido').then((ok) => { if (ok) render(); }); return true; }
     if (a === 'cq-pass') { cqPassForm(c); return true; }
     if (a === 'cq-pend') { cqPendForm(c); return true; }
