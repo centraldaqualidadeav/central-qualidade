@@ -7034,7 +7034,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 323; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 325; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -19226,7 +19226,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   /* ================= v323: etiqueta do certificado (QR) =================
      Só para os clientes marcados na ficha (Configurações › Clientes › "Etiqueta de certificado").
      Sai na conclusão do certificado (e de novo pelo pedido em Concluídos). O QR abre a página pública do certificado
-     (pub/<código>, a mesma área da etiqueta do lote): NF, PV, cliente, O.C. e itens; o PDF (certificado + origens, sem a NF)
+     (pub/<código>, a mesma área da etiqueta do lote): NF, PV, cliente, O.C. e itens; o PDF (Data Book completo)
      entra sozinho quando alguém salva o Documento completo. Reimprimir não muda o QR. */
   const CQ_ETQ_TAM = [['100x35', '100 × 35 mm'], ['74x210', '74 × 210 mm']];
   const cqEtqCli = (c) => { const o = c && cqFicha(c); return !!(o && o.etqCert && !o.inativo); };
@@ -19272,7 +19272,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     openModal(`Etiqueta do certificado · ${cqNum(c)}`, `<div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label class="field"><span>Tamanho</span><select id="ce-size">${CQ_ETQ_TAM.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="field"><span>Cópias</span><input id="ce-n" type="number" min="1" max="50" value="1"></label></div>
       <div class="lbprev" id="ce-prev"></div>
-      <p class="muted" style="margin:0;font-size:12.5px">O QR abre uma página só de consulta com NF, pedido, cliente e itens. O PDF (certificado + certificados de origem, sem a nota fiscal) aparece nela quando alguém salvar o Documento completo deste certificado.${e.pdf ? ' <b>Já tem PDF.</b>' : ''}</p>
+      <p class="muted" style="margin:0;font-size:12.5px">O QR abre uma página só de consulta com NF, pedido, cliente e itens. O PDF (o Data Book completo: nota fiscal, certificado e certificados de origem) aparece nela quando alguém salvar o Documento completo deste certificado.${e.pdf ? ' <b>Já tem PDF.</b>' : ''}</p>
       <div class="formfoot"><button class="btn primary" type="button" id="ce-print">Imprimir</button><button class="btn" type="button" data-act="close">Fechar</button></div>`);
     const draw = () => { const [W, H] = dims(); $('#ce-prev').classList.toggle('chp', H > W); $('#ce-prev').innerHTML = `<style>${LABEL_CSS(W, H).replace(/@page[^}]*}/, '').replace(/html,body\{[^}]*\}/, '').replace(/body\{[^}]*\}/, '')}${CQ_ETQ_CSS}</style><div class="lbsheet">${cqEtqHTML(e, W, H)}</div>`; };
     $('#ce-size').addEventListener('input', draw); draw();
@@ -19282,18 +19282,28 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       logEntry('CERTQ', cqNum(c), 'alterado', `Etiqueta do certificado impressa (${n} cópia${n > 1 ? 's' : ''}, ${W} × ${H} mm)`, null);
     };
   }
-  /* Documento completo salvo: o PDF sem a NF vai para o Drive e a página do QR passa a mostrar o botão do PDF */
+  /* Documento completo salvo: o Data Book vai para o Drive e a página do QR passa a mostrar o botão do PDF */
   async function cqEtqPdf(c, bytes, nome, app) {
     if (!c || !cqEtqQuer(c)) return;
     if (!DRIVE_URL()) { toast('Etiqueta do certificado: o envio para o Google Drive não está configurado (Configurações › Aparência, logo e Drive). A página do QR fica sem o PDF.', true); return; }
     try {
       toast('Enviando o certificado para a página do QR…');
-      const f = new File([bytes], String(nome || cqNum(c)).replace(/\.pdf$/i, '') + ' - certificado e origens.pdf', { type: 'application/pdf' });
+      const f = new File([bytes], String(nome || cqNum(c)).replace(/\.pdf$/i, '') + ' - Data Book.pdf', { type: 'application/pdf' });
       const j = await driveEnvia(f, { pasta: 'certificados-qualidade', arquivo: fileBase(cqNum(c)) });
       await cqEtqPub(c, app ? cqEtqDados(c, app) : null, j.url);
-      logEntry('CERTQ', cqNum(c), 'alterado', 'Documento do certificado enviado para a página do QR (sem a NF)', null);
+      logEntry('CERTQ', cqNum(c), 'alterado', 'Data Book enviado para a página do QR', null);
       toast(`Pronto: o QR do certificado ${cqNum(c)} já abre o PDF.`);
     } catch (err) { toast('Não consegui enviar o PDF para a página do QR: ' + ((err && (err.message || err.code)) || err), true); }
+  }
+  /* v324: logo depois de salvar o Data Book (Documento completo): oferece a etiqueta; o Data Book vai para a página do QR */
+  function cqEtqDepoisDB(c, bytes, nome) {
+    const app = cqApp(), dados = cqEtqDados(c, app), tinha = !!c.etq;
+    if (tinha) cqEtqPdf(c, bytes, nome, app);   /* já tem etiqueta: só atualiza o PDF da página */
+    openModal('Data Book salvo', `<div class="cqdlg"><b class="cqpv">${esc(cqNum(c))}</b><span class="cqnf mono">NF ${esc(c.nf || '—')}</span><span>${esc(c.cli || '')}</span></div>
+      <p style="margin:0">${tinha ? 'Quer <b>reimprimir</b> a etiqueta do certificado? O QR continua o mesmo e já abre o PDF novo.' : 'Quer imprimir a <b>etiqueta do certificado</b> (QR)? O QR abre a página do certificado com este Data Book em PDF.'}</p>
+      <div class="formfoot"><button class="btn primary" type="button" id="db-etq">${tinha ? 'Reimprimir a etiqueta' : 'Imprimir a etiqueta'}</button><button class="btn" type="button" id="db-nao">Agora não</button></div>`);
+    $('#db-etq').onclick = async () => { closeLayer(); await cqEtqDialog(c, dados); if (!tinha && c.etq) cqEtqPdf(Object.assign(c, {}), bytes, nome, app); };
+    $('#db-nao').onclick = () => { closeLayer(); if (!tinha && cqEtqCli(c)) cqEtqPdf(c, bytes, nome, app); };   /* cliente marcado: a página do QR já fica com o PDF para quando imprimir */
   }
   /* certificado já concluído, sem o editor aberto: os dados vêm da revisão congelada na conclusão (modelo principal) */
   async function cqEtqDeRev(c) {
@@ -19377,7 +19387,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       /* v41: área de trabalho do certificado (imagens G1 a G6) — o que antes ficava no painel da direita vem por aqui */
       info: () => { const e = S.cqEd, cc = e && e.k ? cqFind(e.k) : null; return { lotes: e && e.lotes ? e.lotes.length : 0, pv: cc ? cqNum(cc) : '' }; },
       acao: (k, v) => cqWsAcao(k, v),
-      etqPdf: () => { const e = S.cqEd, cc = e && e.k ? cqFind(e.k) : null; return cqEtqQuer(cc); },   /* v323: Documento completo manda o PDF sem a NF para a página do QR */
+      etqPdf: () => { const e = S.cqEd, cc = e && e.k ? cqFind(e.k) : null; return cqEtqQuer(cc); },
+      etqDB: () => { const e = S.cqEd; return !!(e && e.k && cqFind(e.k) && PUB() && cw('certq')); },   /* v324 */   /* v323: Documento completo manda o PDF sem a NF para a página do QR */
       linkPendente: () => cqLinkPendente(),   /* v52: pedido posto na fila pelo link do Omie */
       lotesAV: () => (S.cqLots || []).map((x) => ({ id: x.id, corrida: x.corrida == null ? '' : String(x.corrida), desc: lotTxt(x) })),   /* v86: lote sugerido pela corrida na etiqueta */
     };
@@ -19633,6 +19644,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         cqPatch(c, { db: clean({ at: Date.now(), by: DB.me || null, nome: cqMeNome(), pags: nm(/(\d+) página/), orig: nm(/(\d+) certificado\(s\) de origem/), etq: nm(/(\d+) etiqueta/), nf: /com a NF/.test(tx) ? true : /sem a NF/.test(tx) ? false : null }) }, null).catch(() => {}); }; } return; }   /* v85: documento completo salvo; v113: marca o pedido (Data Book) */
     if (k === 'voltar') { cqAct('cq-voltar'); return; }
     if (k === 'etqPdf') { if (c && v && v.bytes) cqEtqPdf(c, v.bytes, v.nome, cqApp()); return; }
+    if (k === 'etqDB') { if (c && v && v.bytes) cqEtqDepoisDB(c, v.bytes, v.nome); return; }
     if (k === 'rif') {
       if (!c) { toast('Certificado avulso: não tem pedido para conferir o RIF.', true); return; }
       const box = cqRifBox(c);

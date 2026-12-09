@@ -4738,7 +4738,7 @@ async function dcSalvar(btn) {
     if (!salvo) { btn.disabled = false; return; }
     if (querLog) { try { const h = wsHost(); const ne = DC.orig.reduce((n, o) => n + Object.values(o.etq || {}).reduce((m, L) => m + L.length, 0), 0); if (h && h.acao) h.acao('log', `Documento completo salvo: ${salvo} · ${DC.final.pags} página(s)${DC.nf ? ' · com a NF' : ' · sem a NF'} · ${DC.orig.length} certificado(s) de origem · ${ne} etiqueta(s)`); } catch (e) { /* só o histórico */ } }
     toast(`Documento completo salvo: ${salvo} (${DC.final.pags} páginas)`);
-    try { const h = wsHost(); if (h && typeof h.etqPdf === 'function' && h.etqPdf() && h.acao) { const nf = DC.nf; DC.nf = null; let m = null; try { m = await dcMontar(); } finally { DC.nf = nf; } if (m && m.bytes) h.acao('etqPdf', { bytes: m.bytes, nome: salvo }); } } catch (e) { console.error(e); }   /* v323: PDF sem a NF para a página do QR do certificado */
+    try { const h = wsHost(); if (h && h.acao && (typeof h.etqDB === 'function' ? h.etqDB() : typeof h.etqPdf === 'function' && h.etqPdf())) { const m = { bytes: DC.final.bytes }; if (m && m.bytes) h.acao(typeof h.etqDB === 'function' ? 'etqDB' : 'etqPdf', { bytes: m.bytes, nome: salvo }); } } catch (e) { console.error(e); }   /* v323/v324: PDF sem a NF para a página do QR · v324: logo depois do Data Book, oferece a etiqueta */
     dcFechar();
   } catch (e) { console.error(e); toast('Não foi possível salvar: ' + (e && e.message ? e.message : e), true); btn.disabled = false; }
 }
