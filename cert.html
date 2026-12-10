@@ -989,6 +989,8 @@ html.ws-semprev .ws-faixa { display: flex; flex-direction: column; align-items: 
   .ws-nv, .ws-nvr { max-width: 100%; min-width: 0; } .ws-sec { padding: 14px 12px 14px; }
   .ws-sech .ws-bar { flex-wrap: wrap; }
 }
+/* v356: com a faixa da Jurong / Polar1 a tela tem uma linha a mais; sem isto as abas ficavam com altura zero, escondidas atrás da prévia */
+.ws:has(> .ws-jp) { grid-template-rows: auto auto auto minmax(0, 1fr); }
 </style>
 </head>
 <body>
@@ -8001,7 +8003,6 @@ function wsMontar() {
       <section class="ws-main" id="ws-main"></section>
       <aside class="ws-side">
         <div class="ws-card ws-prev"><div class="ws-ch"><b>Prévia do PDF</b><span>atualiza ao digitar</span><button type="button" class="ws-rec" id="ws-rec" title="Recolher a prévia: a grade usa a tela toda" aria-label="Recolher a prévia do PDF">»</button></div><button type="button" class="ws-pv" id="ws-pv" title="Abrir a prévia do PDF em tamanho real"></button></div>
-        <div class="ws-card ws-confc" id="ws-confc"></div>
         <div class="ws-card ws-folha" id="ws-folha"></div>
         <button type="button" class="ws-faixa" id="ws-faixa" title="Abrir a prévia do PDF" aria-label="Abrir a prévia do PDF"><i>«</i><span>Prévia do PDF</span><em id="ws-faixa-av" hidden></em></button>
       </aside>
@@ -8135,10 +8136,11 @@ function wsAbas() {
 let wsConfT = 0;
 function wsConfAgenda() { clearTimeout(wsConfT); wsConfT = setTimeout(wsConfCard, 120); }
 function wsConfCard() {
-  const el = $('ws-confc'); if (!el || !WS.on) return;
+  if (!WS.on) return;
   let L = []; try { L = conferir(doc.certs); } catch (e) { L = []; }
   const imp = L.filter(x => x.tipo !== 'aviso').length, av = L.length - imp, nf = doc.certs.length;
   const bt = $('ws-confn'); if (bt) { bt.hidden = !L.length; bt.textContent = String(L.length); bt.className = 'ws-bdg' + (imp ? ' cr' : ''); }
+  const el = $('ws-confc'); if (!el) return;   /* v357: o cartão saiu da lateral (a prévia usa o espaço); o número continua no botão Conferir */
   const pil = !L.length ? '<em class="ws-pill ok">tudo certo</em>' : imp ? `<em class="ws-pill cr">${imp} impede${imp === 1 ? '' : 'm'}</em>` : `<em class="ws-pill wn">${av} aviso${av === 1 ? '' : 's'}</em>`;
   el.innerHTML = `<div class="ws-ch"><b>Conferência</b>${pil}</div>` + (L.length
     ? `<div class="ws-cfl">${L.slice(0, 6).map((x, i) => `<button type="button" class="ws-cfi ${x.tipo === 'aviso' ? 'w' : 'x'}" data-i="${i}" title="Ir para a célula"><i>${x.tipo === 'aviso' ? '!' : '✕'}</i><span>${wsEsc((nf > 1 ? rotuloFolha(x.ci) + ' · ' : '') + x.msg)}</span></button>`).join('')}</div>${L.length > 6 ? `<small class="ws-cfm">… e mais ${L.length - 6}</small>` : ''}<button type="button" class="ws-b ws-cfa" data-all="1">Ver a conferência completa</button>`
