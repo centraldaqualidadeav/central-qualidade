@@ -7144,7 +7144,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 339; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 340; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -13913,7 +13913,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   };
   VIEWS.serv = (main) => {
     const M = S.model, f = S.f.serv || (S.f.serv = {});
-    main.innerHTML = `<div class="view">${head('Serviços', 'Serviços terceirizados (galvanização, mão de obra, pintura…) com NF, pedidos e certificado.', newBtn('serv', 'Novo serviço', 1))}
+    main.innerHTML = `<div class="view">${head('Serviços', 'Serviços terceirizados (galvanização, mão de obra, pintura…) com NF, pedidos e certificado.', (cw('serv') ? '<button class="btn" type="button" data-act="serv-folha" title="Folha em branco para anotar à caneta serviços e notas de consumo">🖨 Imprimir folha manual</button>' : '') + newBtn('serv', 'Novo serviço', 1))}
       <div class="filters">${ftext('fs-q', 'Buscar', f.q, 'NF, pedido, certificado…', 1)}${fsel('fs-desc', 'Descrição', distinct(M.serv, (x) => x.desc), f.desc)}${ftext('fs-forn', 'Fornecedor', f.forn, 'nome do fornecedor')}${fdate('fs-de', 'Data de', f.de)}${fdate('fs-ate', 'até', f.ate)}
       <label class="field"><span>Certificado</span><select id="fs-cert"><option value="">Todos</option><option value="com" ${f.cert === 'com' ? 'selected' : ''}>Com certificado</option><option value="sem" ${f.cert === 'sem' ? 'selected' : ''}>Sem certificado</option></select></label><button class="btn ghost" type="button" id="f-clear">Limpar filtros</button></div><div id="tbl"></div></div>`;
     const draw = () => {
@@ -23160,6 +23160,26 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   /* v72: folha do RIR para anotar à caneta (internet fora do ar): em branco, sem número, os itens do checklist do tablet,
      4 lotes por folha separados por linha grossa; feita para impressora preto e branco com pouca tinta (só linhas e letras) */
+  /* v340: folha manual de recebimento de serviços e notas de consumo (A4 deitada, preto e branco, pouca tinta) */
+  function servFolhaHTML() {
+    const bx = (l) => `<span class="op"><span class="bx"></span>${l}</span>`, N = 20;
+    const linha = `<tr><td></td><td></td><td></td><td></td><td></td><td class="c">${bx('S')}${bx('C')}</td><td class="c">${bx('AP')}${bx('SI')}${bx('IC')}${bx('DV')}</td><td></td><td class="c"><span class="bx"></span></td></tr>`;
+    const corpo = `<div class="lg2"><b>Tipo:</b><span>S = serviço (galvanização, usinagem, pintura, ensaio…)</span><span>C = consumo / uso interno</span><b class="sp">Situação:</b><span>AP = aprovado</span><span>SI = sem inspeção</span><span>IC = sujeito à inspeção do cliente (escreva qual em Observação)</span><span>DV = devolução</span></div>
+      <table class="fl"><colgroup><col style="width:14mm"><col style="width:25mm"><col style="width:44mm"><col style="width:23mm"><col style="width:26mm"><col style="width:17mm"><col style="width:44mm"><col><col style="width:17mm"></colgroup>
+        <thead><tr><td>Hora</td><td>Nota fiscal</td><td>Fornecedor</td><td>Pedido de compra</td><td>Pedido de venda<small>ou "uso interno"</small></td><td>Tipo</td><td>Situação</td><td>Observação<small>cliente da inspeção, motivo da devolução, item…</small></td><td>Na Central<small>✓ lançado</small></td></tr></thead>
+        <tbody>${linha.repeat(N)}</tbody></table>`;
+    const aprov = '<table class="fa"><tr><td>Assinatura de quem recebeu<span class="ln"></span></td><td>Conferido pela Qualidade<span class="ln"></span></td><td>Passado para a Central em ____/____/______ por<span class="ln"></span></td></tr></table>';
+    const extra = `@page{size:A4 landscape;margin:0}.pgA4{width:297mm;height:210mm}.hd .lg{min-height:15mm}.hd>div{padding:1.6mm 3mm}.hd .n{gap:.6mm}
+      .lg2{display:flex;flex-wrap:wrap;gap:1mm 5mm;font-size:8pt;margin-top:2.2mm;border:1.3px solid #000;padding:1.4mm 3mm}.lg2 b{font-size:8.4pt}.lg2 .sp{margin-left:3mm}
+      table.fl{table-layout:fixed;margin-top:2mm}.fl td{border:1px solid #000;padding:0 1.2mm;height:5.9mm;font-size:8pt;vertical-align:middle}
+      .fl thead td{font:700 7.4pt Arial;text-transform:uppercase;letter-spacing:.03em;text-align:center;border-bottom:2px solid #000;height:8mm;line-height:1.1;background:#fff}
+      .fl thead small{display:block;font:400 6.3pt Arial;text-transform:none;letter-spacing:0;color:#444}.c{text-align:center;white-space:nowrap}
+      .bx{display:inline-block;width:3.3mm;height:3.3mm;border:1.4px solid #000;border-radius:.6mm;vertical-align:-.7mm;margin-right:.6mm;background:#fff}.op{margin:0 1mm;font-size:7.8pt}
+      table.fa{margin-top:2mm}.fa td{border:1.3px solid #000;padding:1.2mm 3mm;font-size:8.3pt;vertical-align:top;width:33.3%}.fa .ln{display:block;border-bottom:1px solid #000;height:5mm}`;
+    return relDocHTML({ titulo: 'Folha-servicos-consumo', cor: '#000', nome: 'RECEBIMENTO · SERVIÇOS E NOTAS DE CONSUMO', sub: 'Folha manual · depois passar para a Central (Serviços) · uma linha por nota fiscal', num: '',
+      linhas: '<div><span>Data</span><b>____/____/______</b></div><div><span>Recebido por</span><b>______________</b></div><div><span>Folha nº</span><b>____ de ____</b></div>', corpo, aprov,
+      form: 'SERV', margem: '8mm 9mm 9mm', rodape: 'Aços Vital · Qualidade · Folha de recebimento de serviços e notas de consumo', rodNum: '', extra });
+  }
   function riCanetaHTML() {
     const it = rirItensCfg(), N = 4, cols = Array.from({ length: N });
     const bx = (l) => `<span class="op"><span class="bx"></span>${l}</span>`;
@@ -30254,6 +30274,7 @@ ${trGuil(W, H, M, B)}
       if (a && a.startsWith('nx-') && nxAct(a, key)) return;   /* v101: indicadores no visual novo */
       if (a && a.startsWith('eq-') && eqAct(a, key)) return;
       if (a === 'bk-dl') { const f = (VY.files || [])[+key]; if (f) saveFile(f[0], f[1]); return; }
+      if (a === 'serv-folha') { printHTML(servFolhaHTML()); return; }   /* v340 */
       if (a === 'rnc-apagar') { rncApagar(key); return; }
       if (a === 'inb-adm') { inbAdmDialog(); return; }
       if (a === 'pq-det') { const g = act.closest('.pq2g'), d = g && g.querySelector('.det'); if (d) { d.hidden = !d.hidden; act.setAttribute('aria-expanded', String(!d.hidden)); act.textContent = d.hidden ? 'ver detalhes ▾' : 'esconder ▴'; } return; }
