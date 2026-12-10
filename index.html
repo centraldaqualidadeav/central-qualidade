@@ -2304,6 +2304,24 @@ body.tabmode .main { padding: 0 !important; }
 .jppl { display: grid; gap: 4px; max-height: 50vh; overflow: auto; } .jppr { display: grid; grid-template-columns: 80px 100px minmax(0, 1fr) 110px auto; gap: 8px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); font-size: 13px; }
 @media (max-width: 600px) { .jppr { grid-template-columns: 70px minmax(0, 1fr) auto; } .jppr > :nth-child(2), .jppr > :nth-child(4) { display: none; } }
 .jphist { display: grid; gap: 4px; font-size: 13px; }
+.cqg { display: flex; align-items: center; gap: 10px; border: 2px solid var(--cal); border-radius: 11px; background: var(--sunken); padding: 4px 14px; margin: 10px 0 8px; }
+.cqgi { font-size: 16px; } .cqgin { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 500 16px var(--f-body); padding: 9px 0; outline: none; }
+.cqgh { font-size: 12px; color: var(--ink-3); white-space: nowrap; } .cqgh kbd { font: 600 11px var(--f-mono); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 5px; }
+@media (max-width: 900px) { .cqgh { display: none; } }
+.cqgf { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.cqgf button { border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); color: var(--ink-2); padding: 5px 12px; font: 500 13px var(--f-body); cursor: pointer; }
+.cqgf button b { font: 600 11.5px var(--f-mono); color: var(--ink-3); margin-left: 3px; } .cqgf button[aria-pressed="true"] { border-color: var(--cal); background: color-mix(in srgb, var(--cal) 18%, var(--surface)); color: var(--ink); }
+.cqgf select { width: auto; padding: 5px 9px; font-size: 13px; }
+.cqgres { border: 1px solid var(--line-2); border-radius: 11px; background: var(--surface); overflow: hidden; margin-bottom: 14px; box-shadow: 0 10px 26px rgba(0, 0, 0, .3); }
+.cqgg { padding: 6px 14px; font: 700 11px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); background: var(--surface-2); border-top: 1px solid var(--line); } .cqgg:first-child { border-top: 0; } .cqgmais { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.cqgr { display: grid; grid-template-columns: 90px minmax(0, 1.2fr) minmax(0, 1fr) 120px auto; gap: 12px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--line); cursor: pointer; }
+.cqgr:hover, .cqgr:focus { background: color-mix(in srgb, var(--cal) 9%, var(--surface)); outline: none; }
+.cqgpv { font: 800 22px/1 var(--f-display); } .cqgc, .cqgo { display: grid; min-width: 0; } .cqgc b, .cqgo b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cqgc small, .cqgo small { font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cqgr .chip { justify-self: start; }
+@media (max-width: 760px) { .cqgr { grid-template-columns: 70px minmax(0, 1fr); } .cqgr .cqgo { grid-column: 2; } .cqgr .chip { grid-column: 2; } .cqgr > .btn { display: none; } }
+.cqav { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; border: 1px solid color-mix(in srgb, var(--warn) 60%, var(--line)); background: color-mix(in srgb, var(--warn) 12%, var(--surface)); border-left: 5px solid var(--warn); border-radius: 10px; padding: 10px 14px; margin: 10px 0 12px; }
+.cqav b { display: block; font-size: 15px; } .cqav small { color: var(--ink-2); font-size: 12.5px; } .cqavi { font-size: 24px; }
+@media (max-width: 600px) { .cqav { grid-template-columns: auto minmax(0, 1fr); } .cqav .btn { grid-column: 1 / -1; } }
 .cqfpv.zc { border: 3px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, repeating-linear-gradient(-45deg, var(--z) 0 6px, #111 6px 12px) border-box; } .cqtag.star.hoje { box-shadow: 0 0 0 2px rgba(122, 31, 36, .35); } .cqtag.star.late { background: #1c2126; color: #fff; }
 .cqc.crit .cqtag.star { background: #fff; color: #7a1f24; } .cqc.crit .cqtag.star.hoje { box-shadow: 0 0 0 2px rgba(255, 255, 255, .45); } .cqc.crit .cqtag.star.late { background: #1c2126; color: #fff; }
 html[data-theme="dark"] .cqc.crit { background: #5e1b20; border-color: #8f2a30; box-shadow: 0 0 0 1px #8f2a30; color: #fff; }
@@ -7188,7 +7206,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 346; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 348; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -18837,8 +18855,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   const jpNomes = (c) => { const o = cqFicha(c); return [c.cli].concat(o ? [o.nome].concat(o.apelidos || []) : []).map((n) => E.key(n || '')).filter(Boolean); };
   const jpCliDe = (c) => { const N = jpNomes(c); return jpCfg().clis.find((t) => { const k = E.key(t); return k && N.some((n) => n.includes(k)); }) || null; };
   /* v345: os concluídos antigos (antes da data) desses clientes também moram no módulo, direto em Concluídos */
-  const jpAntigo = (c) => !!c && !c.jpOut && !c.jpPux && (c.st === 'c' || c.st === 'n') && (c.imp || 0) < jpCfg().desde && !!jpCliDe(c);
-  const cqJP = (c) => !!c && !c.jpOut && (!!c.jpPux || (!!jpCliDe(c) && ((c.imp || 0) >= jpCfg().desde || jpAntigo(c))));
+  /* v348: todo pedido da Jurong / Polar1 mora no módulo; os concluídos antes da data vão direto para Concluídos (sem análise) */
+  const jpAntigo = (c) => !!c && !c.jpOut && !c.jpPux && !c.jpA && (c.st === 'c' || c.st === 'n') && ((c.conc && c.conc.at) || c.imp || 0) < jpCfg().desde && !!jpCliDe(c);
+  const cqJP = (c) => !!c && !c.jpOut && (!!c.jpPux || !!jpCliDe(c));
   const jpAnaPode = () => cqAdm() || jpCfg().ana.includes(cqMe());
   function jpEtapa(c) {
     const a = c.jpA || null;
@@ -18904,7 +18923,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         <span class="cqflt">${fb('todos', 'Todos')}${cf.clis.map((x) => fb(x, x.charAt(0) + x.slice(1).toLowerCase())).join('')}</span>
         <span class="cqflt">${['quadro', 'conc'].map((k) => `<button type="button" data-act="jp-ver" data-key="${k}" aria-pressed="${ver === k}">${k === 'quadro' ? 'Quadro' : `Concluídos <b>${NF.format(J.filter((c) => jpEtapa(c) === 'conc').length)}</b>`}</button>`).join('')}</span>
         <input id="jp-q" class="inp cqq" type="search" placeholder="PV, NF, cliente, OC…" value="${esc(S.jpQ || '')}" autocomplete="off">
-        ${ana ? '<button class="btn small" type="button" data-act="jp-pux">+ Puxar pedido antigo</button>' : ''}</header>
+        ${ana ? '<button class="btn small" type="button" data-act="jp-pux">+ Puxar pedido</button>' : ''}</header>
       <div class="jpkp"><div style="--k:var(--av-lar)"><b>${NF.format(E3.fazer.length)}</b>a fazer</div><div style="--k:var(--warn)"><b>${NF.format(E3.anal.length)}</b>em análise</div><div style="--k:var(--ok)"><b>${NF.format(E3.lib.length)}</b>liberados</div><div style="--k:var(--crit)"><b>${NF.format(venc)}</b>vence hoje ou atrasado</div><div style="--k:var(--warn)"><b>${NF.format(E3.fazer.filter((c) => c.pend).length)}</b>com pendência</div></div>
       ${corpo}</section>`;
   }
@@ -18933,19 +18952,22 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     openModal(`Pedido ${cqNum(c)} · ${jpTitulo()}`, `<p class="muted" style="margin:0">${esc(c.cli || '')} · NF ${esc(c.nf || '—')}</p>
       ${h.length ? `<div class="fsec"><h3>Histórico da análise</h3><div class="jphist">${h.slice().reverse().map((x) => `<div><b class="mono">${esc(cqDH(x.at))}</b> ${x.st === 'lib' ? 'Analisado, OK' : x.st === 'dev' ? 'Devolvido' : esc(x.st)}${x.nome ? ' · ' + esc(x.nome) : ''}${x.motivo ? ' · “' + esc(x.motivo) + '”' : ''}</div>`).join('')}</div></div>` : ''}
       <div class="formfoot"><button class="btn" type="button" data-act="cq-ver" data-key="${esc(c.k)}">Ver o pedido</button><button class="btn ghost tcrit" type="button" id="jp-out">Tirar do módulo</button><button class="btn" type="button" data-act="close">Fechar</button></div>`);
-    $('#jp-out').onclick = () => { closeLayer(); confirmBox('Tirar do módulo', `Tirar o pedido ${cqNum(c)} do módulo ${jpTitulo()}? Ele volta para a lista normal de Certificados. Nada é apagado.`, 'Tirar do módulo', async () => {
+    $('#jp-out').onclick = () => jpTirar(c);
+  }
+  function jpTirar(c) {
+    { closeLayer(); confirmBox('Tirar do módulo', `Tirar o pedido ${cqNum(c)} do módulo ${jpTitulo()}? Ele volta para a lista normal de Certificados. Nada é apagado.`, 'Tirar do módulo', async () => {
       try { await cqPatch(c, { jpOut: clean({ at: Date.now(), by: DB.me || null, nome: cqMeNome() }), jpPux: null }, `Tirado do módulo ${jpTitulo()}`); toast(`Pedido ${cqNum(c)} voltou para a lista normal.`); render(); } catch (err) { cqErr(err); }
     }); };
   }
   function jpPuxar() {
     if (!jpAnaPode()) { toast('Só administradores ou quem analisa o Data Book puxam pedido antigo.', true); return; }
     const base = cqCards().filter((c) => !cqJP(c) && jpCliDe(c)).sort((a, b) => (b.imp || b.fat || 0) - (a.imp || a.fat || 0));
-    openModal(`Puxar pedido antigo · ${jpTitulo()}`, `<p class="muted" style="margin:0">Só pedidos de ${esc(jpTitulo())} que estão fora do módulo. O pedido entra com a etiqueta "puxado" e o seu nome no histórico.</p>
+    openModal(`Puxar pedido · ${jpTitulo()}`, `<p class="muted" style="margin:0">Só pedidos de ${esc(jpTitulo())} que foram tirados do módulo. O pedido entra com a etiqueta "puxado" e o seu nome no histórico.</p>
       <input id="jp-pq" class="inp" type="search" placeholder="PV, NF ou cliente…" autocomplete="off"><div id="jp-pl" class="jppl"></div>
       <div class="formfoot"><button class="btn" type="button" data-act="close">Fechar</button></div>`);
     const draw = () => {
       const q = E.key($('#jp-pq').value || ''), L = (q ? base.filter((c) => E.key([cqNum(c), c.nf, c.cli].join(' ')).includes(q)) : base).slice(0, 30);
-      $('#jp-pl').innerHTML = L.length ? L.map((c) => `<div class="jppr"><b class="mono">${esc(cqNum(c))}</b><span class="mono muted">${c.nf ? 'NF ' + esc(c.nf) : 'sem NF'}</span><span class="clip">${esc(c.cli || '')}</span><span class="muted">${esc({ p: 'a fazer', f: 'aguardando NF', c: 'concluído', n: 'não precisa' }[c.st] || '')}</span><button class="btn small" type="button" data-jppux="${esc(c.k)}">Puxar</button></div>`).join('') : `<div class="empty">${base.length ? 'Nada com essa busca.' : 'Nenhum pedido antigo desses clientes fora do módulo.'}</div>`;
+      $('#jp-pl').innerHTML = L.length ? L.map((c) => `<div class="jppr"><b class="mono">${esc(cqNum(c))}</b><span class="mono muted">${c.nf ? 'NF ' + esc(c.nf) : 'sem NF'}</span><span class="clip">${esc(c.cli || '')}</span><span class="muted">${esc({ p: 'a fazer', f: 'aguardando NF', c: 'concluído', n: 'não precisa' }[c.st] || '')}</span><button class="btn small" type="button" data-jppux="${esc(c.k)}">Puxar</button></div>`).join('') : `<div class="empty">${base.length ? 'Nada com essa busca.' : 'Nenhum pedido desses clientes fora do módulo.'}</div>`;
       $$('#jp-pl [data-jppux]').forEach((b) => { b.onclick = async () => { const c = cqFind(b.dataset.jppux); if (!c) return; b.disabled = true;
         try { await cqPatch(c, { jpPux: clean({ at: Date.now(), by: DB.me || null, nome: cqMeNome() }), jpOut: null }, `Puxado para o módulo ${jpTitulo()}`); closeLayer(); toast(`Pedido ${cqNum(c)} entrou no módulo.`); S.cqSub = 'jp'; render(); } catch (err) { cqErr(err); b.disabled = false; } }; });
     };
@@ -19208,6 +19230,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         <p class="muted" style="margin:0;font-size:12.5px">Repetido = mesmo pedido e mesma parte (ex.: 25940/9). Pedido a faturar entra em “A fazer” com o selo “Aguardando NF”; quando vier faturado num arquivo novo, a Central só acrescenta a NF (a 1ª parte faturada usa o mesmo cartão). Pedido com o certificado pronto na aba “Aguardando NF” conclui sozinho quando a NF chega. Orçamento e pedido cancelado não entram. Pedido da fila que o Omie mostrar cancelado ou com outra NF é atualizado.</p>
         <div class="formfoot"><button class="btn" type="button" data-act="close">Cancelar</button><button class="btn primary" type="button" id="cq-imp-ok" ${P.novos.length + P.muda.length + P.cnpjs.length ? '' : 'disabled'}>${P.novos.length + P.muda.length ? `Gravar ${NF.format(P.novos.length)} novo(s)${P.muda.length ? ' e ' + NF.format(P.muda.length) + ' atualização(ões)' : ''}` : P.cnpjs.length ? 'Gravar os CNPJs' : 'Nada novo para colocar'}</button></div>`);
       const ok = $('#cq-imp-ok'); if (!ok) return;
+      if (!(P.novos.length + P.muda.length + P.cnpjs.length)) cqImpMarca();   /* v347: lista conferida, nada novo: o aviso some */
       if (grande) { ok.disabled = true; ok.classList.replace('primary', 'danger'); const ck = $('#cq-imp-ck'); ck.onchange = () => { ok.disabled = !ck.checked; }; const md = $('#layer .modal'); if (md) md.scrollTop = 0; }
       ok.onclick = async () => {
         ok.disabled = true; ok.textContent = 'Gravando…';
@@ -19218,6 +19241,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
           for (const d of Object.keys(byDoc)) await soldWrite('certq/' + d, { items: byDoc[d] });
           for (const m of P.muda) { await cqPatch(m.c, m.patch, 'Omie: ' + m.txt); if (m.depois) await m.depois(); }
           { const g = {}; P.cnpjs.forEach(({ c, cnpj }) => { (g[c.doc] = g[c.doc] || {})[c.k] = { cnpj }; }); for (const d of Object.keys(g)) await soldWrite('certq/' + d, { items: g[d] }); }   /* v307 */
+          await cqImpMarca();
           logEntry('CERTQ', 'importacao', 'importado', `Lista do Omie: ${P.novos.length} pedido(s) novo(s), ${P.muda.length} atualizado(s), ${P.rep.length} repetido(s) barrado(s)`, null);
           closeLayer(); toast(`${NF.format(P.novos.length)} pedido(s) na Central${P.nfChegou ? ` · NF chegou em ${NF.format(P.nfChegou)}` : ''}${P.concNF ? ` · ${NF.format(P.concNF)} concluído(s) sozinho(s) (estavam em Aguardando NF)` : ''} · ${NF.format(P.rep.length)} repetido(s) barrado(s).`);
           S.cqSub = 'pend'; render();
@@ -19394,10 +19418,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     else body = cqConcHTML(L);
     if (sub === 'pend' && CQF.ready) body = body.replace('</header>', '</header>' + jpFaixaHTML(J));
     main.innerHTML = `<div class="view">${head('Certificados de qualidade', '', w ? '<button class="btn" type="button" data-act="cq-avulso">Certificado avulso</button><button class="btn" type="button" data-act="cq-link">Pedido pelo link do Omie</button><button class="btn primary" type="button" data-act="cq-imp">Importar lista do Omie (Excel ou CSV)</button>' : '').replace('class="vhead"', 'class="vhead cqhd"')}
-      <div class="cqtabrow"><div class="seg cqtabs" role="tablist">${tab('pend', `A fazer <b>${NF.format(pend.length - npd)}</b>`)}${CQF.ready ? `<button type="button" role="tab" class="jptab" data-act="cq-sub" data-key="jp" aria-pressed="${sub === 'jp'}">★ ${esc(jpTitulo())} <b class="${nJ ? 'am' : ''}">${NF.format(nJ)}</b></button>` : ''}${tab('aguard', `Pendência <b class="${npd - npdC ? 'am' : ''}">${NF.format(npd - npdC)}</b>`)}${nomesC ? tab('pcrit', `Pendência ${esc(nomesC)} <b class="${npdC ? 'am' : ''}">${NF.format(npdC)}</b>`) : ''}${tab('anf', `Aguardando NF <b class="${anf.length ? 'am' : ''}">${NF.format(anf.length)}</b>`)}${tab('conc', `Concluídos <b>${NF.format(L.filter((c) => (c.st === 'c' || c.st === 'n') && c.conc && c.conc.at).length)}</b>`)}</div>${cqAdm() ? '<button class="btn small" type="button" data-act="cq-undo" title="Tirar da Central os pedidos de uma importação feita por engano">Desfazer importação</button>' : ''}</div>
+      ${w ? cqAvisoHTML() : ''}${CQF.ready ? cqgHTML() : ''}<div class="cqtabrow"><div class="seg cqtabs" role="tablist">${tab('pend', `A fazer <b>${NF.format(pend.length - npd)}</b>`)}${CQF.ready ? `<button type="button" role="tab" class="jptab" data-act="cq-sub" data-key="jp" aria-pressed="${sub === 'jp'}">★ ${esc(jpTitulo())} <b class="${nJ ? 'am' : ''}">${NF.format(nJ)}</b></button>` : ''}${tab('aguard', `Pendência <b class="${npd - npdC ? 'am' : ''}">${NF.format(npd - npdC)}</b>`)}${nomesC ? tab('pcrit', `Pendência ${esc(nomesC)} <b class="${npdC ? 'am' : ''}">${NF.format(npdC)}</b>`) : ''}${tab('anf', `Aguardando NF <b class="${anf.length ? 'am' : ''}">${NF.format(anf.length)}</b>`)}${tab('conc', `Concluídos <b>${NF.format(L.filter((c) => (c.st === 'c' || c.st === 'n') && c.conc && c.conc.at).length)}</b>`)}</div>${cqAdm() ? '<button class="btn small" type="button" data-act="cq-undo" title="Tirar da Central os pedidos de uma importação feita por engano">Desfazer importação</button>' : ''}</div>
       ${body}</div>`;
     main.dataset.cqed = '';
     const q2 = $('#cq-q2'); if (q2) { let tm; q2.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { S.cqQ2 = q2.value; const p = q2.selectionStart; render(); const q3 = $('#cq-q2'); if (q3) { q3.focus(); try { q3.setSelectionRange(p, p); } catch (e) { /* ok */ } } }, 250); }; }
+    const gq = $('#cq-gq'); if (gq) { let tm; gq.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { S.cqGQ = gq.value; const p = gq.selectionStart; render(); const g2 = $('#cq-gq'); if (g2) { g2.focus(); try { g2.setSelectionRange(p, p); } catch (e) { /* ok */ } } }, 250); };
+      gq.onkeydown = (e) => { if (e.key === 'Escape') { S.cqGQ = ''; render(); } else if (e.key === 'Enter') { const r = $('.cqgr'); if (r) { e.preventDefault(); const c = cqFind(r.dataset.key); if (c) cqgAbrir(c); } } }; }
+    const gp = $('#cq-gp'); if (gp) gp.onchange = () => { S.cqGP = gp.value; render(); };
     const jq = $('#jp-q'); if (jq) { let tm; jq.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { S.jpQ = jq.value; const p = jq.selectionStart; render(); const j2 = $('#jp-q'); if (j2) { j2.focus(); try { j2.setSelectionRange(p, p); } catch (e) { /* ok */ } } }, 250); }; }
     const q = $('#cq-q'); if (q) { let tm; q.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { S.cqQ = q.value; S.cqN = 0; const p = q.selectionStart; render(); const q2 = $('#cq-q'); if (q2) { q2.focus(); try { q2.setSelectionRange(p, p); } catch (e) { /* ok */ } } }, 250); }; }
   };
@@ -19503,6 +19530,74 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const sub = temCrit() ? `na fila agora · ${NF.format(atr)} atrasado(s) · ${NF.format(M.length)} concluído(s) no mês` : 'nenhum cliente marcado · Configurações › Clientes › Prioridade';
     return kpiHTML({ l: '★ Clientes críticos', v: NF.format(P.length), sub, c: '#c99a06', cls: 'kcrit', pct: [base.filter(cqNoPrazo).length, base.length, `no prazo de ${cqCfg().prazoCrit} dia útil`, atr ? 'warn' : 'ok'] });
   }
+  /* ================= v348: pesquisa em tudo (Certificados) =================
+     Uma barra só: certificados normais e Jurong / Polar1, a fazer, pendência, aguardando NF, em análise, liberados e concluídos.
+     Procura por PV, NF, OC, cliente, número do certificado, corrida (da etiqueta), operador. Mostra onde o pedido está agora. */
+  const CQG_FLT = [['todos', 'Todos'], ['fazer', 'A fazer'], ['nconc', 'Não concluído'], ['conc', 'Concluído'], ['norm', 'Certificado normal'], ['jp', '']];
+  const CQG_PER = [['30', '30 dias'], ['90', '90 dias'], ['365', '1 ano'], ['tudo', 'Tudo']];
+  function cqgInfo(c) {
+    if (cqJP(c)) { const e = jpEtapa(c); return { jp: true, onde: `${jpTitulo()} → ${{ fazer: c.pend ? 'A fazer · pendência' : 'A fazer', anal: 'Análise', lib: 'Liberado', conc: 'Concluídos' }[e]}`, conc: e === 'conc', fazer: e === 'fazer', e }; }
+    if (c.st === 'p') return { onde: c.pend ? 'Certificados → Pendência' : 'Certificados → A fazer', fazer: true, conc: false };
+    if (c.st === 'f') return { onde: 'Certificados → Aguardando NF', fazer: false, conc: false };
+    return { onde: 'Certificados → Concluídos', fazer: false, conc: true };
+  }
+  const cqgTxt = (c) => E.key([cqNum(c), c.pv, c.nf, c.cli, c.oc, c.pend && c.pend.oc, c.porNome, c.conc && c.conc.nome, c.conc && c.conc.arq, c.etq && c.etq.num, c.etq && c.etq.oc, c.etq && c.etq.it, c.jpA && c.jpA.nome].filter(Boolean).join(' '));
+  function cqgHTML() {
+    const q = String(S.cqGQ || ''), qq = E.key(q.trim()), flt = S.cqGF || 'todos', per = S.cqGP || 'tudo';
+    const bar = `<div class="cqg"><span class="cqgi">🔍</span><input id="cq-gq" class="cqgin" type="search" placeholder="Pesquisar em tudo: PV, NF, OC, certificado, cliente, corrida…" value="${esc(q)}" autocomplete="off" aria-label="Pesquisar em tudo"><span class="cqgh">normais + ${esc(jpTitulo())} · a fazer, em análise, concluídos · <kbd>/</kbd></span></div>`;
+    if (qq.length < 2) return bar;
+    const lim = per === 'tudo' ? 0 : Date.now() - (+per) * 864e5;
+    const A = cqCards().filter((c) => (!lim || (c.imp || c.fat || (c.conc || {}).at || 0) >= lim) && cqgTxt(c).includes(qq)).map((c) => ({ c, i: cqgInfo(c) }));
+    const ok = { todos: () => true, fazer: (o) => o.i.fazer, nconc: (o) => !o.i.conc, conc: (o) => o.i.conc, norm: (o) => !o.i.jp, jp: (o) => o.i.jp };
+    const n = (k) => A.filter(ok[k]).length;
+    const F = A.filter(ok[flt]).sort((a, b) => (a.i.conc ? 1 : 0) - (b.i.conc ? 1 : 0) || ((b.c.conc || {}).at || b.c.imp || 0) - ((a.c.conc || {}).at || a.c.imp || 0));
+    const chips = `<div class="cqgf">${CQG_FLT.map(([k, l]) => `<button type="button" data-act="cq-gf" data-key="${k}" aria-pressed="${flt === k}">${esc(l || jpTitulo())} <b>${NF.format(n(k))}</b></button>`).join('')}
+      <select id="cq-gp" class="inp" aria-label="Período">${CQG_PER.map(([k, l]) => `<option value="${k}" ${per === k ? 'selected' : ''}>Período: ${l}</option>`).join('')}</select></div>`;
+    const row = (o) => { const c = o.c, ch = o.i.conc ? '<span class="chip ok">concluído</span>' : o.i.fazer ? '<span class="chip info">a fazer</span>' : '<span class="chip warn">não concluído</span>';
+      return `<div class="cqgr click" data-act="cq-gopen" data-key="${esc(c.k)}" tabindex="0"><b class="cqgpv">${esc(cqNum(c))}</b><div class="cqgc"><b>${esc(c.cli || '—')}</b><small class="mono">${[c.nf ? 'NF ' + esc(c.nf) : 'sem NF', c.etq && c.etq.num && c.etq.num !== cqNum(c) ? esc(c.etq.num) : '', c.oc ? 'OC ' + esc(c.oc) : ''].filter(Boolean).join(' · ')}</small></div><div class="cqgo"><b>${esc(o.i.onde)}</b><small>${[esc(c.porNome || (c.conc || {}).nome || ''), c.conc && c.conc.at ? esc(cqDH(c.conc.at)) : c.fat ? 'fat. ' + esc(cqDH(c.fat)) : ''].filter(Boolean).join(' · ')}</small></div>${ch}<span class="btn small">Abrir ›</span></div>`; };
+    const grp = (t, L) => (L.length ? `<div class="cqgg">${esc(t)} · ${NF.format(L.length)}</div>${L.slice(0, 40).map(row).join('')}${L.length > 40 ? `<div class="cqgg cqgmais">mais ${NF.format(L.length - 40)} · escreva mais para filtrar</div>` : ''}` : '');
+    const J = F.filter((o) => o.i.jp), Nn = F.filter((o) => !o.i.jp);
+    return `${bar}${chips}<div class="cqgres">${F.length ? grp(jpTitulo(), J) + grp('Certificados normais', Nn) : '<div class="empty">Nada encontrado com essa pesquisa.</div>'}</div>`;
+  }
+  function cqgAbrir(c) {
+    const i = cqgInfo(c); S.cqGQ = '';
+    if (i.conc) { render(); cqVer(c); return; }
+    if (i.jp) { S.cqSub = 'jp'; S.jpVer = 'quadro'; S.jpFlt = 'todos'; S.jpQ = cqNum(c); }
+    else { S.cqSub = c.st === 'f' ? 'anf' : c.pend ? 'aguard' : 'pend'; S.cqFlt = 'todos'; S.cqQ = cqNum(c); S.cqN = 0; }
+    render();
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === '/' && S.view === 'certq' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') && !$('#layer').innerHTML) { const i = $('#cq-gq'); if (i) { e.preventDefault(); i.focus(); } } });
+  /* ================= v347: aviso para exportar a lista do Omie (8:00 e 15:00, dias úteis) =================
+     A última importação fica em certq/meta.ultImp. Depois de cada horário, quem pode importar vê um aviso (uma vez por
+     horário em cada aparelho) e uma faixa em Certificados até alguém importar a lista. */
+  const CQ_AVISO_H = [[8, 0], [15, 0]];
+  const cqImpUlt = () => { const m = ((CQF.docs || {}).meta || {}).ultImp; return m && m.at ? m : null; };
+  function cqAvisoSlot(now) {
+    const d = new Date(now == null ? Date.now() : now), dw = d.getDay();
+    if (dw === 0 || dw === 6 || cqHol().has(E.todaySerial(d))) return null;
+    let s = null; CQ_AVISO_H.forEach(([h, m]) => { const t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).getTime(); if (d.getTime() >= t) s = t; });
+    return s;
+  }
+  const cqAvisoPend = () => { if (!CQF.ready || !S.model || !cw('certq') || CQ_ABA) return null; const s = cqAvisoSlot(); if (!s) return null; const u = cqImpUlt(); return !u || u.at < s ? s : null; };
+  const cqAvisoTxt = (s) => `${String(new Date(s).getHours()).padStart(2, '0')}:${String(new Date(s).getMinutes()).padStart(2, '0')}`;
+  function cqAvisoHTML() {
+    const s = cqAvisoPend(); if (!s) return '';
+    const u = cqImpUlt();
+    return `<div class="cqav"><span class="cqavi">⏰</span><div><b>Hora de exportar a lista do Omie · ${cqAvisoTxt(s)}</b><small>${u ? `Última importação: ${esc(cqDH(u.at))}${u.nome ? ' por ' + esc(u.nome) : ''}` : 'Ainda não há importação registrada.'} · Omie › Vendas e NF-e › Venda de Produto › Exibir Todos › Exportar</small></div><button class="btn primary" type="button" data-act="cq-imp">Importar lista do Omie</button></div>`;
+  }
+  async function cqImpMarca() { try { await soldWrite('certq/meta', { ultImp: clean({ at: Date.now(), by: DB.me || null, nome: cqMeNome() }) }); } catch (e) { /* o aviso só continua aparecendo */ } }
+  function cqAvisoChecar() {
+    const s = cqAvisoPend(); if (!s) return;
+    if (lsGet('cq-aviso-omie', '') === String(s)) return;
+    if ($('#layer').innerHTML) return;   /* não interrompe uma janela aberta: tenta de novo no próximo minuto */
+    lsSet('cq-aviso-omie', String(s));
+    openModal('⏰ Exportar a lista do Omie', `<p style="margin:0;font-size:16px">São <b>${cqAvisoTxt(s)}</b>: hora de exportar a lista de pedidos do Omie e importar na Central.</p>
+      <p class="muted" style="margin:0">Omie › Vendas e NF-e › Venda de Produto › Exibir Todos › botão direito › Exportar (Excel ou CSV).</p>
+      <div class="formfoot"><button class="btn primary" type="button" id="cq-av-go">Importar agora</button><button class="btn" type="button" data-act="close">Depois</button></div>`);
+    $('#cq-av-go').onclick = () => { closeLayer(); if (S.view !== 'certq') go('certq'); setTimeout(cqImportar, 50); };
+    try { if (window.Notification && Notification.permission === 'granted') new Notification('Central da Qualidade', { body: `${cqAvisoTxt(s)} · hora de exportar a lista do Omie` }); } catch (e) { /* sem notificação do sistema */ }
+  }
+  setInterval(cqAvisoChecar, 30000); setTimeout(cqAvisoChecar, 5000);
   /* o cartão "Hoje" troca de data sozinho à meia-noite */
   let cqDiaVisto = new Date().getDate();
   setInterval(() => { const d = new Date().getDate(); if (d !== cqDiaVisto) { cqDiaVisto = d; if (S.model && S.view === 'painel' && !$('#layer').innerHTML) render(); } }, 60000);
@@ -19521,7 +19616,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const adm = cqAdm();
     if (c.st === 'f') {
       openModal(`Pedido ${cqNum(c)}`, `<p class="muted" style="margin:0">Aguardando NF · certificado pronto ${esc(cqDH((c.npend || {}).at))}${(c.npend || {}).nome ? ' por ' + esc(c.npend.nome) : ''} · ${esc(c.cli || '')}</p>
-        <div class="cqacts">
+        <div class="cqacts">${cqJP(c) && jpAnaPode() ? `<button class="btn" type="button" data-act="jp-out" data-key="${esc(c.k)}">Tirar do módulo ${esc(jpTitulo())}</button>` : ''}
           <button class="btn" type="button" data-act="cq-anf-volta" data-key="${esc(c.k)}">Voltar para A fazer</button>
           <button class="btn" type="button" data-act="cq-pass" data-key="${esc(c.k)}">Passar para outra pessoa</button>
           <button class="btn" type="button" data-act="cq-nao" data-key="${esc(c.k)}">Não precisa de certificado</button>
@@ -19530,7 +19625,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       return;
     }
     openModal(`Pedido ${cqNum(c)}`, `<p class="muted" style="margin:0">NF ${esc(c.nf || '—')} · ${esc(c.cli || '')}</p>
-      <div class="cqacts">
+      <div class="cqacts">${cqJP(c) && jpAnaPode() ? `<button class="btn" type="button" data-act="jp-out" data-key="${esc(c.k)}">Tirar do módulo ${esc(jpTitulo())}</button>` : ''}
         <button class="btn" type="button" data-act="cq-pend" data-key="${esc(c.k)}">${c.pend ? 'Editar a pendência' : '⚠ Registrar pendência'}</button>
         ${c.pend ? `<button class="btn" type="button" data-act="cq-resolver" data-key="${esc(c.k)}">✓ Pendência resolvida</button>` : ''}
         <button class="btn" type="button" data-act="cq-pass" data-key="${esc(c.k)}">Passar para outra pessoa</button>
@@ -20356,10 +20451,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'jp-ver') { S.jpVer = key; S.jpN = 0; render(); return true; }
     if (a === 'jp-mais') { S.jpN = (S.jpN || 0) + 100; render(); return true; }
     if (a === 'jp-pux') { jpPuxar(); return true; }
+    if (a === 'cq-gf') { S.cqGF = key; render(); return true; }
     if (!c) return false;
     if (a === 'jp-ok') { jpOk(c); return true; }
+    if (a === 'cq-gopen') { cqgAbrir(c); return true; }
     if (a === 'jp-dev') { jpDev(c); return true; }
     if (a === 'jp-menu') { jpMenu(c); return true; }
+    if (a === 'jp-out') { jpTirar(c); return true; }
     if (a === 'cq-fazer') { abaFazer(c); return true; }
     if (a === 'cq-iraba') { abaIr(c); return true; }
     if (a === 'cq-menu') { cqMenu(c); return true; }
@@ -20405,9 +20503,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <div class="cfgitem"><b>Clientes que pedem Data Book</b><span class="use">Um por linha (parte do nome). Os certificados desses clientes sem Data Book salvo entram na "Fila de Data Book" do Painel (Desempenho por operador).</span><textarea id="cq-dbc" spellcheck="false" ${dis}>${esc(cf.dbCli.join('\n'))}</textarea></div>
       <div class="cfgitem"><b>Prazo</b><span class="use">Dias úteis depois do faturamento para o pedido contar como atrasado (só nos indicadores e para os administradores).</span><input class="inp" id="cq-pz" type="number" min="0" step="1" value="${cf.prazo}" style="width:110px" ${dis}></div>
       <div class="cfgitem"><b>★ Prazo do cliente crítico</b><span class="use">Dias úteis para os pedidos dos clientes marcados como críticos em Configurações › Clientes. O cartão mostra quanto falta para todos, e o atraso entra em Alertas.</span><input class="inp" id="cq-pzc" type="number" min="0" step="1" value="${cf.prazoCrit}" style="width:110px" ${dis}></div>
-      <div class="cfgitem cqwide"><b>★ Módulo ${esc(jpTitulo())}</b><span class="use">Os pedidos novos desses clientes (importados a partir da data) saem das listas normais e ficam no módulo: A fazer → Análise do Data Book → Liberado → Concluídos. Pedido antigo entra pelo botão "Puxar pedido antigo".</span>
+      <div class="cfgitem cqwide"><b>★ Módulo ${esc(jpTitulo())}</b><span class="use">Todos os pedidos desses clientes ficam no módulo (saem das listas normais): A fazer → Análise do Data Book → Liberado → Concluídos. Os concluídos antes da data vão direto para Concluídos do módulo. "Tirar do módulo" (no ⋯ do cartão) devolve um pedido para a lista normal; "Puxar pedido" traz de volta.</span>
         <div class="jpcfg"><label class="field"><span>Clientes (um por linha, parte do nome)</span><textarea id="cq-jpc" spellcheck="false" ${dis}>${esc(jpCfg().clis.join('\n'))}</textarea></label>
-        <label class="field"><span>Pedidos importados a partir de</span><input class="inp" id="cq-jpd" type="date" value="${(() => { const d = new Date(jpCfg().desde); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })()}" ${dis}></label>
+        <label class="field"><span>Análise do Data Book vale para os concluídos a partir de</span><input class="inp" id="cq-jpd" type="date" value="${(() => { const d = new Date(jpCfg().desde); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })()}" ${dis}></label>
         <label class="field"><span>Quem analisa o Data Book (e-mail, um por linha; os administradores já podem)</span><textarea id="cq-jpa" spellcheck="false" ${dis}>${esc(jpCfg().ana.join('\n'))}</textarea></label></div></div>
       <div class="cfgitem"><b>Motivos de pendência</b><span class="use">Um por linha. Aparecem ao registrar a pendência no cartão.</span><textarea id="cq-mt" spellcheck="false" ${dis}>${esc(cf.motivos.join('\n'))}</textarea></div>
       ${ro ? '' : '<div class="formfoot"><button class="btn primary" type="button" id="cq-cfgsave">Salvar regras dos certificados</button></div>'}
