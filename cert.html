@@ -915,10 +915,6 @@ html.ws-semprev .ws-faixa { display: flex; flex-direction: column; align-items: 
   html.ws.cq-embed .ws-top { padding: 0 12px; }
   .ws-top .ws-acts { display: flex; gap: 8px; flex: none; align-items: center; }
   .ws-top .ws-acts .ws-b { height: 40px; width: auto; padding: 0 16px; font-size: 14.5px; }
-  .ws-top .ws-acts #ws-undo, .ws-top .ws-acts #ws-redo, .ws-top .ws-acts .ws-mais { width: 40px; padding: 0; font-size: 0; }
-  .ws-top .ws-acts #ws-undo::before { content: "↶"; font-size: 20px; line-height: 1; }
-  .ws-top .ws-acts #ws-redo::before { content: "↷"; font-size: 20px; line-height: 1; }
-  .ws-top .ws-acts .ws-mais { font-size: 20px; }
   .ws-selo { padding: 3px 10px 3px 6px; } .ws-selo svg { width: 26px; height: 26px; } .ws-selo b { font-size: 15px; }
   .ws-fls { max-width: none; overflow: visible; }
   .ws-fls button { padding: 0 10px; font-size: 13.5px; }
@@ -933,6 +929,65 @@ html.ws-semprev .ws-faixa { display: flex; flex-direction: column; align-items: 
 @media (max-width: 1100px) and (min-width: 761px) {
   .ws-hdr { grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); }
   .ws-body { padding-top: 6px; }
+}
+/* v355: painel de emissão no visual da Central (cartões, abas, conferência ao vivo) */
+.ws-top .ws-acts { display: flex; gap: 8px; align-items: center; flex: none; }
+.ws-top .ws-acts .ws-b { width: auto; height: 40px; padding: 0 16px; font-size: 14.5px; border-radius: 8px; }
+.ws-top .ws-acts #ws-undo, .ws-top .ws-acts #ws-redo, .ws-top .ws-acts .ws-mais { width: 40px; padding: 0; }
+.ws-ico { font-size: 20px; line-height: 1; } .ws-lb { display: none; } .ws-top .ws-acts .ws-mais { font-size: 20px; }
+.ws-bdg { font: 700 12px var(--w-body); font-style: normal; background: #e3ad48; color: #1b1500; border-radius: 10px; padding: 1px 7px; margin-left: 8px; }
+.ws-bdg.cr { background: #d9362a; color: #fff; }
+.ws-nv { padding: 12px 0 0; }
+.ws-nvr { display: flex; align-items: stretch; border-bottom: 1px solid var(--w-line); overflow-x: auto; }
+.ws-nt { display: flex; align-items: center; gap: 8px; padding: 11px 15px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: transparent; color: var(--w-ink2); font: 500 14px var(--w-body); cursor: pointer; white-space: nowrap; }
+.ws-nt:hover { color: var(--w-ink); } .ws-nt i { width: 8px; height: 8px; border-radius: 50%; background: var(--w-ok); flex: none; }
+.ws-nt.wn i { background: #e3ad48; } .ws-nt.cr i { background: var(--w-crit); }
+.ws-nt.vz i { background: transparent; border: 1.5px solid var(--w-ink3); } .ws-nt.off { color: var(--w-ink3); } .ws-nt.off i { background: transparent; border: 1.5px dashed var(--w-ink3); }
+.ws-nt.on { color: var(--w-ink); border-bottom-color: var(--w-or); }
+.ws-nt em { font: 600 11.5px var(--w-mono); font-style: normal; color: var(--w-ink3); } .ws-nt em.cr { color: var(--w-crit); } .ws-nt em.wn { color: var(--w-warn); }
+.ws-nve { margin-left: auto; border: 0; background: transparent; color: var(--w-cur); font: 500 13px var(--w-body); cursor: pointer; padding: 0 4px 0 16px; white-space: nowrap; }
+.ws-procp { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--w-line); border-radius: 10px; background: var(--w-sf); }
+.ws-procp .ws-procg { margin-top: 10px; }
+.ws-body { gap: 16px; padding-top: 14px; }
+.ws-main { background: transparent; border: 0; padding: 0; border-radius: 0; }
+.ws-sec { border-radius: 10px; padding: 16px 18px 18px; margin-bottom: 14px; }
+.ws-sec.on { border-color: color-mix(in srgb, var(--w-cur) 50%, var(--w-line)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--w-cur) 10%, transparent); }
+.ws-sech { gap: 8px 10px; min-height: 36px; }
+.ws-secn { border-radius: 6px; } .ws-sech > b { font-size: 22px; letter-spacing: .03em; }
+.ws-sech .ws-bar .ws-tb { min-width: 0; height: 32px; padding: 0 11px; font: 500 13px var(--w-body); border-radius: 7px; color: var(--w-ink2); }
+.ws-sech .ws-tb { height: 32px; font-size: 13px; }
+.ws-cnt { height: 32px; border-radius: 8px; } .ws-cnt button { height: 24px; }
+.ws-dd .ws-hdr, .ws-main .ws-dd .ws-hdr { margin: 12px 0 0; grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr); }
+.ws-hf > span { font: 600 10.5px var(--w-mono); letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-hf input, .ws-in { height: 38px; border-radius: 7px; border-color: var(--w-line); background: var(--w-bg); font-weight: 400; font-size: 14px; }
+.ws-g thead th { text-transform: none; } .ws-g thead tr.h1 th b { font: 600 10px var(--w-mono); letter-spacing: .05em; text-transform: uppercase; }
+.ws-g thead tr:first-child th:first-child { border-top-left-radius: 8px; } .ws-g thead tr:first-child th:last-child { border-top-right-radius: 8px; }
+.ws-card { border-radius: 10px; padding: 16px; }
+.ws-ch b { font: 700 20px var(--w-disp); text-transform: uppercase; letter-spacing: .03em; }
+.ws-ch { align-items: center; }
+.ws-pill { font: 600 12px var(--w-mono); font-style: normal; border-radius: 10px; padding: 2px 9px; border: 1px solid var(--w-line); color: var(--w-ink2); }
+.ws-pill.ok { color: var(--w-ok); } .ws-pill.wn { color: var(--w-warn); } .ws-pill.cr { color: var(--w-crit); }
+.ws-cfl { display: grid; gap: 4px; }
+.ws-cfi { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; text-align: left; border: 0; background: transparent; color: var(--w-ink2); font: 400 13px/1.35 var(--w-body); padding: 6px 6px; margin: 0 -6px; border-radius: 7px; cursor: pointer; }
+.ws-cfi:hover { background: var(--w-sf2); color: var(--w-ink); }
+.ws-cfi i { font: 700 11px var(--w-body); font-style: normal; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+.ws-cfi.w i { background: color-mix(in srgb, #e3ad48 24%, transparent); color: var(--w-warn); } .ws-cfi.x i { background: color-mix(in srgb, #ff6f63 24%, transparent); color: var(--w-crit); }
+.ws-cfm { display: block; color: var(--w-ink3); margin: 6px 0 0; } .ws-cfa { width: 100%; margin-top: 12px; height: 38px; }
+.ws-cfok { margin: 0; color: var(--w-ink2); font-size: 13px; }
+@media (max-width: 1100px) and (min-width: 861px) {
+  .ws-body { grid-template-columns: minmax(0, 1fr) 270px; overflow: visible; gap: 14px; }
+  .ws-side { display: grid; grid-template-columns: 1fr; gap: 14px; position: sticky; top: 10px; align-self: start; max-height: calc(100vh - 20px); overflow: auto; padding-top: 0; }
+  .ws-main { min-height: 0; overflow: visible; }
+  html.ws-semprev .ws-body { grid-template-columns: minmax(0, 1fr) 270px; }
+  .ws-ch .ws-rec { display: none; } html.ws-semprev .ws-faixa { display: none; }
+  .ws-hdr, .ws-dd .ws-hdr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); } .ws-dd .ws-hdr .l { grid-column: 1 / -1; }
+  .ws-sech .ws-bar { flex-wrap: wrap; gap: 6px; } .ws-sech .ws-bar .ws-tb { padding: 0 8px; font-size: 12.5px; }
+  .ws-prev .ws-ch span { display: none; }
+}
+@media (max-width: 860px) {
+  .ws-hdr, .ws-dd .ws-hdr, .ws-main .ws-dd .ws-hdr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ws-dd .ws-hdr .l { grid-column: 1 / -1; }
+  .ws-nv, .ws-nvr { max-width: 100%; min-width: 0; } .ws-sec { padding: 14px 12px 14px; }
+  .ws-sech .ws-bar { flex-wrap: wrap; }
 }
 </style>
 </head>
@@ -7934,9 +7989,9 @@ function wsMontar() {
       <div class="ws-tit"><span class="ws-selo" title="Tipo de certificado">${WS_TIPO_ICO}<span><small>Certificado de</small><b>${wsEsc(TIPOS[TIPO].toUpperCase())}</b></span></span><span class="ws-nm"><b id="ws-t"></b><small id="ws-s"></small></span></div>
       <div class="ws-fls" id="ws-fls" hidden></div>
       <div class="ws-acts">
-        <button type="button" class="ws-b" id="ws-undo" title="Desfazer (Ctrl+Z)">↶ Desfazer <kbd>Ctrl+Z</kbd></button>
-        <button type="button" class="ws-b" id="ws-redo" title="Refazer (Ctrl+Y)">↷ Refazer <kbd>Ctrl+Y</kbd></button>
-        <button type="button" class="ws-b dk" id="ws-conf">Conferir</button>
+        <button type="button" class="ws-b" id="ws-undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer"><span class="ws-ico">↶</span><span class="ws-lb">Desfazer</span></button>
+        <button type="button" class="ws-b" id="ws-redo" title="Refazer (Ctrl+Y)" aria-label="Refazer"><span class="ws-ico">↷</span><span class="ws-lb">Refazer</span></button>
+        <button type="button" class="ws-b dk" id="ws-conf">Conferir<em class="ws-bdg" id="ws-confn" hidden></em></button>
         <button type="button" class="ws-b or" id="ws-save">Salvar PDF e Excel</button>
         <button type="button" class="ws-b ws-mais" id="ws-mais" title="Mais: importar, salvar só um dos arquivos, modelo, assinatura…" aria-label="Mais ações" aria-haspopup="menu">⋯</button>
       </div>
@@ -7946,6 +8001,7 @@ function wsMontar() {
       <section class="ws-main" id="ws-main"></section>
       <aside class="ws-side">
         <div class="ws-card ws-prev"><div class="ws-ch"><b>Prévia do PDF</b><span>atualiza ao digitar</span><button type="button" class="ws-rec" id="ws-rec" title="Recolher a prévia: a grade usa a tela toda" aria-label="Recolher a prévia do PDF">»</button></div><button type="button" class="ws-pv" id="ws-pv" title="Abrir a prévia do PDF em tamanho real"></button></div>
+        <div class="ws-card ws-confc" id="ws-confc"></div>
         <div class="ws-card ws-folha" id="ws-folha"></div>
         <button type="button" class="ws-faixa" id="ws-faixa" title="Abrir a prévia do PDF" aria-label="Abrir a prévia do PDF"><i>«</i><span>Prévia do PDF</span><em id="ws-faixa-av" hidden></em></button>
       </aside>
@@ -8012,7 +8068,7 @@ function wsRender() {
   if (wsCEAuto()) { WS.ceRodando = true; try { render(); saveDraftSoon(); } finally { WS.ceRodando = false; } return; }
   WS.htCache = LYT ? null : htPorItem(state);
   if (!wsTab().ht && wsTab().bloco && !WS_TABS.some(t => t.id === WS.tab)) WS.tab = WS_TABS[0].id;
-  wsTopo(); wsAbas(); wsCorpo(); wsFolha(); wsZoom();
+  wsTopo(); wsAbas(); wsCorpo(); wsFolha(); wsZoom(); wsConfAgenda();
 }
 function wsTopo() {
   const num = cleanText(state.v[REF_NUMERO] || '').trim(), cli = cleanText(state.v[REF_CLIENTE] || '').trim();
@@ -8053,13 +8109,42 @@ function wsBadge(t) {
 const temItemDados = n => FIELDS.some(f => f.item === n && state.v[f.ref]);
 function wsAbas() {
   const nav = $('ws-tabs');
-  nav.className = 'ws-proc'; nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'Processos deste pedido');
+  nav.className = 'ws-nv'; nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'Partes do certificado');
   nav.style.setProperty('--n', WS_TABS.length);
-  nav.innerHTML = `<div class="ws-proct"><b>Processos deste pedido</b><span>toque para incluir ou tirar; o que sai some da montagem e do certificado</span></div><div class="ws-procg">` + WS_TABS.map(t => {
+  const tab = WS_TABS.map(t => {
+    const fixo = !wsSecK(t), on = wsSecLig(t), bd = on ? wsBadge(t) : null;
+    const st = !on ? 'off' : bd && bd.cls ? bd.cls : bd ? 'ok' : 'vz';
+    const ativa = on && t.id === WS.tab;
+    return `<button type="button" class="ws-nt ${st}${ativa ? ' on' : ''}" data-nt="${t.id}" title="${on ? 'Ir para ' + wsEsc(wsSecNome(t)) : 'Incluir ' + wsEsc(wsSecNome(t)) + ' neste pedido'}"><i></i><span>${wsEsc(t.curto || wsSecNome(t))}</span>${bd && bd.t && bd.t !== '✓' ? `<em class="${bd.cls || ''}">${wsEsc(bd.t)}</em>` : ''}${on ? '' : '<em>+ incluir</em>'}</button>`;
+  }).join('');
+  const painel = WS.navEdit ? `<div class="ws-procp"><div class="ws-proct"><b>Processos deste pedido</b><span>toque para incluir ou tirar; o que sai some da montagem e do certificado</span></div><div class="ws-procg">` + WS_TABS.map(t => {
     const fixo = !wsSecK(t), on = wsSecLig(t), bd = on ? wsBadge(t) : null;
     return `<button type="button" class="ws-pr ${fixo ? 'fix' : on ? 'on' : 'off'}" data-pr="${t.id}" aria-pressed="${on}" title="${fixo ? 'Sempre no certificado' : on ? 'Tirar ' + wsEsc(wsSecNome(t)) + ' deste pedido' : 'Incluir ' + wsEsc(wsSecNome(t)) + ' neste pedido'}"><i>${fixo ? '🔒' : on ? '✓' : '+'}</i><span><b>${wsEsc(t.curto || wsSecNome(t))}</b><small>${on ? WS_SUB[t.id] || '' : 'fora deste pedido'}</small></span>${bd ? `<em class="${bd.cls || ''}">${wsEsc(bd.t)}</em>` : ''}</button>`;
-  }).join('') + '</div>';
+  }).join('') + '</div></div>' : '';
+  nav.innerHTML = `<div class="ws-nvr">${tab}<button type="button" class="ws-nve${WS.navEdit ? ' on' : ''}" data-ne="1" aria-expanded="${!!WS.navEdit}">${WS.navEdit ? 'Fechar' : 'Incluir ou tirar processos'}</button></div>${painel}`;
+  nav.querySelectorAll('[data-nt]').forEach(b => b.addEventListener('click', () => {
+    const t = WS_TABS.find(x => x.id === b.dataset.nt); if (!t) return;
+    if (!wsSecLig(t)) { wsProcesso(t.id); return; }
+    if (t.id === 'textos') { wsFecharEd(true); wsIrSecao(t.id); return; }
+    wsAtivar(t.id); wsIrSecao(t.id);
+  }));
   nav.querySelectorAll('[data-pr]').forEach(b => b.addEventListener('click', () => wsProcesso(b.dataset.pr)));
+  nav.querySelector('[data-ne]').addEventListener('click', () => { WS.navEdit = !WS.navEdit; wsAbas(); });
+}
+/* v355: cartão "Conferência" ao vivo na lateral (a mesma conferência do botão Conferir) */
+let wsConfT = 0;
+function wsConfAgenda() { clearTimeout(wsConfT); wsConfT = setTimeout(wsConfCard, 120); }
+function wsConfCard() {
+  const el = $('ws-confc'); if (!el || !WS.on) return;
+  let L = []; try { L = conferir(doc.certs); } catch (e) { L = []; }
+  const imp = L.filter(x => x.tipo !== 'aviso').length, av = L.length - imp, nf = doc.certs.length;
+  const bt = $('ws-confn'); if (bt) { bt.hidden = !L.length; bt.textContent = String(L.length); bt.className = 'ws-bdg' + (imp ? ' cr' : ''); }
+  const pil = !L.length ? '<em class="ws-pill ok">tudo certo</em>' : imp ? `<em class="ws-pill cr">${imp} impede${imp === 1 ? '' : 'm'}</em>` : `<em class="ws-pill wn">${av} aviso${av === 1 ? '' : 's'}</em>`;
+  el.innerHTML = `<div class="ws-ch"><b>Conferência</b>${pil}</div>` + (L.length
+    ? `<div class="ws-cfl">${L.slice(0, 6).map((x, i) => `<button type="button" class="ws-cfi ${x.tipo === 'aviso' ? 'w' : 'x'}" data-i="${i}" title="Ir para a célula"><i>${x.tipo === 'aviso' ? '!' : '✕'}</i><span>${wsEsc((nf > 1 ? rotuloFolha(x.ci) + ' · ' : '') + x.msg)}</span></button>`).join('')}</div>${L.length > 6 ? `<small class="ws-cfm">… e mais ${L.length - 6}</small>` : ''}<button type="button" class="ws-b ws-cfa" data-all="1">Ver a conferência completa</button>`
+    : '<p class="ws-cfok">Nada faltando e nenhum valor fora da faixa das normas.</p>');
+  el.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { const x = L[+b.dataset.i]; if (!x) return; wsFecharEd(true); if (x.ci !== doc.atual && x.ci >= 0) irParaFolha(x.ci); setTimeout(() => wsIrPara(x.ref), 30); }));
+  const all = el.querySelector('[data-all]'); if (all) all.addEventListener('click', () => $('ws-conf').click());
 }
 async function wsProcesso(id) {
   const t = WS_TABS.find(x => x.id === id); if (!t) return;
@@ -8142,7 +8227,7 @@ function wsManometros() {
 }
 function wsCabecalho() {
   const inp = (ref, rot, ph, cls) => { const f = FIELD[ref]; return `<label class="ws-hf ${cls || ''}"><span>${rot}</span><input data-hdr="${ref}" value="${wsEsc(state.v[ref] || '')}" placeholder="${wsEsc(ph || '')}" autocomplete="off"${f && f.kind === 'date' ? ' inputmode="numeric"' : ''}></label>`; };
-  return `<div class="ws-hdr">${inp(REF_CLIENTE, 'Cliente / Customer', 'Nome do cliente', 'l')}${inp(REF_NUMERO, 'Nº do certificado', 'Nº', 'm')}${inp(REF_OC, 'O.C. do cliente', 'Nº da O.C.')}${inp(REF_NF, 'Nota fiscal', 'Nº da NF')}${inp(REF_DATA, 'Data de emissão', 'dd/mm/aaaa', 'm')}</div>`;
+  return `<section class="ws-sec ws-dd" data-sec="dados"><div class="ws-sech"><span class="ws-secn">★</span><b>Dados do certificado</b></div><div class="ws-hdr">${inp(REF_CLIENTE, 'Cliente / Customer', 'Nome do cliente', 'l')}${inp(REF_NUMERO, 'Nº certificado', 'Nº', 'm')}${inp(REF_OC, 'O.C. do cliente', 'Nº da O.C.')}${inp(REF_NF, 'Nota fiscal', 'Nº da NF')}${inp(REF_DATA, 'Emissão', 'dd/mm/aaaa', 'm')}</div></section>`;
 }
 function wsBarra(t) {
   const b = (k, txt, tit) => `<button type="button" class="ws-tb" data-wb="${k}" title="${wsEsc(tit || '')}">${txt}</button>`;
