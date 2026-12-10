@@ -7188,7 +7188,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 345; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 346; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -18905,7 +18905,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         <span class="cqflt">${['quadro', 'conc'].map((k) => `<button type="button" data-act="jp-ver" data-key="${k}" aria-pressed="${ver === k}">${k === 'quadro' ? 'Quadro' : `Concluídos <b>${NF.format(J.filter((c) => jpEtapa(c) === 'conc').length)}</b>`}</button>`).join('')}</span>
         <input id="jp-q" class="inp cqq" type="search" placeholder="PV, NF, cliente, OC…" value="${esc(S.jpQ || '')}" autocomplete="off">
         ${ana ? '<button class="btn small" type="button" data-act="jp-pux">+ Puxar pedido antigo</button>' : ''}</header>
-      <div class="jpkp"><div style="--k:var(--av-lar)"><b>${NF.format(E3.fazer.length)}</b>a fazer</div><div style="--k:var(--warn)"><b>${NF.format(E3.anal.length)}</b>em análise</div><div style="--k:var(--ok)"><b>${NF.format(E3.lib.length)}</b>liberados</div><div style="--k:var(--crit)"><b>${NF.format(venc)}</b>vence hoje ou atrasado</div></div>
+      <div class="jpkp"><div style="--k:var(--av-lar)"><b>${NF.format(E3.fazer.length)}</b>a fazer</div><div style="--k:var(--warn)"><b>${NF.format(E3.anal.length)}</b>em análise</div><div style="--k:var(--ok)"><b>${NF.format(E3.lib.length)}</b>liberados</div><div style="--k:var(--crit)"><b>${NF.format(venc)}</b>vence hoje ou atrasado</div><div style="--k:var(--warn)"><b>${NF.format(E3.fazer.filter((c) => c.pend).length)}</b>com pendência</div></div>
       ${corpo}</section>`;
   }
   const jpHist = (c, o) => (Array.isArray((c.jpA || {}).h) ? c.jpA.h : []).concat([clean(o)]).slice(-20);
@@ -19382,8 +19382,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const adm = cqAdm(), w = cw('certq'), LT = cqCards(), J = LT.filter(cqJP), L = J.length ? LT.filter((c) => !cqJP(c)) : LT;   /* v342: Jurong / Polar1 ficam só no módulo */
     const nJ = J.filter((c) => { const e = jpEtapa(c); return e !== 'conc'; }).length;
     const pend = L.filter((c) => c.st === 'p'), npd = pend.filter((c) => c.pend).length, anf = L.filter((c) => c.st === 'f');
-    const nomesC = temCrit() ? cqNomesCrit() : '', npdC = nomesC ? pend.filter((c) => c.pend && cqCritZ(c)).length : 0;   /* v155: pendência dos clientes críticos separada */
-    let sub = S.cqSub || 'pend'; if (sub === 'ind' || sub === 'ed') sub = 'pend'; S.cqSub = sub;
+    const nomesC = '', npdC = nomesC ? pend.filter((c) => c.pend && cqCritZ(c)).length : 0;   /* v155: pendência dos clientes críticos separada */
+    let sub = S.cqSub || 'pend'; if (sub === 'ind' || sub === 'ed') sub = 'pend'; if (sub === 'pcrit') sub = 'aguard'; S.cqSub = sub;   /* v346: sem a aba Pendência JURONG / POLAR */
     const tab = (k, l) => `<button type="button" role="tab" data-act="cq-sub" data-key="${k}" aria-pressed="${sub === k}">${l}</button>`;
     let body = '';
     if (!CQF.ready) body = '<div class="empty">Carregando a fila…</div>';
