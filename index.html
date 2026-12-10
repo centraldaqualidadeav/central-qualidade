@@ -7188,7 +7188,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 343; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 345; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -18836,10 +18836,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   const jpNomes = (c) => { const o = cqFicha(c); return [c.cli].concat(o ? [o.nome].concat(o.apelidos || []) : []).map((n) => E.key(n || '')).filter(Boolean); };
   const jpCliDe = (c) => { const N = jpNomes(c); return jpCfg().clis.find((t) => { const k = E.key(t); return k && N.some((n) => n.includes(k)); }) || null; };
-  const cqJP = (c) => !!c && !c.jpOut && (!!c.jpPux || (!!jpCliDe(c) && (c.imp || 0) >= jpCfg().desde));
+  /* v345: os concluídos antigos (antes da data) desses clientes também moram no módulo, direto em Concluídos */
+  const jpAntigo = (c) => !!c && !c.jpOut && !c.jpPux && (c.st === 'c' || c.st === 'n') && (c.imp || 0) < jpCfg().desde && !!jpCliDe(c);
+  const cqJP = (c) => !!c && !c.jpOut && (!!c.jpPux || (!!jpCliDe(c) && ((c.imp || 0) >= jpCfg().desde || jpAntigo(c))));
   const jpAnaPode = () => cqAdm() || jpCfg().ana.includes(cqMe());
   function jpEtapa(c) {
     const a = c.jpA || null;
+    if (jpAntigo(c)) return 'conc';
     if (c.st === 'n') return 'conc';
     if (a && a.st === 'lib') return a.etq || Date.now() - a.at >= JP_DIAS * 864e5 ? 'conc' : 'lib';
     const pronto = (c.st === 'c' || c.st === 'f') && c.db && c.db.at;
@@ -18848,7 +18851,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   const jpTitulo = () => jpCfg().clis.map((x) => String(x).toUpperCase() === 'POLAR1' ? 'Polar1' : String(x).charAt(0).toUpperCase() + String(x).slice(1).toLowerCase()).join(' / ');
   function jpFaixaHTML(J) {
-    if (!J.length) return '';
+    if (!J.some((c) => jpEtapa(c) !== 'conc')) return '';
     const n = (e) => J.filter((c) => jpEtapa(c) === e).length, venc = J.filter((c) => jpEtapa(c) === 'fazer' && c.st === 'p' && !c.pend && c.fat && cqFalta(c) <= 0).length;
     return `<div class="jpfx"><div class="jpfxb"><span>★ ${esc(jpTitulo().toUpperCase())}</span></div><div class="jpfxk">
         <div style="--k:var(--av-lar)"><b>${NF.format(n('fazer'))}</b>a fazer</div><div style="--k:var(--warn)"><b>${NF.format(n('anal'))}</b>em análise</div><div style="--k:var(--ok)"><b>${NF.format(n('lib'))}</b>liberado${n('lib') === 1 ? '' : 's'}</div>${venc ? `<div style="--k:var(--crit)"><b>${NF.format(venc)}</b>vence hoje ou atrasado</div>` : ''}
@@ -18893,9 +18896,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       ${E3[e].length ? E3[e].map((c) => jpCardHTML(c, e)).join('') : `<div class="jpvz">${e === 'fazer' ? 'Nada a fazer.' : e === 'anal' ? 'Nenhum Data Book esperando análise.' : 'Nada liberado agora.'}</div>`}</section>`;
     const conc = E3.conc.slice().sort((a, b) => ((b.jpA || {}).at || (b.conc || {}).at || 0) - ((a.jpA || {}).at || (a.conc || {}).at || 0));
     const corpo = ver === 'conc'
-      ? (conc.length ? `<div class="twrap"><table class="t cqtc"><thead><tr><th>Liberado</th><th>Pedido</th><th>NF</th><th>Cliente</th><th>Feito por</th><th>Análise</th><th>Etiqueta QR</th><th></th></tr></thead><tbody>
-        ${conc.map((c) => { const a = c.jpA || {}; return `<tr class="click" data-act="cq-ver" data-key="${esc(c.k)}" tabindex="0"><td>${esc(cqDH(a.at || (c.conc || {}).at))}</td><td class="mono"><b>${esc(cqNum(c))}</b></td><td class="mono">${esc(c.nf || '')}</td><td class="clip">${esc(c.cli || '')}</td><td>${esc(c.porNome || (c.conc || {}).nome || '')}</td><td>${c.st === 'n' ? '<span class="chip off">Não precisa</span>' : a.nome ? '✓ ' + esc(a.nome) : ''}</td><td>${a.etq ? '✓ ' + esc(cqDH(a.etq)) : '<span class="muted">não impressa</span>'}</td><td>${c.st === 'c' && cw('certq') && PUB() ? `<button class="btn small" type="button" data-act="cq-etq" data-key="${esc(c.k)}">${a.etq ? 'Reimprimir' : 'Etiqueta'}</button>` : ''}</td></tr>`; }).join('')}
-        </tbody></table></div>` : '<div class="empty">Nenhum pedido concluído no módulo ainda.</div>')
+      ? (conc.length ? `<div class="twrap"><table class="t cqtc"><thead><tr><th>Concluído</th><th>Pedido</th><th>NF</th><th>Cliente</th><th>Feito por</th><th>Análise</th><th>Etiqueta QR</th><th></th></tr></thead><tbody>
+        ${conc.slice(0, 100 + (S.jpN || 0)).map((c) => { const a = Object.assign({}, c.jpA || {}); const ant = jpAntigo(c); return `<tr class="click" data-act="cq-ver" data-key="${esc(c.k)}" tabindex="0"><td>${esc(cqDH(a.at || (c.conc || {}).at))}</td><td class="mono"><b>${esc(cqNum(c))}</b></td><td class="mono">${esc(c.nf || '')}</td><td class="clip">${esc(c.cli || '')}</td><td>${esc(c.porNome || (c.conc || {}).nome || '')}</td><td>${c.st === 'n' ? '<span class="chip off">Não precisa</span>' : a.nome ? '✓ ' + esc(a.nome) : jpAntigo(c) ? '<span class="muted">antes do módulo</span>' : ''}</td><td>${ant ? (c.etq ? '✓ feita' : '<span class="muted">—</span>') : a.etq ? '✓ ' + esc(cqDH(a.etq)) : '<span class="muted">não impressa</span>'}</td><td>${c.st === 'c' && cw('certq') && PUB() ? `<button class="btn small" type="button" data-act="cq-etq" data-key="${esc(c.k)}">${a.etq || c.etq ? 'Reimprimir' : 'Etiqueta'}</button>` : ''}</td></tr>`; }).join('')}
+        </tbody></table></div>${conc.length > 100 + (S.jpN || 0) ? `<div class="cqmore"><button class="btn small" type="button" data-act="jp-mais">Mostrar mais ${NF.format(Math.min(100, conc.length - 100 - (S.jpN || 0)))} de ${NF.format(conc.length - 100 - (S.jpN || 0))}</button></div>` : ''}` : '<div class="empty">Nenhum pedido concluído no módulo ainda.</div>')
       : `<div class="jpboard">${col('fazer', 'A fazer', 'certificado + Data Book', 'var(--av-lar)')}${col('anal', 'Análise do Data Book', ana ? 'você pode analisar' : 'quem analisa aprova', 'var(--warn)')}${col('lib', 'Liberado', `vai para Concluídos com a etiqueta QR ou em ${JP_DIAS} dias`, 'var(--ok)')}</div>`;
     return `<section class="cqcol jpmod"><header><b>★ ${esc(jpTitulo())}</b>
         <span class="cqflt">${fb('todos', 'Todos')}${cf.clis.map((x) => fb(x, x.charAt(0) + x.slice(1).toLowerCase())).join('')}</span>
@@ -19391,7 +19394,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     else body = cqConcHTML(L);
     if (sub === 'pend' && CQF.ready) body = body.replace('</header>', '</header>' + jpFaixaHTML(J));
     main.innerHTML = `<div class="view">${head('Certificados de qualidade', '', w ? '<button class="btn" type="button" data-act="cq-avulso">Certificado avulso</button><button class="btn" type="button" data-act="cq-link">Pedido pelo link do Omie</button><button class="btn primary" type="button" data-act="cq-imp">Importar lista do Omie (Excel ou CSV)</button>' : '').replace('class="vhead"', 'class="vhead cqhd"')}
-      <div class="cqtabrow"><div class="seg cqtabs" role="tablist">${tab('pend', `A fazer <b>${NF.format(pend.length - npd)}</b>`)}${J.length || sub === 'jp' ? `<button type="button" role="tab" class="jptab" data-act="cq-sub" data-key="jp" aria-pressed="${sub === 'jp'}">★ ${esc(jpTitulo())} <b class="${nJ ? 'am' : ''}">${NF.format(nJ)}</b></button>` : ''}${tab('aguard', `Pendência <b class="${npd - npdC ? 'am' : ''}">${NF.format(npd - npdC)}</b>`)}${nomesC ? tab('pcrit', `Pendência ${esc(nomesC)} <b class="${npdC ? 'am' : ''}">${NF.format(npdC)}</b>`) : ''}${tab('anf', `Aguardando NF <b class="${anf.length ? 'am' : ''}">${NF.format(anf.length)}</b>`)}${tab('conc', `Concluídos <b>${NF.format(L.filter((c) => (c.st === 'c' || c.st === 'n') && c.conc && c.conc.at).length)}</b>`)}</div>${cqAdm() ? '<button class="btn small" type="button" data-act="cq-undo" title="Tirar da Central os pedidos de uma importação feita por engano">Desfazer importação</button>' : ''}</div>
+      <div class="cqtabrow"><div class="seg cqtabs" role="tablist">${tab('pend', `A fazer <b>${NF.format(pend.length - npd)}</b>`)}${CQF.ready ? `<button type="button" role="tab" class="jptab" data-act="cq-sub" data-key="jp" aria-pressed="${sub === 'jp'}">★ ${esc(jpTitulo())} <b class="${nJ ? 'am' : ''}">${NF.format(nJ)}</b></button>` : ''}${tab('aguard', `Pendência <b class="${npd - npdC ? 'am' : ''}">${NF.format(npd - npdC)}</b>`)}${nomesC ? tab('pcrit', `Pendência ${esc(nomesC)} <b class="${npdC ? 'am' : ''}">${NF.format(npdC)}</b>`) : ''}${tab('anf', `Aguardando NF <b class="${anf.length ? 'am' : ''}">${NF.format(anf.length)}</b>`)}${tab('conc', `Concluídos <b>${NF.format(L.filter((c) => (c.st === 'c' || c.st === 'n') && c.conc && c.conc.at).length)}</b>`)}</div>${cqAdm() ? '<button class="btn small" type="button" data-act="cq-undo" title="Tirar da Central os pedidos de uma importação feita por engano">Desfazer importação</button>' : ''}</div>
       ${body}</div>`;
     main.dataset.cqed = '';
     const q2 = $('#cq-q2'); if (q2) { let tm; q2.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { S.cqQ2 = q2.value; const p = q2.selectionStart; render(); const q3 = $('#cq-q2'); if (q3) { q3.focus(); try { q3.setSelectionRange(p, p); } catch (e) { /* ok */ } } }, 250); }; }
@@ -20350,7 +20353,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'cq-lotes') { cqLotesPreencher(); return true; }
     if (a === 'cq-limpar') { cqLimpar(); return true; }
     if (a === 'jp-flt') { S.jpFlt = key; render(); return true; }
-    if (a === 'jp-ver') { S.jpVer = key; render(); return true; }
+    if (a === 'jp-ver') { S.jpVer = key; S.jpN = 0; render(); return true; }
+    if (a === 'jp-mais') { S.jpN = (S.jpN || 0) + 100; render(); return true; }
     if (a === 'jp-pux') { jpPuxar(); return true; }
     if (!c) return false;
     if (a === 'jp-ok') { jpOk(c); return true; }
