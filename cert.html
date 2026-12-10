@@ -4653,7 +4653,7 @@ function dcDesenhar() {
   const rolo = DC.roloPasso === DC.passo ? [[null, ov.scrollTop, ov.scrollLeft], ...DC_ROLOS.map(q => { const el = ov.querySelector(q); return el ? [q, el.scrollTop, el.scrollLeft] : null; }).filter(Boolean)] : [];
   DC.roloPasso = DC.passo;
   const certNum = cleanText(state.v[REF_NUMERO] || ''), cli = cleanText(state.v[REF_CLIENTE] || '');
-  const passos = [['Arquivos e ordem', 1], ['Etiquetas nos certificados de origem', 2], ['Conferir e salvar', 3]].map(([t, n]) => `<div class="${DC.passo === n ? 'on' : ''}${n === 2 && !DC.orig.length ? ' off' : ''}"><b>${n}</b><span>${t}${n === 2 && !DC.orig.length ? '<small>sem certificado de origem</small>' : ''}</span></div>`).join('');
+  const passos = [['Arquivos e ordem', 1], ['Etiquetas nos certificados de origem', 2], [wsTrava() ? 'Conferir e enviar' : 'Conferir e salvar', 3]].map(([t, n]) => `<div class="${DC.passo === n ? 'on' : ''}${n === 2 && !DC.orig.length ? ' off' : ''}"><b>${n}</b><span>${t}${n === 2 && !DC.orig.length ? '<small>sem certificado de origem</small>' : ''}</span></div>`).join('');
   const it = (o, extra, acts, grip, i) => `<div class="dc-it"${grip ? ` draggable="true" data-i="${i}"` : ''}><span class="dc-g" aria-hidden="true">${grip ? '⋮⋮' : ''}</span>${o && o.thumb ? `<img src="${o.thumb}" alt="">` : '<span class="dc-th0"></span>'}<div class="dc-nm">${dcEsc(o ? o.nome : '')}<small>${o && o.pags ? `${o.pags} página${o.pags > 1 ? 's' : ''}` : ''}${o && o.tam ? ' · ' + dcTam(o.tam) : ''}${o && o.foto ? ' · foto' : ''}</small></div><div class="dc-lk">${extra || ''}</div><div class="dc-ac">${acts || ''}</div></div>`;
   let corpo;
   if (DC.passo === 1) {
@@ -4688,7 +4688,7 @@ function dcDesenhar() {
         <div class="dc-ck">${ck.map(([s, t]) => (s === 'h' ? `<div class="h">${dcEsc(t)}</div>` : `<div class="${s}"><i>${s === 'ok' ? '✓' : s === 'aviso' ? '⚠' : '·'}</i>${dcEsc(t)}</div>`)).join('')}</div>
         <label class="dc-fl"><span>Nome do arquivo</span><input id="dc-nome" class="dc-in" value="${dcEsc(DC.nome)}" spellcheck="false"></label>
         ${host && host.acao && !wsTrava() ? '<label class="dc-op"><input type="checkbox" id="dc-log" checked><span>Registrar no histórico do certificado quem gerou e quando (o PDF não fica guardado na Central)</span></label>' : ''}
-        <button type="button" class="btn primary dc-save" data-dc="salvar" ${F ? '' : 'disabled'}>${wsTrava() ? 'Enviar para análise' : 'Salvar PDF completo'}</button>
+        <button type="button" class="btn primary dc-save" data-dc="salvar" ${F ? '' : 'disabled'}>${wsTrava() ? 'Enviar Data Book para análise' : 'Salvar PDF completo'}</button>
         <span class="dc-mut">Clique numa página para ver grande. Para mudar uma etiqueta, volte ao passo 2.</span></div></div>`;
   }
   const pe = DC.passo === 1
@@ -7748,7 +7748,7 @@ function wsTravaUI() {
   let fx = document.getElementById('ws-jp');
   if (tv && !fx) {   /* v353: uma barra só, logo abaixo do cabeçalho: o aviso à esquerda e o botão do Data Book à direita */
     fx = document.createElement('div'); fx.id = 'ws-jp'; fx.className = 'ws-jp';
-    fx.innerHTML = '<span class="ws-jpt"><i>★ Jurong / Polar1</i></span><span class="ws-jpx"><b>Arquivos liberados depois da Análise do Data Book.</b> Salve na Central e envie o Data Book para a análise.</span><button type="button" class="ws-b or" id="ws-dbjp" title="Montar o Data Book (NF + certificado + origens) e enviar para a Análise do Data Book">Enviar Data Book para análise</button>';
+    fx.innerHTML = '<span class="ws-jpt"><i>★ Jurong / Polar1</i></span><span class="ws-jpx"><b>Arquivos liberados depois da Análise do Data Book.</b> Salve na Central e monte o Data Book; o envio para análise fica no último passo da montagem.</span><button type="button" class="ws-b or" id="ws-dbjp" title="Montar o Data Book (NF + certificado + origens); no passo 3 você envia para a Análise do Data Book">Montar Data Book</button>';
     fx.querySelector('#ws-dbjp').addEventListener('click', () => { wsFecharEd(true); abrirDocCompleto(); });
     const top = document.querySelector('.ws-top'); if (top) top.after(fx);
   }
@@ -8537,7 +8537,7 @@ function wsMenuMais(btn) {
     ['Importar PV (PDF)…', () => $('btnPedido').click()], ['Importar O.C. (PDF)…', () => $('btnOC').click()], ['Colar link do Omie…', () => $('btnLinkOmie').click()], ['Abrir Excel…', () => $('btnAbrir').click()],
     ...(LYT ? [] : [['Encurtar descrições…', () => wsEncurtar()]]),
     null,
-    ...(wsTrava() ? [['Montar Data Book e enviar para análise…', () => abrirDocCompleto()]] : [
+    ...(wsTrava() ? [['Montar Data Book…', () => abrirDocCompleto()]] : [
     [varias ? 'Salvar só o PDF desta folha' : 'Salvar só o PDF', () => $('btnPdf').click()], [varias ? 'Salvar só o Excel desta folha' : 'Salvar só o Excel', () => $('btnXlsx').click()],
     ['PDF com os certificados da usina…', () => $('btnUsina').click()],
     ['Documento completo (NF + certificado + origem)…', () => abrirDocCompleto()]]),
