@@ -991,6 +991,11 @@ html.ws-semprev .ws-faixa { display: flex; flex-direction: column; align-items: 
 }
 /* v356: com a faixa da Jurong / Polar1 a tela tem uma linha a mais; sem isto as abas ficavam com altura zero, escondidas atrás da prévia */
 .ws:has(> .ws-jp) { grid-template-rows: auto auto auto minmax(0, 1fr); }
+/* v358: sem a linha de abas */
+.ws-nv.vazio { padding: 0; height: 0; overflow: hidden; }
+.ws-nv:not(.vazio) { padding-top: 12px; } .ws-nv .ws-procp { margin-top: 0; }
+.ws-proct .ws-nve { margin-left: auto; padding: 0; }
+.ws-procb.on { border-color: var(--w-cur); color: var(--w-ink); }
 </style>
 </head>
 <body>
@@ -8110,7 +8115,9 @@ function wsBadge(t) {
 const temItemDados = n => FIELDS.some(f => f.item === n && state.v[f.ref]);
 function wsAbas() {
   const nav = $('ws-tabs');
-  nav.className = 'ws-nv'; nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'Partes do certificado');
+  nav.className = 'ws-nv'; nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'Processos deste pedido');
+  /* v358: sem a linha de abas; os processos abrem pelo botão no cartão "Dados do certificado" */
+  if (!WS.navEdit) { nav.className = 'ws-nv vazio'; nav.innerHTML = ''; return; }
   nav.style.setProperty('--n', WS_TABS.length);
   const tab = WS_TABS.map(t => {
     const fixo = !wsSecK(t), on = wsSecLig(t), bd = on ? wsBadge(t) : null;
@@ -8122,7 +8129,7 @@ function wsAbas() {
     const fixo = !wsSecK(t), on = wsSecLig(t), bd = on ? wsBadge(t) : null;
     return `<button type="button" class="ws-pr ${fixo ? 'fix' : on ? 'on' : 'off'}" data-pr="${t.id}" aria-pressed="${on}" title="${fixo ? 'Sempre no certificado' : on ? 'Tirar ' + wsEsc(wsSecNome(t)) + ' deste pedido' : 'Incluir ' + wsEsc(wsSecNome(t)) + ' neste pedido'}"><i>${fixo ? '🔒' : on ? '✓' : '+'}</i><span><b>${wsEsc(t.curto || wsSecNome(t))}</b><small>${on ? WS_SUB[t.id] || '' : 'fora deste pedido'}</small></span>${bd ? `<em class="${bd.cls || ''}">${wsEsc(bd.t)}</em>` : ''}</button>`;
   }).join('') + '</div></div>' : '';
-  nav.innerHTML = `<div class="ws-nvr">${tab}<button type="button" class="ws-nve${WS.navEdit ? ' on' : ''}" data-ne="1" aria-expanded="${!!WS.navEdit}">${WS.navEdit ? 'Fechar' : 'Incluir ou tirar processos'}</button></div>${painel}`;
+  nav.innerHTML = painel.replace('<div class="ws-proct"><b>Processos deste pedido</b>', '<div class="ws-proct"><b>Processos deste pedido</b><button type="button" class="ws-nve" data-ne="1">Fechar</button>');
   nav.querySelectorAll('[data-nt]').forEach(b => b.addEventListener('click', () => {
     const t = WS_TABS.find(x => x.id === b.dataset.nt); if (!t) return;
     if (!wsSecLig(t)) { wsProcesso(t.id); return; }
@@ -8130,7 +8137,7 @@ function wsAbas() {
     wsAtivar(t.id); wsIrSecao(t.id);
   }));
   nav.querySelectorAll('[data-pr]').forEach(b => b.addEventListener('click', () => wsProcesso(b.dataset.pr)));
-  nav.querySelector('[data-ne]').addEventListener('click', () => { WS.navEdit = !WS.navEdit; wsAbas(); });
+  const ne = nav.querySelector('[data-ne]'); if (ne) ne.addEventListener('click', () => { WS.navEdit = false; wsAbas(); wsCorpo(); });
 }
 /* v355: cartão "Conferência" ao vivo na lateral (a mesma conferência do botão Conferir) */
 let wsConfT = 0;
@@ -8212,6 +8219,7 @@ function wsCorpo() {
     if (sec && !sec.classList.contains('on')) { wsAtivar(sec.dataset.sec); const nb = main.querySelector(`.ws-sec.on [data-wb="${k}"]`); wsBotao(k, nb || b); return; }
     wsBotao(k, b);
   }));
+  const pb = main.querySelector('[data-proc]'); if (pb) pb.addEventListener('click', () => { WS.navEdit = !WS.navEdit; wsAbas(); wsCorpo(); });
   main.querySelectorAll('[data-cnt]').forEach(b => b.addEventListener('click', () => wsContador(b.dataset.sec, b.dataset.cnt === '+')));
   main.querySelectorAll('.ws-hdr [data-hdr]').forEach(i => {
     i.addEventListener('input', () => { setValue(i.dataset.hdr, i.value); saveDraftSoon(); wsTopo(); });
@@ -8229,7 +8237,7 @@ function wsManometros() {
 }
 function wsCabecalho() {
   const inp = (ref, rot, ph, cls) => { const f = FIELD[ref]; return `<label class="ws-hf ${cls || ''}"><span>${rot}</span><input data-hdr="${ref}" value="${wsEsc(state.v[ref] || '')}" placeholder="${wsEsc(ph || '')}" autocomplete="off"${f && f.kind === 'date' ? ' inputmode="numeric"' : ''}></label>`; };
-  return `<section class="ws-sec ws-dd" data-sec="dados"><div class="ws-sech"><span class="ws-secn">★</span><b>Dados do certificado</b></div><div class="ws-hdr">${inp(REF_CLIENTE, 'Cliente / Customer', 'Nome do cliente', 'l')}${inp(REF_NUMERO, 'Nº certificado', 'Nº', 'm')}${inp(REF_OC, 'O.C. do cliente', 'Nº da O.C.')}${inp(REF_NF, 'Nota fiscal', 'Nº da NF')}${inp(REF_DATA, 'Emissão', 'dd/mm/aaaa', 'm')}</div></section>`;
+  return `<section class="ws-sec ws-dd" data-sec="dados"><div class="ws-sech"><span class="ws-secn">★</span><b>Dados do certificado</b><span class="sp"></span><button type="button" class="ws-tb ws-procb${WS.navEdit ? ' on' : ''}" data-proc="1" aria-expanded="${!!WS.navEdit}" title="Incluir ou tirar química, mecânica, tratamento térmico e informações deste pedido">⚙ Processos deste pedido</button></div><div class="ws-hdr">${inp(REF_CLIENTE, 'Cliente / Customer', 'Nome do cliente', 'l')}${inp(REF_NUMERO, 'Nº certificado', 'Nº', 'm')}${inp(REF_OC, 'O.C. do cliente', 'Nº da O.C.')}${inp(REF_NF, 'Nota fiscal', 'Nº da NF')}${inp(REF_DATA, 'Emissão', 'dd/mm/aaaa', 'm')}</div></section>`;
 }
 function wsBarra(t) {
   const b = (k, txt, tit) => `<button type="button" class="ws-tb" data-wb="${k}" title="${wsEsc(tit || '')}">${txt}</button>`;
