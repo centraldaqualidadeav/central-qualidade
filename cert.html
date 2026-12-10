@@ -63,7 +63,9 @@
 .dc-ck .ok i { color: #1e7b4f; } .dc-ck .aviso { color: #b5410f; } .dc-ck .mut { color: #8a949e; } .dc-ck .h { display: block; margin-top: 6px; padding-top: 8px; border-top: 1px solid #e3e7ec; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #5b6570; }
 .dc-op { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #3b444d; } .dc-op input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--laranja); flex: none; }
 .dc-save { height: 46px; justify-content: center; font-size: 15px; }
-#ws-dbjp { grid-column: 1 / -1; }
+/* v352: o botão do Data Book fica numa 2ª linha das ações, e o cabeçalho cresce junto (não passa por cima da faixa) */
+html.ws .ws-top:has(.ws-acts.jp) { height: auto; min-height: 64px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+#ws-dbjp { grid-column: 1 / -1; grid-row: 2; }
 .ws-jp { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: repeating-linear-gradient(-45deg, rgba(242,194,27,.16) 0 10px, transparent 10px 20px); border: 1px solid #c9a21a; font-size: 13px; } .ws-jp b { white-space: nowrap; color: #b8860b; }
 /* v86: passo 2 · etiquetas */
 .dc-l2 { display: grid; grid-template-columns: 170px minmax(0, 1fr) 330px; min-height: 600px; }
@@ -7655,7 +7657,8 @@ function wsTravaUI() {
   sv.textContent = tv ? 'Salvar na Central' : 'Salvar PDF e Excel';
   sv.title = tv ? 'Grava o certificado na Central (sem gerar arquivo). Os arquivos saem depois da Análise do Data Book.' : '';
   let db = document.getElementById('ws-dbjp');
-  if (tv && !db) { db = document.createElement('button'); db.type = 'button'; db.className = 'ws-b or'; db.id = 'ws-dbjp'; db.textContent = 'Montar Data Book e enviar para análise'; db.addEventListener('click', () => { wsFecharEd(true); abrirDocCompleto(); }); sv.parentElement.appendChild(db); }
+  if (tv && !db) { db = document.createElement('button'); db.type = 'button'; db.className = 'ws-b or'; db.id = 'ws-dbjp'; db.textContent = 'Enviar Data Book para análise'; db.title = 'Montar o Data Book (NF + certificado + origens) e enviar para a Análise do Data Book'; db.addEventListener('click', () => { wsFecharEd(true); abrirDocCompleto(); }); sv.after(db); }
+  sv.parentElement.classList.toggle('jp', !!tv);
   if (!tv && db) db.remove();
   let fx = document.getElementById('ws-jp');
   if (tv && !fx) { fx = document.createElement('div'); fx.id = 'ws-jp'; fx.className = 'ws-jp'; fx.innerHTML = '<b>★ Jurong / Polar1</b><span>Os arquivos (PDF, Excel e Documento completo) ficam liberados depois da Análise do Data Book. Salve na Central e monte o Data Book para enviar para a análise.</span>'; const top = document.querySelector('.ws-top'); if (top) top.after(fx); }
