@@ -1991,7 +1991,7 @@ body.has-tk .toast { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
 .rrfotos figure { width: 104px; } .rrfotos figcaption { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; line-height: 1.3; }   /* v339 */
 .ripd { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--surface); }   /* v341 */
 .ripdh { font-weight: 700; font-size: 13px; } .ripd2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.ripdc { display: grid; gap: 5px; border: 1px solid var(--line-2); border-radius: 9px; padding: 8px 10px; background: var(--surface-2); font-size: 12.5px; } .ripdc.ncf { border-left: 4px solid var(--crit); } .ripdc.ret { border-left: 4px solid var(--ret, #6f7fd6); }
+.ripdc { display: grid; gap: 5px; border: 1px solid var(--line-2); border-radius: 9px; padding: 8px 10px; background: var(--surface-2); font-size: 12.5px; } .ripdc.lib { border-left: 4px solid var(--ok); } .ripdc.ncf { border-left: 4px solid var(--crit); } .ripdc.ret { border-left: 4px solid var(--ret, #6f7fd6); }
 .ripdc span { display: flex; align-items: center; gap: 6px; } .ripdc .inp { width: 90px; font-family: var(--f-mono); font-weight: 600; text-align: center; min-height: 36px; } .ripdc small { color: var(--ink-3); font-size: 11.5px; }
 .ripl { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 600; font-size: 13px; } .ripl .seg { flex: none; }
 .ripda { font-size: 12px; color: var(--ink-3); } .ripbar { height: 9px; border-radius: 5px; display: flex; overflow: hidden; background: var(--line); } .ripbar i { display: block; height: 100%; }
@@ -7206,7 +7206,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 348; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 349; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -7798,7 +7798,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
   const parcChip = (x) => (lotSt(x).parc ? `<span class="chip pparc" title="${esc(parcTxt(x))}"><i>◐</i>Aprovado parcial</span>` : '');
   function inspShowHTML(x) {   /* v185: pendente = "↻ Em retrabalho · RT-…"; depois da reinspeção = o resultado + só o número da RT */
     const s0 = lotSt(x);
-    if (s0.st === 'rtb') return `<span class="chip" style="--k:var(--n-ouro)" title="Lote bloqueado: pendente até a reinspeção"><i>↻</i>Em retrabalho${s0.rtb && s0.rtb.ord ? ' · ' + esc(s0.rtb.ord) : ''}</span>`;
+    if (s0.st === 'rtb') return `<span class="chip" style="--k:var(--n-ouro)" title="Lote bloqueado: pendente até a reinspeção"><i>↻</i>Em retrabalho${s0.rtb && s0.rtb.ord ? ' · ' + esc(s0.rtb.ord) : ''}${s0.rtb && s0.rtb.qq ? ' · ' + esc(s0.rtb.qq) + ' em retrabalho' : ''}</span>`;
     const rei = s0.insp && s0.insp.reins;
     if (s0.parc) return parcChip(x) + ` <span class="pparct">${esc(parcTxt(x))}</span>`;   /* v294 */
     return chipInsp(x.insp) + (rei ? ` <span class="chip" style="--k:var(--ret)" title="Passou pelo retrabalho ${esc(rei)} e foi aprovado na reinspeção"><i>↻</i>${esc(rei)}</span>` : '');
@@ -8065,7 +8065,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
       const rtb = Object.values(rtbM).filter(Boolean).pop() || null, rtbT = Object.values(rtbM).filter((e) => e && !e.parc).pop() || null;
       if (rtbT && st !== 'rnc') st = 'rtb';
       const cev = ins.filter((e) => e.cor).pop();   /* v74: corrida anotada da peça no RIR */
-      out[k] = { parc, semi: semiEv(evs), tags: tagsEv(evs), cor: cev ? cev.cor : null, st, eff, rncs, evRncs, conc, lib: lib ? last : null, dest, conts, insp: useIe ? ie : null, ret: useIe && ie.ret ? ie.ret : null, evs, lock: st === 'pend' || st === 'rnc' || st === 'conc' || st === 'dest' || st === 'cont' || st === 'rtb', rtb, sync: !!links };
+      out[k] = { pncf: !!(parc && !rncs.length && !dst), parc, semi: semiEv(evs), tags: tagsEv(evs), cor: cev ? cev.cor : null, st, eff, rncs, evRncs, conc, lib: lib ? last : null, dest, conts, insp: useIe ? ie : null, ret: useIe && ie.ret ? ie.ret : null, evs, lock: st === 'pend' || st === 'rnc' || st === 'conc' || st === 'dest' || st === 'cont' || st === 'rtb', rtb, sync: !!links };
     });
     return out;
   }
@@ -9162,7 +9162,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
         const ncs = (lotSt(x).rncs || []).join(', '), ds = lotSt(x).dest, tot = p0.tot || Number(String(x.quant || '').replace(',', '.')) || null;
         extra += `<div class="lparc"><i>!</i><div><b>${NF.format(p0.q)} ${p0.q === 1 ? 'peça reprovada' : 'peças reprovadas'} neste lote${tot ? ` (de ${NF.format(tot)} ${esc(x.und || 'PÇ')})` : ''}</b><small>${ncs ? esc(ncs) : 'aguardando a NCF'}${ds && DEST[ds.dest] ? ' · ' + esc(DEST[ds.dest][0].toLowerCase()) : ''}${p0.mot ? ' · motivo: ' + esc(p0.mot) : ''}${tot ? ` · as outras ${NF.format(tot - p0.q)} ${tot - p0.q === 1 ? 'peça está liberada' : 'peças estão liberadas'}` : ''}</small></div></div>`;
         const iq = pairs.findIndex((pp) => pp && pp[0] === 'Quantidade'); if (iq >= 0 && pairs[iq][1]) pairs[iq] = ['Quantidade', pairs[iq][1] + ` <span class="muted">· ${tot ? NF.format(tot - p0.q) + ' liberadas · ' : ''}<b style="color:var(--crit)">${NF.format(p0.q)} ${p0.q === 1 ? 'reprovada (separada)' : 'reprovadas (separadas)'}</b></span>`];
-        if (cw('rnc') && lotSt(x).st === 'pendp') acts = `<button class="btn tcrit" type="button" data-act="av-to-rncf" data-key="${esc(key)}">Abrir NCF das peças</button>` + acts;
+        if (cw('rnc') && (lotSt(x).st === 'pendp' || (lotSt(x).st === 'rtb' && lotSt(x).pncf))) acts = `<button class="btn tcrit" type="button" data-act="av-to-rncf" data-key="${esc(key)}">Abrir NCF das peças</button>` + acts;
         if (cw('rnc') && lotSt(x).st === 'parc' && (lotSt(x).rncs || []).length && !lotSt(x).dest) acts = `<button class="btn" type="button" data-act="av-dest" data-key="${esc(key)}">Registrar destino das peças</button>` + acts;
       } }
       if (cc) pairs.splice(3, 0, ['Concessão', `Autorizado por <b>${esc(cc.aut || '—')}</b> em ${fD(cc.data)}${cc.cli ? ` · aceite do cliente <b>${esc(cc.cli)}</b>` : ''}<br><span style="white-space:pre-wrap">${esc(cc.just || '')}</span>${cc.rnc ? `<br><span class="muted">NCF:</span> <span class="mono">${esc(cc.rnc)}</span>` : ''}`]);
@@ -13299,7 +13299,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const h = Math.round(m / 60); if (h < 24) return `há ${h} h`;
     const d = Math.round(h / 24); return d === 1 ? 'há 1 dia' : `há ${d} dias`;
   }
-  const pendLots = () => (S.model ? S.model.av.filter((x) => lotSt(x).st === 'pend' || lotSt(x).st === 'pendp') : []);   /* v294: e as peças reprovadas do aprovado parcial */
+  const pendLots = () => (S.model ? S.model.av.filter((x) => lotSt(x).st === 'pend' || lotSt(x).st === 'pendp' || (lotSt(x).st === 'rtb' && lotSt(x).pncf)) : []);   /* v349: parcial com retrabalho previsto das liberadas: as reprovadas continuam na fila da NCF */   /* v294: e as peças reprovadas do aprovado parcial */
   function groupOf(x) {
     const items = pendLots().filter((a) => a === x || (E.filled(x.nf) && sameNf(a, x.nf, x.forn)));
     return { forn: x.forn || '', nf: x.nf, items: items.length ? items : [x], all: E.filled(x.nf) ? S.model.av.filter((a) => sameNf(a, x.nf, x.forn)) : [x] };
@@ -13509,7 +13509,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (s0.st === 'conc') return ' <span class="chip off"><i>🔒</i>decisão da NCF</span>';
     if (s0.st === 'lib') return ' <span class="chip off">desbloqueado</span>';
     if (s0.st === 'cont') return ` <span class="chip crit"><i>⛔</i>em contenção · ${esc(s0.conts.join(', '))}</span>`;
-    if (s0.st === 'rtb') return ` <span class="chip" style="--k:var(--ret)"><i>↻</i>Em retrabalho · ${esc(s0.rtb.ord || '')}</span>`;
+    if (s0.st === 'rtb') return ` <span class="chip" style="--k:var(--ret)"><i>↻</i>Em retrabalho · ${esc(s0.rtb.ord || '')}${s0.rtb.qq ? ' · ' + esc(s0.rtb.qq) : ''}</span>`;
     if (s0.st === 'dest') return ` <span class="chip off"><i>${DEST[s0.dest.dest] ? DEST[s0.dest.dest][1] : '•'}</i>${esc(DEST[s0.dest.dest] ? DEST[s0.dest.dest][0] : 'destino registrado')}${s0.dest.data != null ? ' em ' + fD(s0.dest.data) : ''}</span>`;
     return '';
   }
@@ -19588,6 +19588,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   async function cqImpMarca() { try { await soldWrite('certq/meta', { ultImp: clean({ at: Date.now(), by: DB.me || null, nome: cqMeNome() }) }); } catch (e) { /* o aviso só continua aparecendo */ } }
   function cqAvisoChecar() {
     const s = cqAvisoPend(); if (!s) return;
+    if (S.view === 'rirtab') return;   /* v349: não interrompe a Área do Inspetor */
     if (lsGet('cq-aviso-omie', '') === String(s)) return;
     if ($('#layer').innerHTML) return;   /* não interrompe uma janela aberta: tenta de novo no próximo minuto */
     lsSet('cq-aviso-omie', String(s));
@@ -20202,7 +20203,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (s0.st === 'rnc') return { crit: true, t: 'reprovado · ' + (s0.rncs.join(', ') || 'NCF') };
     if (s0.st === 'dest') return { crit: true, t: ((DEST[s0.dest.dest] || ['destino registrado'])[0]).toLowerCase() };
     if (s0.st === 'cont') return { crit: true, t: 'em contenção · ' + s0.conts.join(', ') };
-    if (s0.st === 'rtb') return { crit: true, t: 'em retrabalho · ' + (s0.rtb.ord || '') };
+    if (s0.st === 'rtb') return { crit: true, t: 'em retrabalho · ' + (s0.rtb.ord || '') + (s0.rtb.qq ? ' · ' + s0.rtb.qq : '') };
     if (s0.parc) return { crit: false, t: `aprovado parcial: ${parcTxt(x)} · certifique só as liberadas` };   /* v294 */
     if (lotRncAberta(x)) return { crit: true, t: 'tem NCF aberta' };
     if (['em análise', 'em analise'].includes(E.low(x.insp))) return { crit: true, t: 'inspeção em análise' };
@@ -21082,19 +21083,20 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     return out;
   }
   /* v341: aprovado parcial — as reprovadas podem ser divididas entre NCF e retrabalho; as liberadas podem ter retrabalho previsto */
-  const riQRt = (rel, k) => { const o = (rel.lotRes || {})[k] || {}, q = Number(o.qRep) || 0; return Math.max(0, Math.min(q, Math.floor(Number(o.qRt) || 0))); };
+  const riQRt = () => 0;   /* v349: peça reprovada é reprovada: todas vão para a NCF (saiu o "NCF × Retrabalho" das reprovadas) */
+  /* v349: retrabalho previsto de uma parte das liberadas (quantidade); o lote fica bloqueado até a reinspeção */
+  const riLibQ = (rel, k) => { const o = (rel.lotRes || {})[k] || {}, tot = riParcTot(rel, k), q = Number(o.qRep) || 0; return tot && q < tot ? tot - q : 0; };
+  const riQRtL = (rel, k) => { const o = (rel.lotRes || {})[k] || {}, lib = riLibQ(rel, k); if (o.qRtL == null) return o.retL === 'Sim' ? lib : 0; return Math.max(0, Math.min(lib, Math.floor(Number(o.qRtL) || 0))); };
   function riParcDestHTML(rel, k, ro) {
-    const o = (rel.lotRes || {})[k] || {}, x = findRec('AV', k), und = (x && x.und) || 'PÇ', q = Number(o.qRep) || 0, tot = riParcTot(rel, k), qRt = riQRt(rel, k), qN = q - qRt, lib = tot && q < tot ? tot - q : 0, i = rel.lotes.indexOf(k), dis = ro ? ' disabled' : '';
-    if (!(q >= 1)) return '';
+    const o = (rel.lotRes || {})[k] || {}, x = findRec('AV', k), und = (x && x.und) || 'PÇ', q = Number(o.qRep) || 0, tot = riParcTot(rel, k), lib = riLibQ(rel, k), qRtL = riQRtL(rel, k), i = rel.lotes.indexOf(k), dis = ro ? ' disabled' : '';
+    if (!(q >= 1) || !lib) return '';
     const pc = (v) => (tot ? Math.max(0, Math.min(100, (v / tot) * 100)) : 0);
-    return `<div class="ripd"><div class="ripdh">Para onde vão as ${NF.format(q)} ${esc(und)} reprovadas?</div>
-      <div class="ripd2"><label class="ripdc ncf"><b>NCF (fornecedor)</b><span><input class="inp" inputmode="numeric" data-riqn="${esc(k)}" value="${qN}"${dis} autocomplete="off" aria-label="Quantidade para a NCF"> ${esc(und)}</span><small>devolve / cobra o fornecedor</small></label>
-        <label class="ripdc ret"><b>Retrabalho</b><span><input class="inp" inputmode="numeric" data-riqrt="${esc(k)}" value="${qRt}"${dis} autocomplete="off" aria-label="Quantidade para o retrabalho"> ${esc(und)}</span><small>abre o retrabalho dessa parte</small></label></div>
-      ${ro ? '' : `<div class="ripda">Atalhos: <button type="button" class="linkbtn" data-act="ri-pdest" data-key="${esc(k)}" data-v="ncf">tudo NCF</button> · <button type="button" class="linkbtn" data-act="ri-pdest" data-key="${esc(k)}" data-v="ret">tudo retrabalho</button></div>`}
-      ${qRt > 0 ? `<div class="rirtb" data-rtlot="${esc(k)}"><b>↻ Retrabalho das reprovadas · ${NF.format(qRt)} ${esc(und)}<small>${o.rt && o.rt.num ? esc(o.rt.num) : 'a ordem sai ao concluir o RIR · as liberadas continuam liberadas'}</small></b>${retCamposHTML('rib' + i, o.rt || {}, ro, 'ri-rtoq', k, true)}</div>` : ''}
-      ${lib ? `<div class="ripl"><span>Liberadas (${NF.format(lib)} ${esc(und)}) · retrabalho previsto?</span><div class="seg" role="group" aria-label="Retrabalho previsto das liberadas">${['Sim', 'Não'].map((v) => `<button type="button"${dis} data-act="ri-retl" data-key="${esc(k)}" data-v="${v}" aria-pressed="${(o.retL === 'Sim' ? 'Sim' : 'Não') === v}">${v}</button>`).join('')}</div></div>
-        ${o.retL === 'Sim' ? `<div class="rirtb" data-rtlot2="${esc(k)}"><b>↻ Retrabalho previsto das liberadas · ${NF.format(lib)} ${esc(und)}<small>${o.rtL && o.rtL.num ? esc(o.rtL.num) : 'o lote fica bloqueado até a reinspeção'}</small></b>${retCamposHTML('ribl' + i, o.rtL || {}, ro, 'ri-rtoq2', k, true)}</div>` : ''}` : ''}
-      ${tot ? `<div class="ripdb"><div class="ripbar"><i style="width:${pc(lib)}%;background:var(--ok)"></i><i style="width:${pc(qRt)}%;background:var(--ret, #6f7fd6)"></i><i style="width:${pc(qN)}%;background:var(--crit)"></i></div><div class="leg"><span><i style="background:var(--ok)"></i>${NF.format(lib)} liberadas${o.retL === 'Sim' ? ' (retrabalho previsto)' : ''}</span>${qRt ? `<span><i style="background:var(--ret, #6f7fd6)"></i>${NF.format(qRt)} retrabalho</span>` : ''}${qN ? `<span><i style="background:var(--crit)"></i>${NF.format(qN)} NCF</span>` : ''}</div></div>` : ''}</div>`;
+    return `<div class="ripd"><div class="ripdh">Retrabalho das ${NF.format(lib)} ${esc(und)} liberadas?</div>
+      <div class="ripd2"><label class="ripdc lib"><b>Liberadas</b><span><input class="inp" inputmode="numeric" data-rilq="${esc(k)}" value="${lib - qRtL}"${dis} autocomplete="off" aria-label="Quantidade liberada sem retrabalho"> ${esc(und)}</span><small>seguem liberadas para uso</small></label>
+        <label class="ripdc ret"><b>Retrabalho previsto</b><span><input class="inp" inputmode="numeric" data-rilrt="${esc(k)}" value="${qRtL}"${dis} autocomplete="off" aria-label="Quantidade para o retrabalho previsto"> ${esc(und)}</span><small>passam por um serviço antes de usar</small></label></div>
+      ${ro ? '' : `<div class="ripda">Atalhos: <button type="button" class="linkbtn" data-act="ri-ldest" data-key="${esc(k)}" data-v="lib">tudo liberado</button> · <button type="button" class="linkbtn" data-act="ri-ldest" data-key="${esc(k)}" data-v="ret">tudo retrabalho</button></div>`}
+      ${qRtL > 0 ? `<div class="rirtb" data-rtlot2="${esc(k)}"><b>↻ Retrabalho previsto das liberadas · ${NF.format(qRtL)} ${esc(und)}<small>${o.rtL && o.rtL.num ? esc(o.rtL.num) : 'a ordem sai ao concluir o RIR · o lote fica bloqueado até a reinspeção'}</small></b>${retCamposHTML('ribl' + i, o.rtL || {}, ro, 'ri-rtoq2', k, true)}</div>` : ''}
+      ${tot ? `<div class="ripdb"><div class="ripbar"><i style="width:${pc(lib - qRtL)}%;background:var(--ok)"></i><i style="width:${pc(qRtL)}%;background:var(--ret, #6f7fd6)"></i><i style="width:${pc(q)}%;background:var(--crit)"></i></div><div class="leg"><span><i style="background:var(--ok)"></i>${NF.format(lib - qRtL)} liberadas</span>${qRtL ? `<span><i style="background:var(--ret, #6f7fd6)"></i>${NF.format(qRtL)} retrabalho previsto</span>` : ''}<span><i style="background:var(--crit)"></i>${NF.format(q)} NCF (reprovadas)</span></div></div>` : ''}</div>`;
   }
   function riF3HTML(rel, k, ro) {
     const o = (rel.lotRes || {})[k] || {};
@@ -21133,7 +21135,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       if (itc) rel.lotes.forEach((k) => { if (!riPedeCorrida(rel, k) || (lg && riAns(rel, lg, k).r === 'NC') || String(riAns(rel, itc, k).v || '').trim()) return; f.push(`corrida da peça do lote ${(findRec('AV', k) || {}).id || k} (${riSemCert(k) ? 'o certificado não veio' : 'lote sem corrida no lançamento'})`); }); }
     rel.lotes.forEach((k) => { if (riRes(rel, k) !== RI_PARC) return; const o = (rel.lotRes || {})[k] || {}, id = (findRec('AV', k) || {}).id || k;   /* v341 */
       if (riQRt(rel, k) > 0 && !(o.rt && o.rt.oque)) f.push('escolher o que fazer no retrabalho das reprovadas de ' + id);
-      if (o.retL === 'Sim' && !(o.rtL && o.rtL.oque)) f.push('escolher o que fazer no retrabalho previsto das liberadas de ' + id); });
+      if (riRes(rel, k) === RI_PARC && riQRtL(rel, k) > 0 && !(o.rtL && o.rtL.oque)) f.push('escolher o que fazer no retrabalho previsto das liberadas de ' + id); });
     { const semRt = rel.lotes.filter((k) => riRet(rel, k) === 'Sim' && riRes(rel, k) !== RI_PARC && (() => { const t = ((rel.lotRes || {})[k] || {}).rt || {}; return !t.oque; })()); if (semRt.length) f.push('escolher o que fazer no retrabalho de ' + semRt.map((k) => (findRec('AV', k) || {}).id || k).join(', ')); }   /* v161 */
     const mediu = rel.itens.some((it) => it.med && riEscopos(rel, it).some((sc) => { const a = riAns(rel, it, sc); return a.r && a.r !== 'NA'; })) || rel.lotes.some((k) => { const z = rnzRes(rel, k); return !!z && z.ap + z.rp > 0; });   /* v284: medir pela norma também pede o instrumento */
     const okIns = new Map(rfInstr().map((x) => [x.id, x])), ruins = (rel.ins || []).filter((i) => { const x = okIns.get(i.id); return !x || x.venc; });
@@ -21495,7 +21497,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       openModal('Falta para concluir', `<p class="muted" style="margin:0">Para concluir e assinar este RIR, ainda falta:</p><ul class="rifalta">${f.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="muted" style="margin:0;font-size:12.5px">Os quadros que faltam ficam em vermelho até você responder.</p><div class="formfoot"><button class="btn primary" type="button" data-act="close">Entendi</button></div>`); return; }   /* v276: lista do que falta (antes o botão ficava travado) */
     const qNcf = (k) => (Number(((rel.lotRes || {})[k] || {}).qRep) || 0) - riQRt(rel, k);   /* v341 */
     const rep = rel.lotes.filter((k) => (riRes(rel, k) === 'Reprovado' && riRet(rel, k) !== 'Sim') || (riRes(rel, k) === RI_PARC && qNcf(k) > 0)).map((k) => ((findRec('AV', k) || {}).id || k) + (riRes(rel, k) === RI_PARC ? ` (${qNcf(k)} de ${riParcTot(rel, k)} peças)` : ''));
-    const rtL = rel.lotes.filter((k) => (riRet(rel, k) === 'Sim' && riRes(rel, k) !== RI_PARC) || (riRes(rel, k) === RI_PARC && ((rel.lotRes || {})[k] || {}).retL === 'Sim')).map((k) => (findRec('AV', k) || {}).id || k);
+    const rtL = rel.lotes.filter((k) => (riRet(rel, k) === 'Sim' && riRes(rel, k) !== RI_PARC) || (riRes(rel, k) === RI_PARC && riQRtL(rel, k) > 0)).map((k) => (findRec('AV', k) || {}).id || k);
     const rtP = rel.lotes.filter((k) => riRes(rel, k) === RI_PARC && riQRt(rel, k) > 0).map((k) => (findRec('AV', k) || {}).id || k);   /* v341: só as reprovadas vão para o retrabalho */   /* v161 */
     confirmBox('Concluir e assinar o RIR', `${rtP.length ? 'As peças reprovadas ' + (rtP.length === 1 ? 'do lote ' + rtP[0] : 'dos lotes ' + rtP.join(', ')) + ' que você mandou para o retrabalho ganham uma ordem de retrabalho. ' : ''}${rtL.length ? (rtL.length === 1 ? 'O lote ' + rtL[0] + ' vai' : 'Os lotes ' + rtL.join(', ') + ' vão') + ' para o retrabalho e fica' + (rtL.length === 1 ? '' : 'm') + ' bloqueado' + (rtL.length === 1 ? '' : 's') + ' até a reinspeção. ' : ''}O resultado vai para cada lote${rep.length ? ` e ${rep.length === 1 ? 'o lote reprovado ' + rep[0] + ' entra' : 'os lotes reprovados (' + rep.join(', ') + ') entram'} na fila da NCF` : ''}. O relatório sai com a sua assinatura eletrônica (${myPessoa() || DB.meName || 'você'}) e não pode mais ser alterado.`, 'Concluir e assinar', async () => {
       try {
@@ -21503,9 +21505,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         await lock('RIR');
         const ano = new Date().getFullYear(), nref = DB.db.doc('rir/n-' + ano), ns = await nref.get(), seq = (ns.exists ? +(ns.data().ultimo || 0) : 0) + 1;
         const numero = 'RIR-' + ano + '-' + E.pad(seq, 5), at = Date.now();
-        const nRt = rel.lotes.reduce((n, k) => { const o = (rel.lotRes || {})[k] || {}; if (riRes(rel, k) === RI_PARC) return n + (riQRt(rel, k) > 0 && o.rt ? 1 : 0) + (o.retL === 'Sim' && o.rtL ? 1 : 0); return n + (riRet(rel, k) === 'Sim' && o.rt ? 1 : 0); }, 0);   /* v341 */
+        const nRt = rel.lotes.reduce((n, k) => { const o = (rel.lotRes || {})[k] || {}; if (riRes(rel, k) === RI_PARC) return n + (riQRt(rel, k) > 0 && o.rt ? 1 : 0) + (riQRtL(rel, k) > 0 && o.rtL ? 1 : 0); return n + (riRet(rel, k) === 'Sim' && o.rt ? 1 : 0); }, 0);   /* v341 */
         let rtRes; try { rtRes = nRt ? await retReservar(nRt) : []; } catch (e) { throw new Error('o número da ordem de retrabalho não foi reservado (' + ((e && e.message) || e) + '). O RIR não foi concluído; nada se perdeu'); }   /* v282 */
-        const lotRes = {}, rtNums = []; rel.lotes.forEach((k) => { const r = riRes(rel, k), o = (rel.lotRes || {})[k] || {}; lotRes[k] = clean({ res: r, mot: r === 'Reprovado' || r === RI_PARC ? String(o.mot || riMotSug(rel, k)).trim() : null, qRep: r === RI_PARC ? Number(o.qRep) : undefined, qTot: r === RI_PARC ? riParcTot(rel, k) : undefined, man: o.man || null, semDim: o.semDim || undefined, semDimMot: o.semDim ? String(o.semDimMot || '').trim() : undefined, rt: (r === RI_PARC ? riQRt(rel, k) > 0 : riRet(rel, k) === 'Sim') && o.rt ? Object.assign({}, o.rt, { num: (() => { const n = rtRes[rtNums.length]; rtNums.push(n); return n; })() }) : undefined, qRt: r === RI_PARC && riQRt(rel, k) > 0 ? riQRt(rel, k) : undefined, retL: r === RI_PARC && o.retL === 'Sim' ? 'Sim' : undefined, rtL: r === RI_PARC && o.retL === 'Sim' && o.rtL ? Object.assign({}, o.rtL, { num: (() => { const n = rtRes[rtNums.length]; rtNums.push(n); return n; })() }) : undefined }); });
+        const lotRes = {}, rtNums = []; rel.lotes.forEach((k) => { const r = riRes(rel, k), o = (rel.lotRes || {})[k] || {}; lotRes[k] = clean({ res: r, mot: r === 'Reprovado' || r === RI_PARC ? String(o.mot || riMotSug(rel, k)).trim() : null, qRep: r === RI_PARC ? Number(o.qRep) : undefined, qTot: r === RI_PARC ? riParcTot(rel, k) : undefined, man: o.man || null, semDim: o.semDim || undefined, semDimMot: o.semDim ? String(o.semDimMot || '').trim() : undefined, rt: (r === RI_PARC ? riQRt(rel, k) > 0 : riRet(rel, k) === 'Sim') && o.rt ? Object.assign({}, o.rt, { num: (() => { const n = rtRes[rtNums.length]; rtNums.push(n); return n; })() }) : undefined, qRt: r === RI_PARC && riQRt(rel, k) > 0 ? riQRt(rel, k) : undefined, retL: r === RI_PARC && riQRtL(rel, k) > 0 ? 'Sim' : undefined, qRtL: r === RI_PARC && riQRtL(rel, k) > 0 ? riQRtL(rel, k) : undefined, rtL: r === RI_PARC && riQRtL(rel, k) > 0 && o.rtL ? Object.assign({}, o.rtL, { num: (() => { const n = rtRes[rtNums.length]; rtNums.push(n); return n; })() }) : undefined }); });
         const fin = Object.assign(JSON.parse(JSON.stringify(rel)), { status: 'finalizado', numero, ano, seq, lotRes, fin: at, inspetor: myPessoa() || DB.meName || '', assin: meSig(S.view === 'rirtab' ? 'tablet' : 'central') });
         { let outro = null; try { await DB.db.doc('rird/' + rel.id).setIf(fin, (cur) => { if (!cur) return true; if (cur.status === 'finalizado') return false; if ((cur.rev || 0) !== (rel.rev || 0)) { outro = cur.ed || {}; return false; } return true; }); }
           catch (e2) { if (e2 && e2.code === 'failed-precondition' && outro) { relConflito('RIR', { outro }, () => { RI.ed = null; riAbrir(rel.id); }); throw new Error('alterado em outro aparelho: abra a versão mais nova'); } throw e2; } }   /* v69 */
@@ -21518,7 +21520,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         { const usados = []; for (const k of rel.lotes) { const lr = lotRes[k]; if (lr.res === RI_PARC) {   /* v341: aprovado parcial: retrabalho das reprovadas (sem travar o lote) e/ou previsto das liberadas */
             const x = findRec('AV', k) || {}, und = x.und || 'PÇ', base = { orig: 'RIR', ref: numero, loteK: k, lote: x.id || k, desc: x.desc || null, forn: x.forn || rel.forn || null, nf: rel.nf != null ? String(rel.nf) : null, setor: null };
             if (lr.rt) { try { const r0 = await retCriar(Object.assign({}, base, { num: lr.rt.num || null, tipo: 'def', parc: true, qtd: NF.format(lr.qRt) + ' ' + und + ' (reprovadas)', motivo: lr.mot || null, oque: lr.rt.oque, instr: lr.rt.instr || null }), usados); usados.push(r0.num); } catch (e) { toast('O RIR foi concluído, mas o retrabalho das reprovadas de ' + (x.id || k) + ' não foi gravado: abra pelo módulo Retrabalho.', true); } }
-            if (lr.rtL) { try { const lib = (Number(lr.qTot) || 0) - (Number(lr.qRep) || 0); const r1 = await retCriar(Object.assign({}, base, { num: lr.rtL.num || null, tipo: 'prev', qtd: lib > 0 ? NF.format(lib) + ' ' + und + ' (liberadas)' : null, motivo: null, oque: lr.rtL.oque, instr: lr.rtL.instr || null }), usados); usados.push(r1.num); } catch (e) { toast('O RIR foi concluído, mas o retrabalho previsto de ' + (x.id || k) + ' não foi gravado: abra pelo módulo Retrabalho.', true); } }
+            if (lr.rtL) { try { const lib = Number(lr.qRtL) || ((Number(lr.qTot) || 0) - (Number(lr.qRep) || 0)); const r1 = await retCriar(Object.assign({}, base, { num: lr.rtL.num || null, tipo: 'prev', qq: lib > 0 ? NF.format(lib) + ' ' + und : null, qtd: lib > 0 ? NF.format(lib) + ' ' + und + ' (liberadas)' : null, motivo: null, oque: lr.rtL.oque, instr: lr.rtL.instr || null }), usados); usados.push(r1.num); } catch (e) { toast('O RIR foi concluído, mas o retrabalho previsto de ' + (x.id || k) + ' não foi gravado: abra pelo módulo Retrabalho.', true); } }
             continue; }
           if (!lr.rt) continue; const x = findRec('AV', k) || {};
           try { const r0 = await retCriar({ num: lr.rt.num || null, tipo: lr.res === 'Reprovado' ? 'def' : 'prev', orig: 'RIR', ref: numero, loteK: k, lote: x.id || k, desc: x.desc || null, forn: x.forn || rel.forn || null, nf: rel.nf != null ? String(rel.nf) : null, qtd: x.quant != null && x.quant !== '' ? String(x.quant) + (x.und ? ' ' + x.und : '') : null, motivo: lr.mot || null, oque: lr.rt.oque, setor: null, instr: lr.rt.instr || null }, usados); usados.push(r0.num); }
@@ -23329,8 +23331,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         ${r === RI_PARC ? (() => { const tot = riParcTot(rel, k), q = Number(o.qRep) || 0, und = (x && x.und) || 'PÇ', semQ = !(Number(String(x && x.quant != null ? x.quant : '').replace(',', '.')) > 0);
           return `<div class="rqtd"><span>Peças reprovadas</span><input class="inp${!ro && !(q >= 1) ? ' obr' : ''}" ${ro ? 'disabled' : ''} data-riqr="${esc(k)}" inputmode="numeric" value="${q || ''}" autocomplete="off" aria-label="Peças reprovadas"><b>de ${semQ ? `<input class="inp" ${ro ? 'disabled' : ''} data-riqt="${esc(k)}" inputmode="numeric" value="${esc(o.qTot || '')}" placeholder="total" autocomplete="off" aria-label="Total de peças do lote">` : NF.format(tot)} ${esc(und)}</b><small data-riqs="${esc(k)}">${riParcTxt(q, tot)}</small></div>`; })() : ''}
         ${r === 'Reprovado' || r === RI_PARC ? `<input class="inp" ${ro ? 'disabled' : ''} data-rimot="${esc(k)}" value="${esc(mot)}" placeholder="motivo da reprovação${r === RI_PARC ? ' das peças (vai para a NCF)' : riRet(rel, k) === 'Sim' ? '' : ' (vai para a NCF)'}" autocomplete="off">` : ''}
-        ${r === RI_PARC ? riParcDestHTML(rel, k, ro) : ''}
         ${r === 'Reprovado' || r === RI_PARC ? riF3HTML(rel, k, ro) : ''}
+        ${r === RI_PARC ? riParcDestHTML(rel, k, ro) : ''}
         ${riRet(rel, k) === 'Sim' && r !== RI_PARC ? `<div class="rirtb" data-rtlot="${esc(k)}"><b>↻ Mandar para retrabalho · ${r === 'Reprovado' ? 'por defeito' : 'previsto'}<small>${o.rt && o.rt.num ? esc(o.rt.num) : r === 'Reprovado' ? 'em vez da fila da NCF · o lote fica bloqueado até a reinspeção' : 'a compra já sabia · o lote fica bloqueado até a reinspeção'}</small></b>${retCamposHTML('rib' + rel.lotes.indexOf(k), o.rt || {}, ro, 'ri-rtoq', k, true)}</div>` : ''}</div>`;
     }).join('');
     const falta = ro ? [] : ed.corr ? riCorFalta(ed) : riFalta(rel);
@@ -23368,9 +23370,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         if (t.dataset.riqr) { o0.qRep = n || null; t.classList.toggle('obr', !(n >= 1)); } else o0.qTot = n || null;
         const sm = document.querySelector(`[data-riqs="${k0}"]`); if (sm) sm.innerHTML = riParcTxt(Number(o0.qRep) || 0, riParcTot(r, k0));
       }
-      else if (t.dataset.riqn || t.dataset.riqrt) {   /* v341 */
-        const k0 = t.dataset.riqn || t.dataset.riqrt; r.lotRes = r.lotRes || {}; const o0 = r.lotRes[k0] = Object.assign({}, r.lotRes[k0] || {}), q = Number(o0.qRep) || 0, v = Math.max(0, Math.min(q, Math.floor(Number(String(t.value).replace(',', '.')) || 0)));
-        o0.qRt = t.dataset.riqrt ? v : q - v; const ot = document.querySelector(t.dataset.riqn ? `[data-riqrt="${k0}"]` : `[data-riqn="${k0}"]`); if (ot) ot.value = t.dataset.riqn ? q - v : q - v;
+      else if (t.dataset.rilq || t.dataset.rilrt) {   /* v349: liberadas × retrabalho previsto */
+        const k0 = t.dataset.rilq || t.dataset.rilrt; r.lotRes = r.lotRes || {}; const o0 = r.lotRes[k0] = Object.assign({}, r.lotRes[k0] || {}), lb = riLibQ(r, k0), v = Math.max(0, Math.min(lb, Math.floor(Number(String(t.value).replace(',', '.')) || 0)));
+        o0.qRtL = t.dataset.rilrt ? v : lb - v; o0.retL = o0.qRtL > 0 ? 'Sim' : 'Não'; const ot = document.querySelector(t.dataset.rilq ? `[data-rilrt="${k0}"]` : `[data-rilq="${k0}"]`); if (ot) ot.value = lb - v;
         clearTimeout(RI.pdT); RI.pdT = setTimeout(() => { riAgendar(); riRender(); }, 700);
       }
       else if (t.dataset.ridna) { const k = t.dataset.ridna; r.lotRes = r.lotRes || {}; r.lotRes[k] = Object.assign({}, r.lotRes[k] || {}, { dimNAMot: t.value }); t.classList.toggle('obr', !t.value.trim()); const b = document.querySelector(`[data-act="ri-f3"][data-key="${k}"][data-v="dim"]`); if (b) { const okd = riF3Ok(r, k, 'dim'); b.classList.toggle('ok', okd); b.classList.remove('obr'); const i = b.querySelector('i'); if (i) i.textContent = okd ? '✓' : '📷'; } }   /* v339 */
@@ -23628,6 +23630,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'ri-todos') { rel.ck = rel.ck || {}; rel.ck[key] = rel.ck[key] || {}; const itT = rel.itens.find((o) => o.id === key); rel.lotes.forEach((k) => { if (riTipo(itT) === 'corrida' && riPedeCorrida(rel, k)) return; if (!(rel.ck[key][k] || {}).r) rel.ck[key][k] = Object.assign({}, rel.ck[key][k] || {}, { r: 'C' }); }); riAgendar(); riRender(); return true; }
     if (a === 'ri-rtoq') { rel.lotRes = rel.lotRes || {}; const lr = rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}); lr.rt = Object.assign({}, lr.rt || {}, { oque: el.dataset.v }); riAgendar(); riRender(); return true; }   /* v161 */
     if (a === 'ri-pdest') { rel.lotRes = rel.lotRes || {}; const lr = rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}); lr.qRt = el.dataset.v === 'ret' ? Number(lr.qRep) || 0 : 0; riAgendar(); riRender(); return true; }   /* v341 */
+    if (a === 'ri-ldest') { rel.lotRes = rel.lotRes || {}; const lr = rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}); lr.qRtL = el.dataset.v === 'ret' ? riLibQ(rel, key) : 0; lr.retL = lr.qRtL > 0 ? 'Sim' : 'Não'; riAgendar(); riRender(); return true; }
     if (a === 'ri-retl') { rel.lotRes = rel.lotRes || {}; rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}, { retL: el.dataset.v }); riAgendar(); riRender(); return true; }
     if (a === 'ri-rtoq2') { rel.lotRes = rel.lotRes || {}; const lr = rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}); lr.rtL = Object.assign({}, lr.rtL || {}, { oque: el.dataset.v }); riAgendar(); riRender(); return true; }
     if (a === 'ri-ret') { if (riRes(rel, key) === RI_PARC) { toast('Aprovado parcial: as peças reprovadas vão para a NCF (retrabalho só com o lote reprovado).', true); return true; } rel.lotRes = rel.lotRes || {}; rel.lotRes[key] = Object.assign({}, rel.lotRes[key] || {}, { ret: el.dataset.v }); riAgendar(); riRender(); return true; }
@@ -27561,7 +27564,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const at = Date.now(), id = 'R' + at.toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), mes = mesId(at), nome = myPessoa() || DB.meName || null;
     const nova = clean(Object.assign({}, d, { num, st: 'em', tent: 1, at, envAt: at, by: DB.me || null, criNome: nome, h: { [at.toString(36)]: { t: 'cria', at, by: DB.me || null, nome, txt: `${RET_TIPO[d.tipo]} · ${d.oque} · ${d.setor}${d.ref ? ' · ' + d.ref : ''}` } } }));
     await soldWrite('ret/m-' + mes, { items: { [id]: nova } });
-    if (d.loteK) await addDecisions([{ k: d.loteK, ev: Object.assign({ t: 'rtb', ord: num, oid: id }, d.parc ? { parc: true } : {}) }]);   /* v341: parc = só uma parte do lote (não trava o lote) */
+    if (d.loteK) await addDecisions([{ k: d.loteK, ev: Object.assign({ t: 'rtb', ord: num, oid: id }, d.parc ? { parc: true } : {}, d.qq ? { qq: d.qq } : {}) }]);   /* v341: parc = só uma parte do lote (não trava o lote) */
     logEntry('RET', id, 'novo', `${num} · ${d.oque}${d.lote ? ' · ' + d.lote : ''}`, null);
     return { id, num };
   }
