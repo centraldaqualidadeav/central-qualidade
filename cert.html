@@ -63,10 +63,12 @@
 .dc-ck .ok i { color: #1e7b4f; } .dc-ck .aviso { color: #b5410f; } .dc-ck .mut { color: #8a949e; } .dc-ck .h { display: block; margin-top: 6px; padding-top: 8px; border-top: 1px solid #e3e7ec; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #5b6570; }
 .dc-op { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #3b444d; } .dc-op input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--laranja); flex: none; }
 .dc-save { height: 46px; justify-content: center; font-size: 15px; }
-/* v352: o botão do Data Book fica numa 2ª linha das ações, e o cabeçalho cresce junto (não passa por cima da faixa) */
-html.ws .ws-top:has(.ws-acts.jp) { height: auto; min-height: 64px; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
-#ws-dbjp { grid-column: 1 / -1; grid-row: 2; }
-.ws-jp { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: repeating-linear-gradient(-45deg, rgba(242,194,27,.16) 0 10px, transparent 10px 20px); border: 1px solid #c9a21a; font-size: 13px; } .ws-jp b { white-space: nowrap; color: #b8860b; }
+.ws-jp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; margin: 10px 0 8px; padding: 8px 8px 8px 0; border-radius: 12px; border: 1px solid #c9a21a; background: color-mix(in srgb, #f2c21b 9%, var(--w-sf, #fff)); overflow: hidden; }
+.ws-jpt { align-self: stretch; display: grid; place-items: center; padding: 0 14px; margin: -8px 0; background: repeating-linear-gradient(-45deg, #f2c21b 0 10px, #111 10px 20px); }
+.ws-jpt i { font-style: normal; background: #111; color: #f2c21b; font-weight: 800; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 5px 10px; border-radius: 4px; white-space: nowrap; }
+.ws-jpx { font-size: 13.5px; line-height: 1.35; min-width: 0; } .ws-jpx b { font-weight: 700; }
+.ws-jp .ws-b { height: 40px; padding: 0 18px; white-space: nowrap; }
+@media (max-width: 760px) { .ws-jp { grid-template-columns: 1fr; padding: 0 0 8px; } .ws-jpt { margin: 0; padding: 8px; } .ws-jpx, .ws-jp .ws-b { margin: 0 8px; } }
 /* v86: passo 2 · etiquetas */
 .dc-l2 { display: grid; grid-template-columns: 170px minmax(0, 1fr) 330px; min-height: 600px; }
 .dc-th2 { border-right: 1px solid #d6dbe1; background: #fafbfc; padding: 12px; display: grid; gap: 10px; align-content: start; max-height: 760px; overflow: auto; }
@@ -907,6 +909,31 @@ html.ws-semprev .ws-faixa { display: flex; flex-direction: column; align-items: 
 .ws-faixa em { font: 700 15px/1 var(--w-body); font-style: normal; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--w-critbg); color: var(--w-crit); }
 .ws-faixa em.wn { background: #FFF4E5; color: #8A4B00; }
 @media (max-width: 1100px) { .ws-ch .ws-rec { display: none; } html.ws-semprev .ws-body { grid-template-columns: minmax(0, 1fr); } html.ws-semprev .ws-side .ws-card { display: block; } html.ws-semprev .ws-faixa { display: none; } }
+/* v354: cabeçalho e processos enxutos para a largura da Central (≈760–1320 px) */
+@media (max-width: 1320px) and (min-width: 761px) {
+  .ws-top { height: 60px; flex-wrap: nowrap; padding: 0 14px; gap: 12px; }
+  html.ws.cq-embed .ws-top { padding: 0 12px; }
+  .ws-top .ws-acts { display: flex; gap: 8px; flex: none; align-items: center; }
+  .ws-top .ws-acts .ws-b { height: 40px; width: auto; padding: 0 16px; font-size: 14.5px; }
+  .ws-top .ws-acts #ws-undo, .ws-top .ws-acts #ws-redo, .ws-top .ws-acts .ws-mais { width: 40px; padding: 0; font-size: 0; }
+  .ws-top .ws-acts #ws-undo::before { content: "↶"; font-size: 20px; line-height: 1; }
+  .ws-top .ws-acts #ws-redo::before { content: "↷"; font-size: 20px; line-height: 1; }
+  .ws-top .ws-acts .ws-mais { font-size: 20px; }
+  .ws-selo { padding: 3px 10px 3px 6px; } .ws-selo svg { width: 26px; height: 26px; } .ws-selo b { font-size: 15px; }
+  .ws-fls { max-width: none; overflow: visible; }
+  .ws-fls button { padding: 0 10px; font-size: 13.5px; }
+  .ws-hdr { grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .ws-procg { grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); }
+  .ws-pr { height: 44px; padding: 0 7px; gap: 6px; grid-template-columns: 22px minmax(0, 1fr) auto; } .ws-pr b { font-size: 13px; letter-spacing: -.1px; } .ws-pr small { display: none; }
+  .ws-jp { gap: 10px; margin: 8px 0 6px; } .ws-jpx { font-size: 12.5px; } .ws-jp .ws-b { height: 36px; padding: 0 14px; font-size: 14px; }
+  .ws-jpt { padding: 0 10px; } .ws-jpt i { font-size: 11px; padding: 4px 8px; }
+  .ws-proc { padding: 8px 4px 8px; }
+}
+@media (max-width: 1000px) and (min-width: 761px) { .ws-pr b { font-size: 12px; letter-spacing: -.2px; } .ws-pr i { width: 18px; height: 18px; } .ws-pr { grid-template-columns: 18px minmax(0, 1fr) auto; padding: 0 6px; } }
+@media (max-width: 1100px) and (min-width: 761px) {
+  .ws-hdr { grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); }
+  .ws-body { padding-top: 6px; }
+}
 </style>
 </head>
 <body>
@@ -7656,12 +7683,13 @@ function wsTravaUI() {
   const tv = wsTrava(), sv = document.getElementById('ws-save'); if (!sv) return;
   sv.textContent = tv ? 'Salvar na Central' : 'Salvar PDF e Excel';
   sv.title = tv ? 'Grava o certificado na Central (sem gerar arquivo). Os arquivos saem depois da Análise do Data Book.' : '';
-  let db = document.getElementById('ws-dbjp');
-  if (tv && !db) { db = document.createElement('button'); db.type = 'button'; db.className = 'ws-b or'; db.id = 'ws-dbjp'; db.textContent = 'Enviar Data Book para análise'; db.title = 'Montar o Data Book (NF + certificado + origens) e enviar para a Análise do Data Book'; db.addEventListener('click', () => { wsFecharEd(true); abrirDocCompleto(); }); sv.after(db); }
-  sv.parentElement.classList.toggle('jp', !!tv);
-  if (!tv && db) db.remove();
   let fx = document.getElementById('ws-jp');
-  if (tv && !fx) { fx = document.createElement('div'); fx.id = 'ws-jp'; fx.className = 'ws-jp'; fx.innerHTML = '<b>★ Jurong / Polar1</b><span>Os arquivos (PDF, Excel e Documento completo) ficam liberados depois da Análise do Data Book. Salve na Central e monte o Data Book para enviar para a análise.</span>'; const top = document.querySelector('.ws-top'); if (top) top.after(fx); }
+  if (tv && !fx) {   /* v353: uma barra só, logo abaixo do cabeçalho: o aviso à esquerda e o botão do Data Book à direita */
+    fx = document.createElement('div'); fx.id = 'ws-jp'; fx.className = 'ws-jp';
+    fx.innerHTML = '<span class="ws-jpt"><i>★ Jurong / Polar1</i></span><span class="ws-jpx"><b>Arquivos liberados depois da Análise do Data Book.</b> Salve na Central e envie o Data Book para a análise.</span><button type="button" class="ws-b or" id="ws-dbjp" title="Montar o Data Book (NF + certificado + origens) e enviar para a Análise do Data Book">Enviar Data Book para análise</button>';
+    fx.querySelector('#ws-dbjp').addEventListener('click', () => { wsFecharEd(true); abrirDocCompleto(); });
+    const top = document.querySelector('.ws-top'); if (top) top.after(fx);
+  }
   if (!tv && fx) fx.remove();
 }
 setInterval(() => { if (CQ_EMBED && document.getElementById('ws-save')) wsTravaUI(); }, 4000);
