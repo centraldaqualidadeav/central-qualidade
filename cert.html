@@ -63,6 +63,8 @@
 .dc-ck .ok i { color: #1e7b4f; } .dc-ck .aviso { color: #b5410f; } .dc-ck .mut { color: #8a949e; } .dc-ck .h { display: block; margin-top: 6px; padding-top: 8px; border-top: 1px solid #e3e7ec; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #5b6570; }
 .dc-op { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #3b444d; } .dc-op input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--laranja); flex: none; }
 .dc-save { height: 46px; justify-content: center; font-size: 15px; }
+#ws-dbjp { grid-column: 1 / -1; }
+.ws-jp { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: repeating-linear-gradient(-45deg, rgba(242,194,27,.16) 0 10px, transparent 10px 20px); border: 1px solid #c9a21a; font-size: 13px; } .ws-jp b { white-space: nowrap; color: #b8860b; }
 /* v86: passo 2 · etiquetas */
 .dc-l2 { display: grid; grid-template-columns: 170px minmax(0, 1fr) 330px; min-height: 600px; }
 .dc-th2 { border-right: 1px solid #d6dbe1; background: #fafbfc; padding: 12px; display: grid; gap: 10px; align-content: start; max-height: 760px; overflow: auto; }
@@ -4594,8 +4596,8 @@ function dcDesenhar() {
         <div class="dc-kv"><span>Páginas</span><b>${F ? F.pags : '—'}</b><span>Tamanho</span><b>${F ? '≈ ' + dcTam(F.bytes.length) : '—'}</b></div>
         <div class="dc-ck">${ck.map(([s, t]) => (s === 'h' ? `<div class="h">${dcEsc(t)}</div>` : `<div class="${s}"><i>${s === 'ok' ? '✓' : s === 'aviso' ? '⚠' : '·'}</i>${dcEsc(t)}</div>`)).join('')}</div>
         <label class="dc-fl"><span>Nome do arquivo</span><input id="dc-nome" class="dc-in" value="${dcEsc(DC.nome)}" spellcheck="false"></label>
-        ${host && host.acao ? '<label class="dc-op"><input type="checkbox" id="dc-log" checked><span>Registrar no histórico do certificado quem gerou e quando (o PDF não fica guardado na Central)</span></label>' : ''}
-        <button type="button" class="btn primary dc-save" data-dc="salvar" ${F ? '' : 'disabled'}>Salvar PDF completo</button>
+        ${host && host.acao && !wsTrava() ? '<label class="dc-op"><input type="checkbox" id="dc-log" checked><span>Registrar no histórico do certificado quem gerou e quando (o PDF não fica guardado na Central)</span></label>' : ''}
+        <button type="button" class="btn primary dc-save" data-dc="salvar" ${F ? '' : 'disabled'}>${wsTrava() ? 'Enviar para análise' : 'Salvar PDF completo'}</button>
         <span class="dc-mut">Clique numa página para ver grande. Para mudar uma etiqueta, volte ao passo 2.</span></div></div>`;
   }
   const pe = DC.passo === 1
@@ -4731,13 +4733,14 @@ async function dcSalvar(btn) {
   if (!DC.final || btn.disabled) return;
   let nome = cleanText(DC.nome || '').trim() || dcNomePadrao();
   if (!/\.pdf$/i.test(nome)) nome += '.pdf';
-  const log = DC.ov.querySelector('#dc-log'), querLog = !!(log && log.checked);
+  const tvDB = (() => { try { const h = wsHost(); return !!(h && typeof h.trava === 'function' && h.trava()); } catch (e) { return false; } })();   /* v350: Jurong / Polar1 */
+  const log = DC.ov.querySelector('#dc-log'), querLog = !!(log && log.checked) || tvDB;
   btn.disabled = true;
   try {
     const salvo = await saveFile(async () => new Blob([DC.final.bytes], { type: 'application/pdf' }), nome, TIPO_PDF);
     if (!salvo) { btn.disabled = false; return; }
     if (querLog) { try { const h = wsHost(); const ne = DC.orig.reduce((n, o) => n + Object.values(o.etq || {}).reduce((m, L) => m + L.length, 0), 0); if (h && h.acao) h.acao('log', `Documento completo salvo: ${salvo} · ${DC.final.pags} página(s)${DC.nf ? ' · com a NF' : ' · sem a NF'} · ${DC.orig.length} certificado(s) de origem · ${ne} etiqueta(s)`); } catch (e) { /* só o histórico */ } }
-    toast(`Documento completo salvo: ${salvo} (${DC.final.pags} páginas)`);
+    toast(tvDB ? `Data Book salvo na Central (${DC.final.pags} páginas): vai para a Análise do Data Book.` : `Documento completo salvo: ${salvo} (${DC.final.pags} páginas)`);
     try { const h = wsHost(); if (h && h.acao && (typeof h.etqDB === 'function' ? h.etqDB() : typeof h.etqPdf === 'function' && h.etqPdf())) { const m = { bytes: DC.final.bytes }; if (m && m.bytes) h.acao(typeof h.etqDB === 'function' ? 'etqDB' : 'etqPdf', { bytes: m.bytes, nome: salvo }); } } catch (e) { console.error(e); }   /* v323/v324: PDF sem a NF para a página do QR · v324: logo depois do Data Book, oferece a etiqueta */
     dcFechar();
   } catch (e) { console.error(e); toast('Não foi possível salvar: ' + (e && e.message ? e.message : e), true); btn.disabled = false; }
@@ -6138,6 +6141,8 @@ function interpretarPlanilha(cells, hidden, controles = {}) {
  * Salvar arquivos
  * ===================================================================== */
 async function saveFile(makeBlob, suggestedName, type) {
+  /* v350: Jurong / Polar1 antes da Análise do Data Book: nada sai da Central (fica salvo nela; o Data Book vai para a análise) */
+  try { const hh = wsHost(), tv = hh && typeof hh.trava === 'function' ? hh.trava() : null; if (tv) { cqSalvo(suggestedName); toast(tv, true); return suggestedName; } } catch (e) { /* sem trava */ }
   if (typeof window.showSaveFilePicker === 'function' && (window.self === window.top || CQ_EMBED)) {
     let handle = null;
     try {
@@ -6184,6 +6189,7 @@ async function runBusy(btn, fn) {
 }
 
 const TIPO_PDF = { description: 'Arquivo PDF', accept: { 'application/pdf': ['.pdf'] } };
+try { window.__cqSaveFile = (mk, nome) => saveFile(mk, nome, TIPO_PDF); } catch (e) { /* testes */ }
 const TIPO_XLSX = { description: 'Pasta de Trabalho do Excel', accept: { [XLSX_MIME]: ['.xlsx'] } };
 const TIPO_ZIP = { description: 'Arquivo ZIP', accept: { 'application/zip': ['.zip'] } };
 
@@ -7642,6 +7648,20 @@ const WS_PADRAO = { quimica: ['C', 'Si', 'Mn', 'P', 'S', 'Cr', 'Mo', 'Ni', 'Cu',
 const wsEl = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const wsEsc = t => String(t == null ? '' : t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const wsHost = () => { try { return CQ_EMBED ? window.parent.CQ_CERT_HOST : null; } catch (e) { return null; } };
+/* v351: Jurong / Polar1 antes da Análise do Data Book: sem os botões de salvar arquivo; só "Salvar na Central" e "Montar Data Book e enviar para análise" */
+const wsTrava = () => { try { const h = wsHost(); return h && typeof h.trava === 'function' ? h.trava() : null; } catch (e) { return null; } };
+function wsTravaUI() {
+  const tv = wsTrava(), sv = document.getElementById('ws-save'); if (!sv) return;
+  sv.textContent = tv ? 'Salvar na Central' : 'Salvar PDF e Excel';
+  sv.title = tv ? 'Grava o certificado na Central (sem gerar arquivo). Os arquivos saem depois da Análise do Data Book.' : '';
+  let db = document.getElementById('ws-dbjp');
+  if (tv && !db) { db = document.createElement('button'); db.type = 'button'; db.className = 'ws-b or'; db.id = 'ws-dbjp'; db.textContent = 'Montar Data Book e enviar para análise'; db.addEventListener('click', () => { wsFecharEd(true); abrirDocCompleto(); }); sv.parentElement.appendChild(db); }
+  if (!tv && db) db.remove();
+  let fx = document.getElementById('ws-jp');
+  if (tv && !fx) { fx = document.createElement('div'); fx.id = 'ws-jp'; fx.className = 'ws-jp'; fx.innerHTML = '<b>★ Jurong / Polar1</b><span>Os arquivos (PDF, Excel e Documento completo) ficam liberados depois da Análise do Data Book. Salve na Central e monte o Data Book para enviar para a análise.</span>'; const top = document.querySelector('.ws-top'); if (top) top.after(fx); }
+  if (!tv && fx) fx.remove();
+}
+setInterval(() => { if (CQ_EMBED && document.getElementById('ws-save')) wsTravaUI(); }, 4000);
 const wsHora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 /* ---------- colunas visíveis (só no editor) ---------- */
@@ -7906,6 +7926,7 @@ function wsMontar() {
   $('ws-redo').addEventListener('click', () => { wsFecharEd(true); refazerHist(); });
   $('ws-conf').addEventListener('click', () => { wsFecharEd(true); conferirAntes(doc.certs, 'Conferir antes de emitir', true); });
   $('ws-save').addEventListener('click', () => { wsFecharEd(true); wsSalvar(); });
+  setTimeout(wsTravaUI, 0);
   $('ws-mais').addEventListener('click', e => wsMenuMais(e.currentTarget));
   $('ws-pv').addEventListener('click', wsPreviaGrande);
   $('ws-rec').addEventListener('click', () => wsPrevia(false));
@@ -8390,9 +8411,10 @@ function wsMenuMais(btn) {
     ['Importar PV (PDF)…', () => $('btnPedido').click()], ['Importar O.C. (PDF)…', () => $('btnOC').click()], ['Colar link do Omie…', () => $('btnLinkOmie').click()], ['Abrir Excel…', () => $('btnAbrir').click()],
     ...(LYT ? [] : [['Encurtar descrições…', () => wsEncurtar()]]),
     null,
+    ...(wsTrava() ? [['Montar Data Book e enviar para análise…', () => abrirDocCompleto()]] : [
     [varias ? 'Salvar só o PDF desta folha' : 'Salvar só o PDF', () => $('btnPdf').click()], [varias ? 'Salvar só o Excel desta folha' : 'Salvar só o Excel', () => $('btnXlsx').click()],
     ['PDF com os certificados da usina…', () => $('btnUsina').click()],
-    ['Documento completo (NF + certificado + origem)…', () => abrirDocCompleto()],
+    ['Documento completo (NF + certificado + origem)…', () => abrirDocCompleto()]]),
     null,
     ...outros.map(t => [`Trocar o modelo para ${TIPOS[t]}`, () => trocar(t)]),
     ...(LYT ? [] : [['Limites das normas…', async () => { await dialogoLimites(); wsRender(); }], ['IOGP S-563…', () => iogpAjustar()]]),
@@ -8800,6 +8822,11 @@ function wsHtAgrupar() {
 /* ---------- salvar PDF e Excel juntos ---------- */
 let wsMudo = null;
 async function wsSalvar() {
+  if (wsTrava()) {   /* v351: Jurong / Polar1: grava na Central, sem arquivo */
+    const nome = nomeArquivo(state); if (!nome) { await exigirNumero('Salvar na Central'); return; }
+    if (!(await conferirAntes(doc.certs, 'Conferir antes de salvar na Central'))) return;
+    cqSalvo(nome); toast('Certificado salvo na Central. Agora monte o Data Book e envie para a análise.'); return;
+  }
   if (doc.certs.length > 1) { await salvarTodos(); return; }
   const cert = state, nome = nomeArquivo(cert);
   if (!nome) { await exigirNumero('Salvar PDF e Excel'); return; }

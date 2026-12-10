@@ -7206,7 +7206,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 349; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 351; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -18858,6 +18858,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   /* v348: todo pedido da Jurong / Polar1 mora no módulo; os concluídos antes da data vão direto para Concluídos (sem análise) */
   const jpAntigo = (c) => !!c && !c.jpOut && !c.jpPux && !c.jpA && (c.st === 'c' || c.st === 'n') && ((c.conc && c.conc.at) || c.imp || 0) < jpCfg().desde && !!jpCliDe(c);
   const cqJP = (c) => !!c && !c.jpOut && (!!c.jpPux || !!jpCliDe(c));
+  /* v350: antes de Liberado o certificado e o Data Book não saem da Central (não baixam nem imprimem) */
+  const jpTrava = (c) => (c && cqJP(c) && !['lib', 'conc'].includes(jpEtapa(c)) ? `${jpTitulo()}: o arquivo só sai da Central depois da Análise do Data Book. Ficou salvo na Central.` : null);
   const jpAnaPode = () => cqAdm() || jpCfg().ana.includes(cqMe());
   function jpEtapa(c) {
     const a = c.jpA || null;
@@ -18888,9 +18890,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       + (et === 'lib' || et === 'conc' ? jpSt(true, 'Análise OK' + (a.nome ? ' · ' + esc(a.nome) : ''), esc(cqDH(a.at))) : et === 'anal' ? jpSt(false, 'Análise do Data Book', 'na fila') : dev ? jpSt(false, 'Devolvido' + (a.nome ? ' por ' + esc(a.nome) : ''), esc(cqDH(a.at)), 'x') : '')
       + (et === 'lib' || et === 'conc' ? jpSt(!!a.etq, a.etq ? 'Etiqueta QR impressa' : 'Etiqueta QR ainda não impressa', a.etq ? esc(cqDH(a.etq)) : '') : '');
     let acts = '';
-    if (et === 'fazer' && w) acts = `<button class="btn small cqgo" type="button" data-act="cq-fazer" data-key="${esc(c.k)}">Abrir o certificado</button>`;
-    else if (et === 'anal') acts = ana ? `<button class="btn small" type="button" data-act="jp-dev" data-key="${esc(c.k)}">Devolver</button><button class="btn small jpok" type="button" data-act="jp-ok" data-key="${esc(c.k)}">✓ Analisado, OK</button>` : '<span class="jplock">🔒 Só quem analisa aprova</span>';
-    else if (et === 'lib' || et === 'conc') acts = `<button class="btn small" type="button" data-act="cq-ver" data-key="${esc(c.k)}">Abrir</button>${w && PUB() ? `<button class="btn small cqgo" type="button" data-act="cq-etq" data-key="${esc(c.k)}">${a.etq ? 'Reimprimir etiqueta' : 'Etiqueta QR'}</button>` : ''}`;
+    if (et === 'fazer' && w) acts = `<button class="btn small cqgo" type="button" data-act="cq-fazer" data-key="${esc(c.k)}">${c.st === 'p' ? 'Fazer certificado' : 'Abrir o certificado · montar o Data Book'}</button>`;
+    const dbl = c.etq && c.etq.pdf ? `<a class="btn small" href="${esc(c.etq.pdf)}" target="_blank" rel="noopener">📄 ${et === 'anal' ? 'Abrir Data Book' : 'Data Book (PDF)'}</a>` : '';
+    if (et === 'anal') acts = dbl + (ana ? `<button class="btn small" type="button" data-act="jp-dev" data-key="${esc(c.k)}">Devolver</button><button class="btn small jpok" type="button" data-act="jp-ok" data-key="${esc(c.k)}">✓ Analisado, OK</button>` : '<span class="jplock">🔒 Só quem analisa aprova</span>');
+    else if (et === 'lib' || et === 'conc') acts = dbl + `<button class="btn small" type="button" data-act="cq-ver" data-key="${esc(c.k)}">Abrir</button>${w && PUB() ? `<button class="btn small cqgo" type="button" data-act="cq-etq" data-key="${esc(c.k)}">${a.etq ? 'Reimprimir etiqueta' : 'Etiqueta QR'}</button>` : ''}`;
     return `<div class="cqc jpc${zb ? ' zc' : ''}${dev ? ' jpdv' : ''}">${zb ? cqFita(c, fita) : `<div class="jpfb"><span>★ ${esc(cqCliCurto(c.cli))} · ${esc(fita)}</span></div>`}
       <div class="cqh"><b class="cqpv">${esc(cqNum(c))}</b>${c.jpPux ? '<span class="cqtag" title="Pedido antigo puxado para o módulo">puxado</span>' : ''}${ana ? `<button type="button" class="cqmenu" data-act="jp-menu" data-key="${esc(c.k)}" title="Mais ações" aria-label="Mais ações">⋯</button>` : ''}</div>
       <div class="cqs">${c.nf ? `<span class="cqnf mono">NF ${esc(c.nf)}</span>` : ''}${c.fat ? `<span class="muted">fat. ${esc(cqDH(c.fat))}</span>` : ''}</div>
@@ -19588,7 +19591,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   async function cqImpMarca() { try { await soldWrite('certq/meta', { ultImp: clean({ at: Date.now(), by: DB.me || null, nome: cqMeNome() }) }); } catch (e) { /* o aviso só continua aparecendo */ } }
   function cqAvisoChecar() {
     const s = cqAvisoPend(); if (!s) return;
-    if (S.view === 'rirtab') return;   /* v349: não interrompe a Área do Inspetor */
+    if (S.view === 'rirtab' || (S.view === 'certq' && S.cqSub === 'ed')) return;   /* v349: não interrompe a Área do Inspetor; v351: nem o certificado aberto */
     if (lsGet('cq-aviso-omie', '') === String(s)) return;
     if ($('#layer').innerHTML) return;   /* não interrompe uma janela aberta: tenta de novo no próximo minuto */
     lsSet('cq-aviso-omie', String(s));
@@ -19766,6 +19769,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   /* v324: logo depois de salvar o Data Book (Documento completo): oferece a etiqueta; o Data Book vai para a página do QR */
   function cqEtqDepoisDB(c, bytes, nome) {
     const app = cqApp(), dados = cqEtqDados(c, app), tinha = !!c.etq;
+    if (jpTrava(c)) { cqEtqPdf(c, bytes, nome, app, true).then((ok) => { if (ok) toast(`Data Book do pedido ${cqNum(c)} enviado para a Análise do Data Book.`); }); return; }   /* v350: vai para a análise, sem etiqueta ainda */
     if (tinha) cqEtqPdf(c, bytes, nome, app);   /* já tem etiqueta: só atualiza o PDF da página */
     openModal('Data Book salvo', `<div class="cqdlg"><b class="cqpv">${esc(cqNum(c))}</b><span class="cqnf mono">NF ${esc(c.nf || '—')}</span><span>${esc(c.cli || '')}</span></div>
       <p style="margin:0">${tinha ? 'Quer <b>reimprimir</b> a etiqueta do certificado? O QR continua o mesmo e já abre o PDF novo.' : 'Quer imprimir a <b>etiqueta do certificado</b> (QR)? O QR abre a página do certificado com este Data Book em PDF.'}</p>
@@ -19856,7 +19860,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       info: () => { const e = S.cqEd, cc = e && e.k ? cqFind(e.k) : null; return { lotes: e && e.lotes ? e.lotes.length : 0, pv: cc ? cqNum(cc) : '' }; },
       acao: (k, v) => cqWsAcao(k, v),
       etqPdf: () => { const e = S.cqEd, cc = e && e.k ? cqFind(e.k) : null; return cqEtqQuer(cc); },
-      etqDB: () => { const e = S.cqEd; return !!(e && e.k && cqFind(e.k) && PUB() && cw('certq')); },   /* v324 */   /* v323: Documento completo manda o PDF sem a NF para a página do QR */
+      etqDB: () => { const e = S.cqEd; return !!(e && e.k && cqFind(e.k) && PUB() && cw('certq')); },
+      trava: () => { const e = S.cqEd, cc = e && e.k ? cqFind(e.k) : null; return jpTrava(cc); },   /* v350 */   /* v324 */   /* v323: Documento completo manda o PDF sem a NF para a página do QR */
       linkPendente: () => cqLinkPendente(),   /* v52: pedido posto na fila pelo link do Omie */
       lotesAV: () => (S.cqLots || []).map((x) => ({ id: x.id, corrida: x.corrida == null ? '' : String(x.corrida), desc: lotTxt(x) })),   /* v86: lote sugerido pela corrida na etiqueta */
     };
@@ -20463,6 +20468,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'cq-iraba') { abaIr(c); return true; }
     if (a === 'cq-menu') { cqMenu(c); return true; }
     if (a === 'cq-ver') { cqVer(c); return true; }
+    if (a === 'cq-etq' && jpTrava(c)) { toast(jpTrava(c).replace('o arquivo só sai', 'a etiqueta só sai'), true); return true; }
     if (a === 'cq-etq') { closeLayer(); (async () => { const app = S.cqEd && S.cqEd.k === c.k ? cqApp() : null; cqEtqDialog(c, app ? cqEtqDados(c, app) : c.etq ? null : await cqEtqDeRev(c)); })(); return true; }   /* v323 */
     if (a === 'cq-pegar') { cqPegar(c, cqMe(), cqMeNome(), 'Pegou o pedido').then((ok) => { if (ok) render(); }); return true; }
     if (a === 'cq-pass') { cqPassForm(c); return true; }
