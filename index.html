@@ -2323,6 +2323,7 @@ body.tabmode .main { padding: 0 !important; }
 .jpai:has(input:checked) { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
 .jpai span { min-width: 0; } .jpai b { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .jpai small { display: block; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jpaout textarea { min-height: 46px; }
+.jpacc { display: block; font: 600 11px var(--f-body); font-style: normal; margin-top: 2px; } .jpacc.ok { color: var(--ok); } .jpacc.wn { color: var(--warn); } .jpacc.cr { color: var(--crit); }
 .jppl { display: grid; gap: 4px; max-height: 50vh; overflow: auto; } .jppr { display: grid; grid-template-columns: 80px 100px minmax(0, 1fr) 110px auto; gap: 8px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); font-size: 13px; }
 @media (max-width: 600px) { .jppr { grid-template-columns: 70px minmax(0, 1fr) auto; } .jppr > :nth-child(2), .jppr > :nth-child(4) { display: none; } }
 .jphist { display: grid; gap: 4px; font-size: 13px; }
@@ -7228,7 +7229,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 366; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 368; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -18997,7 +18998,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   ];
   function jpPdfSrc(u) { u = String(u || ''); const m = u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/); return m ? `https://drive.google.com/file/d/${m[1]}/preview` : u; }
   async function jpAnalisar(c) {
-    const ana = jpAnaPode(), pdf = (c.etq && c.etq.pdf) || (c.dbDrv && c.dbDrv.url), a = c.jpA || {};
+    const ana = jpAnaPode() && cw('certq'), semLanca = jpAnaPode() && !cw('certq'), pdf = (c.etq && c.etq.pdf) || (c.dbDrv && c.dbDrv.url), a = c.jpA || {};
     const ck = (k, t) => `<label class="jpck"><input type="checkbox" data-jpck="${k}" ${ana ? '' : 'disabled'}><span>${esc(t)}</span></label>`;
     openModal(`Análise do Data Book · ${cqNum(c)}`, `<div class="jpan">
       <div class="jpan-v">${pdf ? `<iframe src="${esc(jpPdfSrc(pdf))}" title="Data Book ${esc(cqNum(c))}" allow="autoplay"></iframe><a class="btn small" href="${esc(pdf)}" target="_blank" rel="noopener">Abrir o PDF em outra aba ↗</a>`
@@ -19007,7 +19008,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         <div class="jpan-it" id="jpan-it"><span class="muted">Carregando os itens do certificado…</span></div>
         ${JP_CK.map(([g, t, L]) => `<div class="jpan-g"><h3>${esc(t)}</h3>${L.map(([k, x]) => ck(k, x)).join('')}</div>`).join('')}
         ${a.motivo ? `<div class="jpmot"><b>Última devolução</b>${esc(a.motivo)}</div>` : ''}
-        <div class="formfoot">${ana ? `<button class="btn" type="button" id="jpan-dev">Devolver</button><button class="btn primary" type="button" id="jpan-ok" disabled>✓ Analisado, OK</button>` : '<span class="jplock">🔒 Só quem analisa aprova</span>'}<button class="btn" type="button" data-act="close">Fechar</button></div>
+        <div class="formfoot">${ana ? `<button class="btn" type="button" id="jpan-dev">Devolver</button><button class="btn primary" type="button" id="jpan-ok" disabled>✓ Analisado, OK</button>` : (semLanca ? '<span class="jplock">🔒 Você está na lista de quem analisa, mas o seu acesso a Certificados é só consulta. Peça ao administrador para mudar para "Lança" em Usuários.</span>' : '<span class="jplock">🔒 Só quem analisa aprova</span>')}<button class="btn" type="button" data-act="close">Fechar</button></div>
         ${ana ? '<p class="muted jpan-p">Marque todos os pontos para liberar o "Analisado, OK". O que ficar sem marcar entra no motivo se você devolver.</p>' : ''}
       </div></div>`);
     const box = $('.modal'); if (box) box.classList.add('jpan-m');
@@ -19834,7 +19835,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     };
   }
   /* Documento completo salvo: o Data Book vai para o Drive e a página do QR passa a mostrar o botão do PDF */
-  /* v363: o Data Book vai para o Drive com o nome do PV (o mesmo arquivo é substituído; a versão antiga vai para "Anteriores").
+  /* v363: o Data Book vai para o Drive com o nome do PV (o arquivo novo substitui o anterior, que vai para a lixeira do Drive: script v367).
      O resultado fica gravado no pedido (dbDrv): a análise e o cartão mostram se chegou ou o motivo de não ter chegado. */
   const fmtTam = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
   function cqDrvMotivo(m) {
@@ -20697,6 +20698,14 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       try { await DB.db.doc('cfg/main').update({ certq: o }); logEntry('GERAL', 'cfg', 'alterado', 'Regras dos certificados', null); toast('Regras dos certificados gravadas.'); setTimeout(render, 300); }
       catch (err) { cqErr(err); if (b) { b.disabled = false; b.textContent = 'Salvar regras dos certificados'; } }
     };
+    /* v368: ao lado de cada analista, o acesso dele a Certificados (só Lança consegue aprovar; Não vê nem enxerga o módulo) */
+    if (window.CQ_USERS && $('#cq-jpal')) window.CQ_USERS.list().then((U) => {
+      if (!U || !$('#cq-jpal')) return;
+      const M = new Map(U.map((u) => [E.low(u.email || ''), u]));
+      const nivel = (u) => { if (!u) return 'sem'; if (u.ativo === false) return 'bloq'; if (u.perfil === 'admin' || u.perfil === 'dono') return 'lanca'; if (u.acesso && typeof u.acesso === 'object') return u.acesso.certq || 'nao'; const m = Array.isArray(u.modulos) ? u.modulos : []; return u.perfil === 'lancamento' ? (!m.length || m.includes('certq') ? 'lanca' : 'ver') : 'ver'; };
+      const TX = { lanca: ['ok', 'Certificados: Lança'], ver: ['wn', 'Certificados: só consulta · vê, mas não aprova'], nao: ['cr', 'Certificados: Não vê · não enxerga o módulo'], bloq: ['cr', 'Login bloqueado'], sem: ['cr', 'Sem login na Central'] };
+      $$('#cq-jpal .jpai').forEach((l) => { const i = l.querySelector('[data-jpa]'); if (!i) return; const [k, t] = TX[nivel(M.get(i.dataset.jpa))]; const sp = l.querySelector('span'); if (sp && !sp.querySelector('.jpacc')) sp.insertAdjacentHTML('beforeend', `<em class="jpacc ${k}">${esc(t)}</em>`); });
+    }).catch(() => {});
     { const jq = $('#cq-jpaq'); if (jq) jq.oninput = () => { const q = E.key(jq.value || ''); $$('#cq-jpal .jpai').forEach((l) => { l.hidden = !!q && !l.dataset.q.includes(q); }); }; }   /* v361 */
     $('#cq-cfgsave').onclick = () => save();
     $$('[data-cqrdel]').forEach((b) => { b.onclick = () => { b.closest('tr').remove(); }; });
