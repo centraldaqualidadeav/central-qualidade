@@ -2300,6 +2300,22 @@ body.tabmode .main { padding: 0 !important; }
 .jpmot { border: 1px solid color-mix(in srgb, var(--crit) 45%, transparent); background: color-mix(in srgb, var(--crit) 8%, transparent); border-radius: 7px; padding: 6px 8px; font-size: 12.5px; } .jpmot b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--crit); }
 .jpwho { font-size: 12px; color: var(--ink-3); } .jpwho b { color: var(--ink-2); }
 .jpc .cqf { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; } .btn.jpok { background: var(--ok); border-color: var(--ok); color: #0d1a13; } .jplock { font-size: 12px; color: var(--warn); }
+/* v362: tela de análise do Data Book */
+.modal.jpan-m { width: min(1320px, 96vw); max-width: none; }
+.jpan { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 16px; min-height: 70vh; }
+.jpan-v { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; min-height: 70vh; }
+.jpan-v iframe { width: 100%; height: 100%; min-height: 66vh; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.jpan-v > .btn { justify-self: start; }
+.jpan-sem { display: grid; gap: 10px; align-content: start; padding: 18px; border: 1px dashed var(--line-2); border-radius: 10px; color: var(--ink-2); font-size: 14px; }
+.jpan-sem b { color: var(--serious); font-size: 15px; }
+.jpan-s { display: grid; gap: 12px; align-content: start; overflow: auto; max-height: 78vh; padding-right: 4px; }
+.jpan-h { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 13.5px; }
+.jpan-s h3 { margin: 0 0 6px; font: 700 17px var(--f-display); text-transform: uppercase; letter-spacing: .03em; }
+.jpan-g { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface); display: grid; gap: 6px; }
+.jpck { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 13.5px; cursor: pointer; }
+.jpck input { margin-top: 2px; } .jpck:has(input:checked) span { color: var(--ok); }
+.jpan-t { font-size: 12.5px; } .jpan-p { margin: 0; font-size: 12.5px; }
+@media (max-width: 900px) { .jpan { grid-template-columns: minmax(0, 1fr); } .jpan-v iframe { min-height: 55vh; } .jpan-s { max-height: none; } }
 .jpcfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; } .jpcfg textarea { min-height: 70px; } .jpana { grid-column: 1 / -1; display: grid; gap: 8px; } .jpana small { font-weight: 400; color: var(--ink-3); }
 .jpal { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; max-height: 260px; overflow: auto; padding: 2px; }
 .jpai { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: center; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; }
@@ -7211,7 +7227,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 361; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 362; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -18897,7 +18913,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     let acts = '';
     if (et === 'fazer' && w) acts = `<button class="btn small cqgo" type="button" data-act="cq-fazer" data-key="${esc(c.k)}">${c.st === 'p' ? 'Fazer certificado' : 'Abrir o certificado · montar o Data Book'}</button>`;
     const dbl = c.etq && c.etq.pdf ? `<a class="btn small" href="${esc(c.etq.pdf)}" target="_blank" rel="noopener">📄 ${et === 'anal' ? 'Abrir Data Book' : 'Data Book (PDF)'}</a>` : '';
-    if (et === 'anal') acts = dbl + (ana ? `<button class="btn small" type="button" data-act="jp-dev" data-key="${esc(c.k)}">Devolver</button><button class="btn small jpok" type="button" data-act="jp-ok" data-key="${esc(c.k)}">✓ Analisado, OK</button>` : '<span class="jplock">🔒 Só quem analisa aprova</span>');
+    if (et === 'anal') acts = `<button class="btn small jpok" type="button" data-act="jp-ana" data-key="${esc(c.k)}">${ana ? '🔍 Analisar o Data Book' : '🔍 Ver o Data Book'}</button>` + (ana ? '' : '<span class="jplock">🔒 Só quem analisa aprova</span>');   /* v362: a análise abre numa tela própria */
     else if (et === 'lib' || et === 'conc') acts = dbl + `<button class="btn small" type="button" data-act="cq-ver" data-key="${esc(c.k)}">Abrir</button>${w && PUB() ? `<button class="btn small cqgo" type="button" data-act="cq-etq" data-key="${esc(c.k)}">${a.etq ? 'Reimprimir etiqueta' : 'Etiqueta QR'}</button>` : ''}`;
     return `<div class="cqc jpc${zb ? ' zc' : ''}${dev ? ' jpdv' : ''}">${zb ? cqFita(c, fita) : `<div class="jpfb"><span>★ ${esc(cqCliCurto(c.cli))} · ${esc(fita)}</span></div>`}
       <div class="cqh"><b class="cqpv">${esc(cqNum(c))}</b>${c.jpPux ? '<span class="cqtag" title="Pedido antigo puxado para o módulo">puxado</span>' : ''}${ana ? `<button type="button" class="cqmenu" data-act="jp-menu" data-key="${esc(c.k)}" title="Mais ações" aria-label="Mais ações">⋯</button>` : ''}</div>
@@ -18954,6 +18970,48 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const at = Date.now(), nome = cqMeNome();
       try { await cqPatch(c, { jpA: clean({ st: 'dev', at, by: DB.me || null, em: cqMe(), nome, motivo, h: jpHist(c, { st: 'dev', at, nome, motivo }) }) }, 'Data Book devolvido para correção: ' + motivo); closeLayer(); toast(`Pedido ${cqNum(c)} voltou para A fazer.`); render(); } catch (err) { cqErr(err); }
     };
+  }
+  /* v362: tela de análise do Data Book (Jurong / Polar1): o PDF ao lado, os itens do certificado e a conferência em 3 etapas */
+  const JP_CK = [
+    ['nf', '1 · Nota fiscal', [['nf-q', 'Quantidade de cada item igual à do certificado'], ['nf-d', 'Descrição e bitola de cada item iguais às do certificado'], ['nf-n', 'Número da NF e cliente corretos']]],
+    ['av', '2 · Certificado Aços Vital', [['av-m', 'Norma, grau e material de cada item'], ['av-c', 'Corrida (heat) de cada item preenchida'], ['av-q', 'Química e mecânica dentro da norma (IOGP S-563 / NACE quando pedido)'], ['av-e', 'Ensaios: Charpy, PM, visual e dimensional quando o material pede (A350 / A420)']]],
+    ['or', '3 · Certificados de origem', [['or-c', 'Cada corrida do certificado tem o certificado da usina'], ['or-v', 'Valores da usina iguais aos do certificado Aços Vital'], ['or-e', 'Etiquetas dos itens nas páginas certas e legíveis']]],
+  ];
+  function jpPdfSrc(u) { u = String(u || ''); const m = u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/); return m ? `https://drive.google.com/file/d/${m[1]}/preview` : u; }
+  async function jpAnalisar(c) {
+    const ana = jpAnaPode(), pdf = c.etq && c.etq.pdf, a = c.jpA || {};
+    const ck = (k, t) => `<label class="jpck"><input type="checkbox" data-jpck="${k}" ${ana ? '' : 'disabled'}><span>${esc(t)}</span></label>`;
+    openModal(`Análise do Data Book · ${cqNum(c)}`, `<div class="jpan">
+      <div class="jpan-v">${pdf ? `<iframe src="${esc(jpPdfSrc(pdf))}" title="Data Book ${esc(cqNum(c))}" allow="autoplay"></iframe><a class="btn small" href="${esc(pdf)}" target="_blank" rel="noopener">Abrir o PDF em outra aba ↗</a>`
+        : `<div class="jpan-sem"><b>O PDF do Data Book não chegou ao Google Drive</b><span>Quem montou salvou o Data Book (${c.db && c.db.pags != null ? c.db.pags + ' páginas, ' : ''}${esc(cqDH(c.db && c.db.at))}), mas o envio para o Drive não deu certo. Sem ele não dá para ver as páginas aqui.</span><span>O que fazer: confira em Configurações › Aparência, logo e Drive se o envio para o Drive está ligado; depois peça para ${esc(c.porNome || 'quem montou')} abrir o certificado e enviar o Data Book de novo (Montar Data Book › 3 · Conferir e enviar). Ou devolva com esse motivo.</span></div>`}</div>
+      <div class="jpan-s">
+        <div class="jpan-h"><span class="cqnf mono">NF ${esc(c.nf || '—')}</span><span>${esc(c.cli || '')}</span>${c.porNome ? `<span class="muted">feito por ${esc(c.porNome)}</span>` : ''}</div>
+        <div class="jpan-it" id="jpan-it"><span class="muted">Carregando os itens do certificado…</span></div>
+        ${JP_CK.map(([g, t, L]) => `<div class="jpan-g"><h3>${esc(t)}</h3>${L.map(([k, x]) => ck(k, x)).join('')}</div>`).join('')}
+        ${a.motivo ? `<div class="jpmot"><b>Última devolução</b>${esc(a.motivo)}</div>` : ''}
+        <div class="formfoot">${ana ? `<button class="btn" type="button" id="jpan-dev">Devolver</button><button class="btn primary" type="button" id="jpan-ok" disabled>✓ Analisado, OK</button>` : '<span class="jplock">🔒 Só quem analisa aprova</span>'}<button class="btn" type="button" data-act="close">Fechar</button></div>
+        ${ana ? '<p class="muted jpan-p">Marque todos os pontos para liberar o "Analisado, OK". O que ficar sem marcar entra no motivo se você devolver.</p>' : ''}
+      </div></div>`);
+    const box = $('.modal'); if (box) box.classList.add('jpan-m');
+    const all = () => $$('[data-jpck]'), okb = $('#jpan-ok');
+    const upd = () => { if (okb) okb.disabled = all().some((i) => !i.checked); };
+    all().forEach((i) => { i.onchange = upd; });
+    if (okb) okb.onclick = async () => {
+      const at = Date.now(), nome = cqMeNome();
+      okb.disabled = true;
+      try { await cqPatch(c, { jpA: clean({ st: 'lib', at, by: DB.me || null, em: cqMe(), nome, chk: all().map((i) => i.dataset.jpck), h: jpHist(c, { st: 'lib', at, nome }) }) }, 'Data Book analisado, OK (Jurong / Polar1) · conferência completa'); closeLayer(); toast(`Pedido ${cqNum(c)} liberado.`); render(); } catch (err) { okb.disabled = false; cqErr(err); }
+    };
+    const dv = $('#jpan-dev'); if (dv) dv.onclick = () => {
+      const falta = all().filter((i) => !i.checked).map((i) => i.closest('.jpck').textContent.trim());
+      closeLayer(); jpDev(c);
+      const ta = $('#jp-mot'); if (ta) ta.value = !pdf ? 'O PDF do Data Book não chegou ao Google Drive: abra o certificado e envie o Data Book de novo.' : falta.length ? 'Não confere: ' + falta.join('; ') : '';
+    };
+    const it = $('#jpan-it'); if (!it) return;
+    const R = await cqEtqDeRev(c).catch(() => null);
+    if (!document.body.contains(it)) return;
+    if (!R || !R.it || !R.it.length) { it.innerHTML = '<span class="muted">Os itens do certificado não estão guardados na Central (certificado feito fora ou antes da revisão congelada). Confira pelo PDF.</span>'; return; }
+    const cols = [['n', 'Item'], ['qtd', 'Qtd.'], ['desc', 'Descrição'], ['espec', 'Especificação'], ['mat', 'Material'], ['cor', 'Corrida']].filter(([k]) => R.it.some((x) => x[k]));
+    it.innerHTML = `<h3>Itens do certificado ${esc(R.num || '')}</h3><div class="twrap"><table class="t jpan-t"><thead><tr>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${R.it.map((x) => `<tr>${cols.map(([k]) => `<td${k === 'desc' ? '' : ' class="mono"'}>${esc(x[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
   function jpMenu(c) {
     const a = c.jpA || {}, h = Array.isArray(a.h) ? a.h : [];
@@ -20465,6 +20523,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'cq-gf') { S.cqGF = key; render(); return true; }
     if (!c) return false;
     if (a === 'jp-ok') { jpOk(c); return true; }
+    if (a === 'jp-ana') { jpAnalisar(c); return true; }
     if (a === 'cq-gopen') { cqgAbrir(c); return true; }
     if (a === 'jp-dev') { jpDev(c); return true; }
     if (a === 'jp-menu') { jpMenu(c); return true; }
