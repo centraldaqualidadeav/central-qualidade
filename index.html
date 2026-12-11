@@ -2307,7 +2307,8 @@ body.tabmode .main { padding: 0 !important; }
 .jpan-v iframe { width: 100%; height: 100%; min-height: 66vh; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
 .jpan-v > .btn { justify-self: start; }
 .jpan-sem { display: grid; gap: 10px; align-content: start; padding: 18px; border: 1px dashed var(--line-2); border-radius: 10px; color: var(--ink-2); font-size: 14px; }
-.jpan-sem b { color: var(--serious); font-size: 15px; }
+.jpan-sem b { color: var(--serious); font-size: 15px; } .jpan-sem span b { font-size: inherit; }
+.jpdrv b { color: var(--serious); }
 .jpan-s { display: grid; gap: 12px; align-content: start; overflow: auto; max-height: 78vh; padding-right: 4px; }
 .jpan-h { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 13.5px; }
 .jpan-s h3 { margin: 0 0 6px; font: 700 17px var(--f-display); text-transform: uppercase; letter-spacing: .03em; }
@@ -7227,7 +7228,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 362; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 365; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -13259,7 +13260,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   async function driveEnvia(file, extra) {
     const token = DB.user && typeof DB.user.idToken === 'function' ? await DB.user.idToken() : null;
     if (!token) throw new Error('Não consegui confirmar o seu login. Recarregue a Central.');
-    if (file.size > 15 * 1024 * 1024) throw new Error('Arquivo maior que 15 MB. Use um PDF menor.');
+    const lim = extra && extra.pasta === 'certificados-qualidade' ? 30 : 15;   /* v365: Data Book até 30 MB */
+    if (file.size > lim * 1024 * 1024) throw new Error(`Arquivo maior que ${lim} MB. Use um PDF menor.`);
     const dados = await readB64(file);
     const r = await fetch(DRIVE_URL(), { method: 'POST', body: JSON.stringify(Object.assign({ token, nome: file.name, tipo: file.type || 'application/pdf', dados }, extra)) });
     const j = await r.json().catch(() => null);
@@ -18921,6 +18923,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <div class="cqcli" title="${esc(c.cli)}">${esc(c.cli || '—')}</div>
       <div class="jpsts">${steps}</div>
       ${dev && a.motivo ? `<div class="jpmot"><b>Motivo da devolução</b>${esc(a.motivo)}</div>` : ''}
+      ${(et === 'anal' || et === 'fazer') && c.dbDrv && c.dbDrv.ok === false ? `<div class="jpmot jpdrv"><b>⚠ O Data Book não foi para o Google Drive</b>${esc(c.dbDrv.erro)}</div>` : ''}
       ${c.porNome || (c.conc && c.conc.nome) ? `<div class="jpwho">feito por <b>${esc(c.porNome || c.conc.nome)}</b></div>` : ''}
       <div class="cqf">${acts}</div></div>`;
   }
@@ -18979,11 +18982,11 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   ];
   function jpPdfSrc(u) { u = String(u || ''); const m = u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/); return m ? `https://drive.google.com/file/d/${m[1]}/preview` : u; }
   async function jpAnalisar(c) {
-    const ana = jpAnaPode(), pdf = c.etq && c.etq.pdf, a = c.jpA || {};
+    const ana = jpAnaPode(), pdf = (c.etq && c.etq.pdf) || (c.dbDrv && c.dbDrv.url), a = c.jpA || {};
     const ck = (k, t) => `<label class="jpck"><input type="checkbox" data-jpck="${k}" ${ana ? '' : 'disabled'}><span>${esc(t)}</span></label>`;
     openModal(`Análise do Data Book · ${cqNum(c)}`, `<div class="jpan">
       <div class="jpan-v">${pdf ? `<iframe src="${esc(jpPdfSrc(pdf))}" title="Data Book ${esc(cqNum(c))}" allow="autoplay"></iframe><a class="btn small" href="${esc(pdf)}" target="_blank" rel="noopener">Abrir o PDF em outra aba ↗</a>`
-        : `<div class="jpan-sem"><b>O PDF do Data Book não chegou ao Google Drive</b><span>Quem montou salvou o Data Book (${c.db && c.db.pags != null ? c.db.pags + ' páginas, ' : ''}${esc(cqDH(c.db && c.db.at))}), mas o envio para o Drive não deu certo. Sem ele não dá para ver as páginas aqui.</span><span>O que fazer: confira em Configurações › Aparência, logo e Drive se o envio para o Drive está ligado; depois peça para ${esc(c.porNome || 'quem montou')} abrir o certificado e enviar o Data Book de novo (Montar Data Book › 3 · Conferir e enviar). Ou devolva com esse motivo.</span></div>`}</div>
+        : `<div class="jpan-sem"><b>O PDF do Data Book não chegou ao Google Drive</b><span>Quem montou salvou o Data Book (${c.db && c.db.pags != null ? c.db.pags + ' páginas, ' : ''}${esc(cqDH(c.db && c.db.at))}), mas o envio para o Drive não deu certo. Sem ele não dá para ver as páginas aqui.</span>${c.dbDrv && c.dbDrv.ok === false ? `<span><b>Motivo registrado:</b> ${esc(c.dbDrv.erro)} (${esc(cqDH(c.dbDrv.at))}${c.dbDrv.nome ? ', ' + esc(c.dbDrv.nome) : ''}).</span>` : ''}<span>O que fazer: confira em Configurações › Aparência, logo e Drive se o envio para o Drive está ligado; depois peça para ${esc(c.porNome || 'quem montou')} abrir o certificado e enviar o Data Book de novo (Montar Data Book › 3 · Conferir e enviar). Ou devolva com esse motivo.</span></div>`}</div>
       <div class="jpan-s">
         <div class="jpan-h"><span class="cqnf mono">NF ${esc(c.nf || '—')}</span><span>${esc(c.cli || '')}</span>${c.porNome ? `<span class="muted">feito por ${esc(c.porNome)}</span>` : ''}</div>
         <div class="jpan-it" id="jpan-it"><span class="muted">Carregando os itens do certificado…</span></div>
@@ -19816,23 +19819,56 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     };
   }
   /* Documento completo salvo: o Data Book vai para o Drive e a página do QR passa a mostrar o botão do PDF */
-  async function cqEtqPdf(c, bytes, nome, app, forca) {
+  /* v363: o Data Book vai para o Drive com o nome do PV (o mesmo arquivo é substituído; a versão antiga vai para "Anteriores").
+     O resultado fica gravado no pedido (dbDrv): a análise e o cartão mostram se chegou ou o motivo de não ter chegado. */
+  const fmtTam = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
+  function cqDrvMotivo(m) {
+    m = String(m || '');
+    if (/não está configurado|sem endereço/i.test(m)) return 'o envio para o Google Drive não está configurado (Configurações › Aparência, logo e Drive)';
+    if (/Faltou o código/.test(m)) return 'o script do Google Drive é o antigo: cole o script v325, salve e publique uma "Nova versão" (Implantar › Gerenciar implantações › lápis)';
+    if (/\d+ MB/.test(m)) return 'o Data Book ficou grande demais para o envio ao Google Drive mesmo depois de diminuído: escaneie os certificados de origem em 200 dpi, em tons de cinza, e monte de novo';
+    if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'sem conexão com o script do Google Drive (internet ou endereço do script)';
+    return m;
+  }
+  async function cqEtqPdf(c, bytes, nome, app, forca, leve) {
     if (!c || !(forca || cqEtqQuer(c))) return false;
-    if (!DRIVE_URL()) { toast('Etiqueta do certificado: o envio para o Google Drive não está configurado (Configurações › Aparência, logo e Drive). A página do QR fica sem o PDF.', true); return; }
+    const falhou = async (m) => {
+      const mot = cqDrvMotivo(m);
+      try { await cqPatch(c, { dbDrv: clean({ ok: false, erro: mot, at: Date.now(), nome: cqMeNome() }) }, 'Data Book não foi para o Google Drive: ' + mot); } catch (e) { /* o aviso abaixo basta */ }
+      if (forca) {   /* Jurong / Polar1: sem o Drive a análise não vê o Data Book; avisa com janela, não só com aviso rápido */
+        openModal('O Data Book não foi para o Google Drive', `<div class="cqdlg"><b class="cqpv">${esc(cqNum(c))}</b><span class="cqnf mono">NF ${esc(c.nf || '—')}</span><span>${esc(c.cli || '')}</span></div>
+          <p style="margin:0"><b>Motivo:</b> ${esc(mot)}.</p><p class="muted" style="margin:0">Sem o PDF no Drive, quem analisa não consegue ver o Data Book. ${bytes ? 'Corrija e toque em "Tentar de novo" (o Data Book ainda está aqui, não precisa montar de novo).' : 'Corrija e monte o Data Book de novo.'}</p>
+          <div class="formfoot">${bytes ? '<button class="btn primary" type="button" id="drv-de-novo">Tentar de novo</button>' : ''}<button class="btn" type="button" data-act="close">Fechar</button></div>`);
+        const b = $('#drv-de-novo'); if (b) b.onclick = () => { closeLayer(); cqEtqPdf(c, bytes, nome, app, forca).then((ok) => { if (ok) toast(`Data Book do pedido ${cqNum(c)} enviado para a Análise do Data Book.`); }); };
+      } else toast('Não consegui enviar o PDF para a página do QR: ' + mot, true);
+      return false;
+    };
+    if (!DRIVE_URL()) return falhou('não está configurado');
     try {
-      toast('Enviando o certificado para a página do QR…');
-      const f = new File([bytes], String(nome || cqNum(c)).replace(/\.pdf$/i, '') + ' - Data Book.pdf', { type: 'application/pdf' });
-      const j = await driveEnvia(f, { pasta: 'certificados-qualidade', arquivo: fileBase(cqNum(c)) });
+      const mk = (b) => new File([b], String(nome || cqNum(c)).replace(/\.pdf$/i, '') + ' - Data Book.pdf', { type: 'application/pdf' }), ex = { pasta: 'certificados-qualidade', arquivo: fileBase(cqNum(c)) };
+      let j = null, b = bytes, e9 = null;
+      for (const alvo of [0, 20, 12]) {   /* v365: primeiro o original (até 30 MB); se o Google recusar, cópias mais leves (20 MB, depois 12 MB) */
+        if (alvo) {
+          if (typeof leve !== 'function') break;
+          toast(`O Google recusou o Data Book com ${fmtTam(b.length)}: mandando uma cópia mais leve…`);
+          const r = await leve(alvo * 1024 * 1024).catch(() => null); if (!r || !r.bytes) break;
+          b = r.bytes;
+        } else if (b.length > 30 * 1024 * 1024 && typeof leve === 'function') { toast(`Data Book com ${fmtTam(b.length)}: diminuindo para caber no Drive (30 MB)…`); const r = await leve(29.5 * 1024 * 1024).catch(() => null); if (r && r.bytes) b = r.bytes; }
+        else toast(`Enviando o Data Book (${fmtTam(b.length)}) para o Google Drive…`);
+        try { j = await driveEnvia(mk(b), ex); break; } catch (e1) { e9 = e1; const m1 = String((e1 && e1.message) || e1); if (/não está configurado|Faltou o código|login/i.test(m1) || !leve) throw e1; if (alvo === 12) throw e1; }
+      }
+      if (!j) throw e9 || new Error('O script não respondeu. Confira o endereço em Configurações.');
       await cqEtqPub(c, app ? cqEtqDados(c, app) : null, j.url);
+      try { await cqPatch(c, { dbDrv: clean({ ok: true, url: j.url, at: Date.now(), nome: cqMeNome() }) }, 'Data Book enviado ao Google Drive'); } catch (e) { /* o link já está na etiqueta */ }
       logEntry('CERTQ', cqNum(c), 'alterado', 'Data Book enviado para a página do QR', null);
-      toast(`Pronto: o QR do certificado ${cqNum(c)} já abre o PDF.`);
+      toast(forca ? `Pronto: o Data Book do pedido ${cqNum(c)} está no Google Drive.` : `Pronto: o QR do certificado ${cqNum(c)} já abre o PDF.`);
       return true;
-    } catch (err) { const m = (err && (err.message || err.code)) || String(err); toast(/Faltou o código/.test(m) ? 'O script do Google Drive ainda é o antigo: cole o script v325, salve e publique uma "Nova versão" (Implantar › Gerenciar implantações › lápis).' : 'Não consegui enviar o PDF para a página do QR: ' + m, true); return false; }
+    } catch (err) { return falhou((err && (err.message || err.code)) || String(err)); }
   }
   /* v324: logo depois de salvar o Data Book (Documento completo): oferece a etiqueta; o Data Book vai para a página do QR */
-  function cqEtqDepoisDB(c, bytes, nome) {
+  function cqEtqDepoisDB(c, bytes, nome, leve) {
     const app = cqApp(), dados = cqEtqDados(c, app), tinha = !!c.etq;
-    if (jpTrava(c)) { cqEtqPdf(c, bytes, nome, app, true).then((ok) => { if (ok) toast(`Data Book do pedido ${cqNum(c)} enviado para a Análise do Data Book.`); }); return; }   /* v350: vai para a análise, sem etiqueta ainda */
+    if (jpTrava(c)) { cqEtqPdf(c, bytes, nome, app, true, leve).then((ok) => { if (ok) toast(`Data Book do pedido ${cqNum(c)} enviado para a Análise do Data Book.`); }); return; }   /* v350: vai para a análise, sem etiqueta ainda */
     if (tinha) cqEtqPdf(c, bytes, nome, app);   /* já tem etiqueta: só atualiza o PDF da página */
     openModal('Data Book salvo', `<div class="cqdlg"><b class="cqpv">${esc(cqNum(c))}</b><span class="cqnf mono">NF ${esc(c.nf || '—')}</span><span>${esc(c.cli || '')}</span></div>
       <p style="margin:0">${tinha ? 'Quer <b>reimprimir</b> a etiqueta do certificado? O QR continua o mesmo e já abre o PDF novo.' : 'Quer imprimir a <b>etiqueta do certificado</b> (QR)? O QR abre a página do certificado com este Data Book em PDF.'}</p>
@@ -20180,7 +20216,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         cqPatch(c, { db: clean({ at: Date.now(), by: DB.me || null, nome: cqMeNome(), pags: nm(/(\d+) página/), orig: nm(/(\d+) certificado\(s\) de origem/), etq: nm(/(\d+) etiqueta/), nf: /com a NF/.test(tx) ? true : /sem a NF/.test(tx) ? false : null }) }, null).catch(() => {}); }; } return; }   /* v85: documento completo salvo; v113: marca o pedido (Data Book) */
     if (k === 'voltar') { cqAct('cq-voltar'); return; }
     if (k === 'etqPdf') { if (c && v && v.bytes) cqEtqPdf(c, v.bytes, v.nome, cqApp()); return; }
-    if (k === 'etqDB') { if (c && v && v.bytes) cqEtqDepoisDB(c, v.bytes, v.nome); return; }
+    if (k === 'etqDB') { if (c && v && v.bytes) cqEtqDepoisDB(c, v.bytes, v.nome, v.leve); return; }
     if (k === 'rif') {
       if (!c) { toast('Certificado avulso: não tem pedido para conferir o RIF.', true); return; }
       const box = cqRifBox(c);

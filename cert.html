@@ -4401,6 +4401,30 @@ function dcNomePadrao() {
 }
 const dcTam = b => (b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 const dcEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* v365: o Data Book vai para o Drive na qualidade original até 30 MB. Acima disso (ou se o Google recusar o envio),
+   vai uma cópia mais leve: cada página vira JPEG de 200 dpi (se ainda passar, 150 e depois 120 dpi). */
+const DC_DRIVE_MAX = 29.5 * 1024 * 1024;
+async function dcParaDrive(bytes, alvo) {
+  alvo = alvo || DC_DRIVE_MAX;
+  if (!bytes || bytes.length <= alvo) return { bytes, comp: false };
+  const src = await dcPdfJs(bytes), { jsPDF } = window.jspdf;
+  for (const [dpi, q] of [[200, 0.82], [150, 0.75], [120, 0.65]]) {
+    let pdf = null;
+    for (let i = 1; i <= src.numPages; i++) {
+      const pg = await src.getPage(i), v1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: dpi / 72 });
+      const cv = document.createElement('canvas'); cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+      const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+      await pg.render({ canvasContext: cx, viewport: vp }).promise;
+      const o = v1.width > v1.height ? 'landscape' : 'portrait', fmt = [v1.width, v1.height];
+      if (!pdf) pdf = new jsPDF({ unit: 'pt', format: fmt, orientation: o, compress: true }); else pdf.addPage(fmt, o);
+      pdf.addImage(cv.toDataURL('image/jpeg', q), 'JPEG', 0, 0, v1.width, v1.height, undefined, 'FAST');
+      cv.width = cv.height = 1;
+    }
+    const out = new Uint8Array(pdf.output('arraybuffer'));
+    if (out.length <= alvo) return { bytes: out, comp: true, dpi, antes: bytes.length };
+  }
+  return { bytes, comp: false, grande: true };
+}
 async function dcPdfJs(bytes) {
   const lib = await carregarPdfJs();
   return lib.getDocument({ data: bytes.slice(0), isEvalSupported: false, useSystemFonts: true, verbosity: 0 }).promise;
@@ -4863,7 +4887,7 @@ async function dcSalvar(btn) {
     if (!salvo) { btn.disabled = false; return; }
     if (querLog) { try { const h = wsHost(); const ne = DC.orig.reduce((n, o) => n + Object.values(o.etq || {}).reduce((m, L) => m + L.length, 0), 0); if (h && h.acao) h.acao('log', `Documento completo salvo: ${salvo} · ${DC.final.pags} página(s)${DC.nf ? ' · com a NF' : ' · sem a NF'} · ${DC.orig.length} certificado(s) de origem · ${ne} etiqueta(s)`); } catch (e) { /* só o histórico */ } }
     toast(tvDB ? `Data Book salvo na Central (${DC.final.pags} páginas): vai para a Análise do Data Book.` : `Documento completo salvo: ${salvo} (${DC.final.pags} páginas)`);
-    try { const h = wsHost(); if (h && h.acao && (typeof h.etqDB === 'function' ? h.etqDB() : typeof h.etqPdf === 'function' && h.etqPdf())) { const m = { bytes: DC.final.bytes }; if (m && m.bytes) h.acao(typeof h.etqDB === 'function' ? 'etqDB' : 'etqPdf', { bytes: m.bytes, nome: salvo }); } } catch (e) { console.error(e); }   /* v323/v324: PDF sem a NF para a página do QR · v324: logo depois do Data Book, oferece a etiqueta */
+    try { const h = wsHost(); if (h && h.acao && (typeof h.etqDB === 'function' ? h.etqDB() : typeof h.etqPdf === 'function' && h.etqPdf())) { let m = { bytes: DC.final.bytes }; if (m.bytes && m.bytes.length > DC_DRIVE_MAX) { toast(`Data Book com ${dcTam(m.bytes.length)}: diminuindo a cópia do Google Drive…`); try { const r = await dcParaDrive(m.bytes); if (r.comp) { toast(`Cópia do Drive: ${dcTam(r.antes)} → ${dcTam(r.bytes.length)} (${r.dpi} dpi).`); m = { bytes: r.bytes }; } } catch (e2) { console.error(e2); } } if (m && m.bytes) { const b0 = m.bytes; h.acao(typeof h.etqDB === 'function' ? 'etqDB' : 'etqPdf', { bytes: b0, nome: salvo, leve: async (alvo) => { const r = await dcParaDrive(b0, alvo); return r.comp ? r : null; } }); } } } catch (e) { console.error(e); }   /* v323/v324: PDF sem a NF para a página do QR · v324: logo depois do Data Book, oferece a etiqueta */
     dcFechar();
   } catch (e) { console.error(e); toast('Não foi possível salvar: ' + (e && e.message ? e.message : e), true); btn.disabled = false; }
 }
@@ -9074,7 +9098,7 @@ function wsIrPara(ref) {
   wsRender(); wsVerCelula(); $('ws-grid').focus({ preventScroll: true });
 }
 /* chamado pela Central quando o rascunho foi gravado no banco */
-window.__cqT = { setValue: (r, v) => setValue(r, v), render: () => render(), conferir: c => conferir(c || doc.certs), FIELDS, refOf, BASE, REF_CLIENTE, get doc() { return doc; } };   /* v360: para os testes */
+window.__cqT = { dcParaDrive: (b, a) => dcParaDrive(b, a), setValue: (r, v) => setValue(r, v), render: () => render(), conferir: c => conferir(c || doc.certs), FIELDS, refOf, BASE, REF_CLIENTE, get doc() { return doc; } };   /* v360: para os testes */
 window.__ws = { salvoCentral(t) { WS.central = t || Date.now(); wsTopo(); }, get on() { return WS.on; }, ir: wsIrAba, irPara: wsIrPara, WS };
 
 const restored = loadDraft();
