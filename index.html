@@ -7228,7 +7228,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 365; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 366; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -13260,8 +13260,23 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   async function driveEnvia(file, extra) {
     const token = DB.user && typeof DB.user.idToken === 'function' ? await DB.user.idToken() : null;
     if (!token) throw new Error('Não consegui confirmar o seu login. Recarregue a Central.');
-    const lim = extra && extra.pasta === 'certificados-qualidade' ? 30 : 15;   /* v365: Data Book até 30 MB */
-    if (file.size > lim * 1024 * 1024) throw new Error(`Arquivo maior que ${lim} MB. Use um PDF menor.`);
+    const PARTE = 8 * 1024 * 1024;   /* v366: Data Book grande vai em partes de 8 MB (script v366), sem limite de tamanho */
+    if (extra && extra.pasta === 'certificados-qualidade' && file.size > PARTE) {
+      const post = async (o) => { const r = await fetch(DRIVE_URL(), { method: 'POST', body: JSON.stringify(Object.assign({ token: (await DB.user.idToken()) || token }, o)) }); const j = await r.json().catch(() => null); if (!j || !j.ok) throw new Error((j && j.erro) || 'O script não respondeu. Confira o endereço em Configurações.'); return j; };
+      const ini = await post(Object.assign({ acao: 'inicio', nome: file.name, tipo: file.type || 'application/pdf', tamanho: file.size }, extra));
+      if (!ini.id) throw new Error('Faltou o código: o script do Google Drive é o antigo (precisa do v366 para Data Book acima de 8 MB).');
+      let fim = null;
+      for (let a = 0; a < file.size; a += PARTE) {
+        if (typeof extra.progresso === 'function') extra.progresso(a, file.size);
+        const dados = await readB64(file.slice(a, Math.min(a + PARTE, file.size)));
+        let j = null;
+        for (let t = 1; t <= 3 && !j; t++) { try { j = await post({ acao: 'parte', id: ini.id, ini: a, dados }); } catch (e) { if (t === 3) throw e; await new Promise((ok) => setTimeout(ok, 1500 * t)); } }
+        if (j.fim) fim = j;
+      }
+      if (!fim || !fim.url) throw new Error('O Drive não confirmou o fim do envio. Tente de novo.');
+      return fim;
+    }
+    if (file.size > 15 * 1024 * 1024) throw new Error('Arquivo maior que 15 MB. Use um PDF menor.');
     const dados = await readB64(file);
     const r = await fetch(DRIVE_URL(), { method: 'POST', body: JSON.stringify(Object.assign({ token, nome: file.name, tipo: file.type || 'application/pdf', dados }, extra)) });
     const j = await r.json().catch(() => null);
@@ -19825,7 +19840,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function cqDrvMotivo(m) {
     m = String(m || '');
     if (/não está configurado|sem endereço/i.test(m)) return 'o envio para o Google Drive não está configurado (Configurações › Aparência, logo e Drive)';
-    if (/Faltou o código/.test(m)) return 'o script do Google Drive é o antigo: cole o script v325, salve e publique uma "Nova versão" (Implantar › Gerenciar implantações › lápis)';
+    if (/Faltou o código/.test(m)) return 'o script do Google Drive é o antigo: cole o script v366, salve e publique uma "Nova versão" (Implantar › Gerenciar implantações › lápis)';
+    if (/Arquivo maior que 15 MB/.test(m)) return 'o script do Google Drive é o antigo e só aceita até 15 MB: cole o script v366, salve e publique uma "Nova versão" (Implantar › Gerenciar implantações › lápis)';
     if (/\d+ MB/.test(m)) return 'o Data Book ficou grande demais para o envio ao Google Drive mesmo depois de diminuído: escaneie os certificados de origem em 200 dpi, em tons de cinza, e monte de novo';
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'sem conexão com o script do Google Drive (internet ou endereço do script)';
     return m;
@@ -19847,15 +19863,14 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     try {
       const mk = (b) => new File([b], String(nome || cqNum(c)).replace(/\.pdf$/i, '') + ' - Data Book.pdf', { type: 'application/pdf' }), ex = { pasta: 'certificados-qualidade', arquivo: fileBase(cqNum(c)) };
       let j = null, b = bytes, e9 = null;
-      for (const alvo of [0, 20, 12]) {   /* v365: primeiro o original (até 30 MB); se o Google recusar, cópias mais leves (20 MB, depois 12 MB) */
+      for (const alvo of [0, 20, 12]) {   /* v366: sempre o original, em partes; só se o Google recusar pelo tamanho vai uma cópia mais leve */
         if (alvo) {
           if (typeof leve !== 'function') break;
           toast(`O Google recusou o Data Book com ${fmtTam(b.length)}: mandando uma cópia mais leve…`);
           const r = await leve(alvo * 1024 * 1024).catch(() => null); if (!r || !r.bytes) break;
           b = r.bytes;
-        } else if (b.length > 30 * 1024 * 1024 && typeof leve === 'function') { toast(`Data Book com ${fmtTam(b.length)}: diminuindo para caber no Drive (30 MB)…`); const r = await leve(29.5 * 1024 * 1024).catch(() => null); if (r && r.bytes) b = r.bytes; }
-        else toast(`Enviando o Data Book (${fmtTam(b.length)}) para o Google Drive…`);
-        try { j = await driveEnvia(mk(b), ex); break; } catch (e1) { e9 = e1; const m1 = String((e1 && e1.message) || e1); if (/não está configurado|Faltou o código|login/i.test(m1) || !leve) throw e1; if (alvo === 12) throw e1; }
+        } else toast(`Enviando o Data Book (${fmtTam(b.length)}) para o Google Drive…`);
+        try { j = await driveEnvia(mk(b), Object.assign({ progresso: (a, t) => toast(`Enviando o Data Book para o Google Drive… ${Math.round((a / t) * 100)}%`) }, ex)); break; } catch (e1) { e9 = e1; const m1 = String((e1 && e1.message) || e1); if (!leve || !/MB|size|tamanho|grande|limit/i.test(m1) || /Faltou o código/.test(m1)) throw e1; if (alvo === 12) throw e1; }
       }
       if (!j) throw e9 || new Error('O script não respondeu. Confira o endereço em Configurações.');
       await cqEtqPub(c, app ? cqEtqDados(c, app) : null, j.url);
