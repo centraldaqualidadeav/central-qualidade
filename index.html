@@ -2300,7 +2300,12 @@ body.tabmode .main { padding: 0 !important; }
 .jpmot { border: 1px solid color-mix(in srgb, var(--crit) 45%, transparent); background: color-mix(in srgb, var(--crit) 8%, transparent); border-radius: 7px; padding: 6px 8px; font-size: 12.5px; } .jpmot b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--crit); }
 .jpwho { font-size: 12px; color: var(--ink-3); } .jpwho b { color: var(--ink-2); }
 .jpc .cqf { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; } .btn.jpok { background: var(--ok); border-color: var(--ok); color: #0d1a13; } .jplock { font-size: 12px; color: var(--warn); }
-.jpcfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; } .jpcfg textarea { min-height: 70px; }
+.jpcfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; } .jpcfg textarea { min-height: 70px; } .jpana { grid-column: 1 / -1; display: grid; gap: 8px; } .jpana small { font-weight: 400; color: var(--ink-3); }
+.jpal { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; max-height: 260px; overflow: auto; padding: 2px; }
+.jpai { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: center; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; }
+.jpai:has(input:checked) { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
+.jpai span { min-width: 0; } .jpai b { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .jpai small { display: block; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jpaout textarea { min-height: 46px; }
 .jppl { display: grid; gap: 4px; max-height: 50vh; overflow: auto; } .jppr { display: grid; grid-template-columns: 80px 100px minmax(0, 1fr) 110px auto; gap: 8px; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); font-size: 13px; }
 @media (max-width: 600px) { .jppr { grid-template-columns: 70px minmax(0, 1fr) auto; } .jppr > :nth-child(2), .jppr > :nth-child(4) { display: none; } }
 .jphist { display: grid; gap: 4px; font-size: 13px; }
@@ -7206,7 +7211,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 359; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 361; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -20513,7 +20518,15 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       <div class="cfgitem cqwide"><b>★ Módulo ${esc(jpTitulo())}</b><span class="use">Todos os pedidos desses clientes ficam no módulo (saem das listas normais): A fazer → Análise do Data Book → Liberado → Concluídos. Os concluídos antes da data vão direto para Concluídos do módulo. "Tirar do módulo" (no ⋯ do cartão) devolve um pedido para a lista normal; "Puxar pedido" traz de volta.</span>
         <div class="jpcfg"><label class="field"><span>Clientes (um por linha, parte do nome)</span><textarea id="cq-jpc" spellcheck="false" ${dis}>${esc(jpCfg().clis.join('\n'))}</textarea></label>
         <label class="field"><span>Análise do Data Book vale para os concluídos a partir de</span><input class="inp" id="cq-jpd" type="date" value="${(() => { const d = new Date(jpCfg().desde); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })()}" ${dis}></label>
-        <label class="field"><span>Quem analisa o Data Book (e-mail, um por linha; os administradores já podem)</span><textarea id="cq-jpa" spellcheck="false" ${dis}>${esc(jpCfg().ana.join('\n'))}</textarea></label></div></div>
+        ${(() => {   /* v361: quem analisa o Data Book escolhido na lista de funcionários (com e-mail) */
+          const ana = jpCfg().ana, P = ((S.model && S.model.cfg.PESSOAS) || []).filter((p) => p && p.email && E.low(p.email).includes('@'));
+          const L = P.filter((p) => !p.inativo || ana.includes(E.low(p.email))).map((p) => ({ e: E.low(p.email), n: p.nome || p.email, s: p.setor || p.cargo || '' })).sort((a, b) => (ana.includes(b.e) - ana.includes(a.e)) || a.n.localeCompare(b.n, 'pt-BR'));
+          const fora = ana.filter((e) => !L.some((x) => x.e === e));
+          return `<div class="field jpana"><span>Quem analisa o Data Book <small>(os administradores já podem)</small></span>
+            <input class="inp" id="cq-jpaq" type="search" placeholder="Buscar funcionário…" autocomplete="off" ${dis}>
+            <div class="jpal" id="cq-jpal">${L.map((x) => `<label class="jpai" data-q="${esc(E.key(x.n + ' ' + x.e + ' ' + x.s))}"><input type="checkbox" data-jpa="${esc(x.e)}" ${ana.includes(x.e) ? 'checked' : ''} ${dis}><span><b>${esc(x.n)}</b><small>${esc(x.e)}${x.s ? ' · ' + esc(x.s) : ''}</small></span></label>`).join('') || '<span class="muted">Nenhum funcionário com e-mail em Configurações › Funcionários.</span>'}</div>
+            <label class="field jpaout"><span>Outros e-mails (um por linha, de quem não está na lista)</span><textarea id="cq-jpa" spellcheck="false" ${dis}>${esc(fora.join('\n'))}</textarea></label></div>`;
+        })()}</div></div>
       <div class="cfgitem"><b>Motivos de pendência</b><span class="use">Um por linha. Aparecem ao registrar a pendência no cartão.</span><textarea id="cq-mt" spellcheck="false" ${dis}>${esc(cf.motivos.join('\n'))}</textarea></div>
       ${ro ? '' : '<div class="formfoot"><button class="btn primary" type="button" id="cq-cfgsave">Salvar regras dos certificados</button></div>'}
     </div></div></div></section>`;
@@ -20570,10 +20583,11 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const save = async (opsNew) => {
       const b = $('#cq-cfgsave'); if (b) { b.disabled = true; b.textContent = 'Gravando…'; }
       const o = { regras: rows().map(clean), semCert: lines('cq-sc'), dbCli: lines('cq-dbc'), topo: lines('cq-topo'), prazo: Math.max(0, parseInt($('#cq-pz').value, 10) || 0), prazoCrit: Math.max(0, parseInt($('#cq-pzc').value, 10) || 0), motivos: lines('cq-mt').length ? lines('cq-mt') : CQ_MOT.slice(), ops: (opsNew || ops).map(clean) };
-      if ($('#cq-jpc')) { const dv = String($('#cq-jpd').value || '').split('-').map(Number); o.jpCli = lines('cq-jpc'); o.jpAna = lines('cq-jpa').map((x) => E.low(x)); o.jpDesde = dv.length === 3 && dv[0] ? new Date(dv[0], dv[1] - 1, dv[2]).getTime() : jpCfg().desde; }
+      if ($('#cq-jpc')) { const dv = String($('#cq-jpd').value || '').split('-').map(Number); o.jpCli = lines('cq-jpc'); o.jpAna = [...new Set($$('[data-jpa]:checked').map((i) => E.low(i.dataset.jpa)).concat(lines('cq-jpa').map((x) => E.low(x))))]; o.jpDesde = dv.length === 3 && dv[0] ? new Date(dv[0], dv[1] - 1, dv[2]).getTime() : jpCfg().desde; }
       try { await DB.db.doc('cfg/main').update({ certq: o }); logEntry('GERAL', 'cfg', 'alterado', 'Regras dos certificados', null); toast('Regras dos certificados gravadas.'); setTimeout(render, 300); }
       catch (err) { cqErr(err); if (b) { b.disabled = false; b.textContent = 'Salvar regras dos certificados'; } }
     };
+    { const jq = $('#cq-jpaq'); if (jq) jq.oninput = () => { const q = E.key(jq.value || ''); $$('#cq-jpal .jpai').forEach((l) => { l.hidden = !!q && !l.dataset.q.includes(q); }); }; }   /* v361 */
     $('#cq-cfgsave').onclick = () => save();
     $$('[data-cqrdel]').forEach((b) => { b.onclick = () => { b.closest('tr').remove(); }; });
     $('#cq-rgadd').onclick = () => {

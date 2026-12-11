@@ -996,6 +996,12 @@ html.ws-semprev .ws-faixa { display: flex; flex-direction: column; align-items: 
 .ws-nv:not(.vazio) { padding-top: 12px; } .ws-nv .ws-procp { margin-top: 0; }
 .ws-proct .ws-nve { margin-left: auto; padding: 0; }
 .ws-procb.on { border-color: var(--w-cur); color: var(--w-ink); }
+/* v360: trava Jurong / Polar1 na conferência */
+.ws-trv { border: 1px solid #d9362a; background: color-mix(in srgb, #d9362a 10%, var(--w-sf)); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; display: grid; gap: 4px; }
+.ws-trv b { color: var(--w-crit); font-size: 14.5px; } .ws-trv span { font-size: 13.5px; color: var(--w-ink2); }
+.ws-trv ul { margin: 4px 0 0; padding-left: 18px; font-size: 13.5px; display: grid; gap: 2px; }
+.conf-trava .conf-tag { background: #d9362a; color: #fff; }
+.modal.wide > .ws-conf:has(> .ws-trv) { grid-template-rows: auto auto minmax(0, 1fr) auto; }
 </style>
 </head>
 <body>
@@ -4092,6 +4098,29 @@ function iogpXlsx(cert, setCell) {
 }
 /* conferência: limites das MDS (IOGP S-563 Annex A) */
 const IOGP_HRC = { 22: 237, 28: 271 };   /* conversão aproximada HRC → HB (ASTM E140) só para avisar; vale a medição em HRC */
+/* v360: travas da Jurong / Polar1 para ASTM A350 e A420: Charpy (temperatura e média), PM, visual e dimensional "AP".
+   Tipo "trava": impede salvar e enviar o Data Book, e não aceita emitir com justificativa. Só no modelo de tubos e conexões. */
+const JP_TRAVA_MAT = /(?:^|[^0-9A-Z])S?A\s*-?\s*(350|420)(?![0-9])/;
+function jpTravaMat(cert, ci, add) {
+  if (LYT || GRADES || VALV || !cert || !cert.v) return;
+  if (!IOGP_CLI.test(cleanText(cert.v[REF_CLIENTE] || ''))) return;
+  const v = ref => cleanText(cert.v[ref] || '').trim();
+  const mf = (n, c) => FIELDS.find(f => f.tbl === 'mecanica' && f.item === n && f.c1 === c);
+  for (let n = 1; n <= cert.itens; n++) {
+    if (!FIELDS.some(f => f.item === n && cert.v[f.ref])) continue;
+    const txt = iogpTxt(cert, n), mm = txt.match(JP_TRAVA_MAT); if (!mm) continue;
+    const num = cert.inicio + n - 1, tit = `Item ${num} (A${mm[1]})`;
+    if (!secOn(cert, 'mecanica')) { add(ci, refOf(BASE.produto + n, 14), 'trava', `${tit}: Jurong / Polar1 com A${mm[1]} precisa de "Mecânica e ensaios" no certificado (Charpy, PM, visual e dimensional)`); continue; }
+    const chk = (c, nome, ok, txtFalta) => { const f = mf(n, c); if (!f) return; if (!ok(v(f.ref))) add(ci, f.ref, 'trava', `${tit}: ${nome} ${txtFalta}`); };
+    const numOk = x => x !== '' && numDe(x) != null;
+    const ap = x => /^AP(ROVADO)?$/i.test(x);
+    chk(8, 'impacto Charpy · temperatura (°C)', numOk, 'obrigatória');
+    chk(9, 'impacto Charpy · média (J)', numOk, 'obrigatória');
+    chk(11, 'PM (partícula magnética)', ap, 'precisa estar AP');
+    chk(17, 'visual', ap, 'precisa estar AP');
+    chk(18, 'dimensional', ap, 'precisa estar AP');
+  }
+}
 function iogpConferir(cert, ci, add) {
   if (!iogpAtivo(cert)) return;
   const v = ref => cleanText(cert.v[ref] || '').trim();
@@ -4211,6 +4240,7 @@ function conferir(certs) {
       }
     }
     if (!LYT) iogpConferir(cert, ci, add);   /* v77: IOGP S-563 */
+    jpTravaMat(cert, ci, add);   /* v360: Jurong / Polar1 com A350 / A420 */
     // tratamento térmico: cada item com dados precisa estar em uma linha
     // válvulas: ensaios do teste de pressão
     if (VALV && secOn(cert, 'teste')) {
@@ -4263,7 +4293,7 @@ async function conferirAntes(certs, titulo, sempre) {
   if (WS.on) return wsConferir(certs, titulo, sempre);      // área de trabalho (v41): conferência no formato das imagens G3/G5
   const L = conferir(certs);
   if (!L.length) { if (sempre) await alertMsg(titulo, 'Tudo certo: nada faltando e nenhum valor fora da faixa das normas.'); return true; }
-  const faltas = L.filter(x => x.tipo === 'falta').length;
+  const faltas = L.filter(x => x.tipo === 'falta' || x.tipo === 'trava').length;
   const wrap = document.createElement('div');
   wrap.className = 'conf-wrap';
   const p = document.createElement('p');
@@ -4282,7 +4312,7 @@ async function conferirAntes(certs, titulo, sempre) {
         li.className = 'conf-' + x.tipo;
         const tag = document.createElement('span');
         tag.className = 'conf-tag';
-        tag.textContent = x.tipo === 'falta' ? 'Falta' : x.tipo === 'norma' ? 'Norma' : 'Aviso';
+        tag.textContent = x.tipo === 'falta' ? 'Falta' : x.tipo === 'trava' ? 'Trava' : x.tipo === 'norma' ? 'Norma' : 'Aviso';
         const t = document.createElement('span');
         t.className = 'conf-msg';
         t.textContent = (doc.certs.length > 1 ? rotuloFolha(x.ci) + ' · ' : '') + x.msg;
@@ -4822,6 +4852,7 @@ async function dcVerPagina(i) {
 }
 async function dcSalvar(btn) {
   if (!DC.final || btn.disabled) return;
+  { const T = conferir(doc.certs).filter(x => x.tipo === 'trava'); if (T.length) { await alertMsg('Trava Jurong / Polar1 (A350 / A420)', `Antes de ${wsTrava() ? 'enviar o Data Book para análise' : 'salvar o documento completo'}, preencha no certificado:\n\n` + T.slice(0, 10).map(x => '• ' + (doc.certs.length > 1 ? rotuloFolha(x.ci) + ' · ' : '') + x.msg).join('\n') + (T.length > 10 ? `\n… e mais ${T.length - 10}` : '')); return; } }   /* v360 */
   let nome = cleanText(DC.nome || '').trim() || dcNomePadrao();
   if (!/\.pdf$/i.test(nome)) nome += '.pdf';
   const tvDB = (() => { try { const h = wsHost(); return !!(h && typeof h.trava === 'function' && h.trava()); } catch (e) { return false; } })();   /* v350: Jurong / Polar1 */
@@ -8990,12 +9021,14 @@ async function wsConferir(certs, titulo, sempre) {
   const usados = new Set();
   for (const g of G) { g.L = L.filter(x => !usados.has(x) && g.m(x)); g.L.forEach(x => usados.add(x)); }
   const resto = L.filter(x => !usados.has(x)); if (resto.length) G[1].L.push(...resto);
-  for (const g of G) g.st = g.L.some(x => x.tipo === 'falta' || x.tipo === 'norma') ? 'x' : g.L.length ? '!' : 'ok';
+  for (const g of G) g.st = g.L.some(x => x.tipo === 'falta' || x.tipo === 'norma' || x.tipo === 'trava') ? 'x' : g.L.length ? '!' : 'ok';
+  const trv = L.filter(x => x.tipo === 'trava');
   const imp = G.filter(g => g.st === 'x').length;
   const nf = certs.length;
   const wrap = wsEl('div', 'ws-conf');
   const num = cleanText(certs[0].v[REF_NUMERO] || '').trim();
   wrap.innerHTML = `${imp ? `<em class="ws-imp">${imp} impede${imp === 1 ? '' : 'm'} a emissão</em>` : '<em class="ws-imp ok">pode emitir</em>'}
+    ${trv.length ? `<div class="ws-trv"><b>Trava Jurong / Polar1 (A350 / A420)</b><span>${trv.length} campo${trv.length === 1 ? '' : 's'} obrigatório${trv.length === 1 ? '' : 's'}: não dá para salvar nem emitir com justificativa até preencher.</span><ul>${trv.slice(0, 8).map(x => `<li>${wsEsc((nf > 1 ? rotuloFolha(x.ci) + ' · ' : '') + x.msg)}</li>`).join('')}${trv.length > 8 ? `<li>… e mais ${trv.length - 8}</li>` : ''}</ul></div>` : ''}
     <p class="ws-p">A Central conferiu ${nf > 1 ? `as ${nf} folhas do certificado` : 'o certificado'}${num ? ' ' + wsEsc(num) : ''} com os itens, as normas e o tratamento térmico.</p>
     <div class="ws-cl">${G.map((g, i) => {
       const x = g.L[0];
@@ -9016,7 +9049,7 @@ async function wsConferir(certs, titulo, sempre) {
       if (sempre) return;
       const [, bj, be] = buttons;
       be.disabled = !!imp; be.classList.add('or');
-      if (!imp) bj.hidden = true;
+      if (!imp || trv.length) bj.hidden = true;
       const lab = wrap.querySelector('.ws-just'), ta = lab.querySelector('textarea');
       bj.addEventListener('click', ev => { if (lab.hidden || !ta.value.trim()) { ev.stopImmediatePropagation(); lab.hidden = false; ta.focus(); toast('Escreva a justificativa e toque de novo em "Emitir com justificativa"'); } }, true);
       bj.addEventListener('click', () => { WS.just = ta.value.trim(); }, true);
@@ -9041,6 +9074,7 @@ function wsIrPara(ref) {
   wsRender(); wsVerCelula(); $('ws-grid').focus({ preventScroll: true });
 }
 /* chamado pela Central quando o rascunho foi gravado no banco */
+window.__cqT = { setValue: (r, v) => setValue(r, v), render: () => render(), conferir: c => conferir(c || doc.certs), FIELDS, refOf, BASE, REF_CLIENTE, get doc() { return doc; } };   /* v360: para os testes */
 window.__ws = { salvoCentral(t) { WS.central = t || Date.now(); wsTopo(); }, get on() { return WS.on; }, ir: wsIrAba, irPara: wsIrPara, WS };
 
 const restored = loadDraft();
