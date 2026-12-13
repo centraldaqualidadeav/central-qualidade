@@ -45,14 +45,14 @@ button { font: inherit; color: inherit; }
 /* corpo */
 .body { display: grid; grid-template-columns: 132px minmax(0, 1fr) 380px; min-height: 0; }
 .body.sem-th { grid-template-columns: minmax(0, 1fr) 380px; } .body.sem-th .ths { display: none; }
-.ths { overflow: auto; padding: 10px; background: var(--sf); border-right: 1px solid var(--line); display: grid; gap: 10px; align-content: start; }
+.ths { overflow-y: auto; overflow-x: hidden; padding: 10px; background: var(--sf); border-right: 1px solid var(--line); display: grid; gap: 10px; align-content: start; }
 .th { position: relative; border: 2px solid transparent; border-radius: 6px; padding: 0; background: transparent; cursor: pointer; display: grid; gap: 3px; justify-items: center; }
 .th canvas { width: 100%; height: auto; display: block; background: #fff; border-radius: 3px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 .th span { font: 600 11px var(--fm); color: var(--ink3); } .th.on { border-color: var(--or); } .th.on span { color: var(--ink); }
 .th em { position: absolute; top: 4px; right: 4px; font: 700 10px var(--fb); font-style: normal; background: #d9362a; color: #fff; border-radius: 9px; padding: 1px 6px; }
 .views { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; min-width: 0; background: var(--pdfbg); }
 .views.dupla { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; }
-.vw { position: relative; overflow: auto; min-height: 0; min-width: 0; padding: 18px; }
+.vw { position: relative; overflow-y: auto; overflow-x: hidden; min-height: 0; min-width: 0; padding: 18px; }
 .vw .vh { position: sticky; top: -18px; z-index: 5; margin: -18px -18px 10px; padding: 6px 10px; background: color-mix(in srgb, var(--sf) 92%, transparent); font: 600 12px var(--fb); color: var(--ink2); display: none; }
 .views.dupla .vw .vh { display: block; }
 .pages { display: grid; gap: 16px; justify-content: center; }
@@ -66,15 +66,15 @@ button { font: inherit; color: inherit; }
 .lupa { position: fixed; z-index: 50; width: 260px; height: 260px; border-radius: 50%; border: 3px solid var(--or); box-shadow: 0 8px 30px rgba(0,0,0,.5); pointer-events: none; background: #fff; overflow: hidden; display: none; }
 .lupa canvas { width: 100%; height: 100%; display: block; }
 /* lateral */
-.side { overflow: auto; background: var(--sf); border-left: 1px solid var(--line); padding: 14px; display: grid; gap: 12px; align-content: start; }
+.side { overflow-y: auto; overflow-x: hidden; min-width: 0; background: var(--sf); border-left: 1px solid var(--line); padding: 14px; display: grid; gap: 12px; align-content: start; }
 .side h3 { margin: 0 0 6px; font: 700 17px var(--fd); text-transform: uppercase; letter-spacing: .03em; }
-.card { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--sf); display: grid; gap: 6px; }
+.card { min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--sf); display: grid; gap: 6px; }
 .ck { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 13.5px; cursor: pointer; }
 .ck input { margin-top: 2px; accent-color: var(--ok); } .ck:has(input:checked) span { color: var(--ok); }
 .prog { height: 6px; border-radius: 3px; background: var(--sk); overflow: hidden; } .prog i { display: block; height: 100%; background: var(--ok); width: 0; transition: width .2s; }
 .muted { color: var(--ink3); font-size: 12.5px; }
 table.it { width: 100%; border-collapse: collapse; font-size: 12px; } .it th { text-align: left; font: 600 10px var(--fm); text-transform: uppercase; letter-spacing: .04em; color: var(--ink3); padding: 4px 6px; border-bottom: 1px solid var(--line); }
-.it td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; } .it td.m { font-family: var(--fm); white-space: nowrap; }
+.it td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; } .it td.m { font-family: var(--fm); white-space: normal; word-break: break-word; } table.it { table-layout: fixed; }
 .mkl { display: grid; gap: 4px; } .mkl button { display: flex; justify-content: space-between; gap: 8px; text-align: left; border: 1px solid var(--line); border-radius: 7px; background: var(--sf2); padding: 6px 10px; cursor: pointer; font-size: 13px; }
 .mkl button:hover { border-color: var(--or); }
 textarea { width: 100%; min-height: 70px; border: 1px solid var(--line2); border-radius: 8px; background: var(--sk); color: var(--ink); padding: 8px 10px; font: 400 13.5px var(--fb); resize: vertical; }
@@ -90,6 +90,20 @@ textarea { width: 100%; min-height: 70px; border: 1px solid var(--line2); border
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 90; background: var(--ink); color: var(--sf); padding: 10px 16px; border-radius: 10px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.35); display: none; max-width: 80vw; }
 .page .pc, .th canvas { filter: var(--pdf-filtro, none); }
 .simples { font-size: 13px; color: var(--warn); background: var(--warnbg); border: 1px solid color-mix(in srgb, var(--warn) 50%, transparent); border-radius: 8px; padding: 8px 12px; line-height: 1.4; } .simples b { color: inherit; }
+.rail { display: none; }
+.body.recolhido { grid-template-columns: 132px minmax(0, 1fr) 52px; } .body.recolhido.sem-th { grid-template-columns: minmax(0, 1fr) 52px; }
+.body.recolhido .side { display: none; } .body.recolhido .rail { display: flex; }
+.rail { flex-direction: column; align-items: center; gap: 14px; padding: 12px 0; background: var(--sf); border-left: 1px solid var(--line); cursor: pointer; overflow: hidden; }
+.rail button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line2); background: var(--sf2); color: var(--ink2); font: 600 16px var(--fb); cursor: pointer; }
+.ring { width: 40px; height: 40px; border-radius: 50%; position: relative; } .ring b { position: absolute; inset: 4px; border-radius: 50%; background: var(--sf); display: grid; place-items: center; font: 700 10.5px var(--fm); }
+.rail .vt { writing-mode: vertical-rl; font: 700 12px var(--fb); letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); }
+.rail .bd { font: 700 11px var(--fb); background: #d9362a; color: #fff; border-radius: 9px; padding: 2px 6px; } .rail .wn { width: 11px; height: 11px; border-radius: 50%; background: #e3ad48; box-shadow: 0 0 0 3px rgba(227,173,72,.25); } .rail .wn.bq { background: #ff6f63; box-shadow: 0 0 0 3px rgba(255,111,99,.25); }
+.sh { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .sh h3 { margin: 0; } .sh button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line2); background: var(--sf2); color: var(--ink2); cursor: pointer; font: 600 15px var(--fb); flex: none; }
+.acc { border: 1px solid var(--line); border-radius: 10px; background: var(--sf); min-width: 0; }
+.acc > .h { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 0; background: transparent; cursor: pointer; text-align: left; }
+.acc > .h b { font: 700 16px var(--fd); text-transform: uppercase; letter-spacing: .03em; flex: 1; min-width: 0; } .acc > .h em { font: 600 12px var(--fm); font-style: normal; color: var(--ink3); white-space: nowrap; } .acc > .h em.ok { color: var(--ok); }
+.acc > .h i { font-style: normal; color: var(--ink3); transition: transform .15s; } .acc.on > .h i { transform: rotate(90deg); }
+.acc > .c { padding: 0 14px 12px; display: grid; gap: 6px; min-width: 0; } .acc:not(.on) > .c { display: none; } .acc.on { border-color: color-mix(in srgb, var(--or) 55%, var(--line)); }
 .regua { position: fixed; left: 0; right: 0; height: 26px; z-index: 40; pointer-events: none; display: none; background: rgba(114,168,222,.14); border-top: 1.5px solid rgba(114,168,222,.85); border-bottom: 1.5px solid rgba(114,168,222,.85); }
 .cfg, .ctr { position: fixed; z-index: 70; background: var(--sf); border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.5); padding: 14px 16px; width: 360px; display: grid; gap: 2px; }
 .cfg h3, .ctr h3 { margin: 0; font: 700 18px var(--fd); text-transform: uppercase; } .cfg p { margin: 2px 0 8px; color: var(--ink3); font-size: 12px; }
@@ -100,7 +114,8 @@ textarea { width: 100%; min-height: 70px; border: 1px solid var(--line2); border
 .ctr label { display: grid; grid-template-columns: 70px 1fr 44px; gap: 8px; align-items: center; font-size: 13px; padding: 6px 0; } .ctr input[type=range] { width: 100%; accent-color: var(--or); } .ctr b { font: 600 12px var(--fm); text-align: right; }
 .carimbo { display: inline-flex; align-items: center; gap: 6px; border: 1px dashed var(--ok); color: var(--ok); border-radius: 6px; padding: 3px 8px; font: 500 11.5px var(--fm); white-space: nowrap; }
 @media (max-width: 1100px) { .body { grid-template-columns: minmax(0, 1fr) 320px; } .ths { display: none; } }
-@media (max-width: 820px) { .body, .body.sem-th { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .side { max-height: 42vh; border-left: 0; border-top: 1px solid var(--line); } .views.dupla { grid-template-columns: minmax(0, 1fr); } .lock { display: none; } }
+@media (max-width: 1100px) { .body.recolhido { grid-template-columns: minmax(0, 1fr) 52px; } }
+@media (max-width: 820px) { .body.recolhido .side { display: grid; } .body.recolhido .rail { display: none; } .body, .body.sem-th, .body.recolhido { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .side { max-height: 42vh; border-left: 0; border-top: 1px solid var(--line); } .views.dupla { grid-template-columns: minmax(0, 1fr); } .lock { display: none; } }
 </style>
 </head>
 <body>
@@ -121,6 +136,7 @@ textarea { width: 100%; min-height: 70px; border: 1px solid var(--line2); border
     <aside class="ths" id="ths" aria-label="Páginas"></aside>
     <section class="views" id="views"></section>
     <aside class="side" id="side"></aside>
+    <aside class="rail" id="rail" title="Abrir o painel (C)"></aside>
   </div>
 </div>
 <div class="regua" id="regua"></div>
@@ -131,7 +147,7 @@ textarea { width: 100%; min-height: 70px; border: 1px solid var(--line2); border
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const H = (() => { try { return window.parent && window.parent.CQ_ANA_HOST; } catch (e) { return null; } })();
-const A = { pdf: null, n: 0, tamPag: [], zoom: 1, tool: 'mao', cor: '#e5322d', marcas: {}, hist: [], mudou: false, info: null, views: [], dupla: false, thumbs: true, pgAtual: 1, soLer: true };
+const A = { ajuste: 'largura', pdf: null, n: 0, tamPag: [], zoom: 1, tool: 'mao', cor: '#e5322d', marcas: {}, hist: [], mudou: false, info: null, views: [], dupla: false, thumbs: true, pgAtual: 1, soLer: true };
 const CORES = [['#e5322d', 'Vermelho'], ['#1f6fd6', 'Azul'], ['#1d9a4e', 'Verde'], ['#111111', 'Preto']];
 const MARCA = 'rgba(255, 214, 0, .42)';
 let toastT = 0;
@@ -229,7 +245,7 @@ function toolsHTML() {
     ${CFG.marcar ? `<div class="grp">${t('marca', 'Marca-texto (M)', 'Marca-texto', ro)}${t('caneta', 'Caneta (P)', 'Caneta', ro)}${t('caixa', 'Retângulo (R) · cerca uma área', '', ro)}${t('seta', 'Seta (S)', '', ro)}${t('borracha', 'Borracha (E) · toque na marcação para apagar', '', ro)}</div>
     <div class="grp" title="Cor da caneta, do retângulo e da seta">${CORES.map(([c, n]) => `<button class="cor${A.cor === c ? ' on' : ''}" type="button" data-cor="${c}" title="${n}" style="background:${c}" ${ro ? 'disabled' : ''}></button>`).join('')}</div>
     <div class="grp"><button class="tb" type="button" data-x="undo" title="Desfazer (Ctrl+Z)" ${ro || !A.hist.length ? 'disabled' : ''}>${IC.desfazer}</button></div>` : ''}
-    <div class="grp"><button class="tb" type="button" data-x="zm" title="Diminuir (Ctrl −)">−</button><span class="zv" id="zv">${Math.round(A.zoom * 100)}%</span><button class="tb" type="button" data-x="zp" title="Aumentar (Ctrl +)">+</button>
+    <div class="grp"><button class="tb" type="button" data-x="zm" title="Diminuir (Ctrl −)">−</button><span class="zv" id="zv" title="100% = página na largura da tela">${zoomTxt()}</span><button class="tb" type="button" data-x="zp" title="Aumentar (Ctrl +)">+</button>
       <button class="tb" type="button" data-x="fw" title="Largura da tela">${IC.largura}</button><button class="tb" type="button" data-x="fp" title="Página inteira">${IC.pagina}</button><button class="tb" type="button" data-x="rot" title="Girar a página atual (só na tela)">${IC.girar}</button>${CFG.contraste ? `<button class="tb${A.filtro ? ' on' : ''}" type="button" data-x="ctr" title="Brilho e contraste (só na tela)">${IC.contraste}<span>Contraste</span></button>` : ''}</div>
     <div class="pg">Página <input id="pg-in" inputmode="numeric" value="${A.pgAtual}"> de <b>${A.n || '—'}</b></div>
     <span class="sp"></span>
@@ -247,15 +263,15 @@ function setTool(k) { if (!A.pdf) return; A.tool = k; toolsWire(); A.views.forEa
 function acao(x) {
   if (!A.pdf) { toast(A.modoDrive ? 'Ferramentas desligadas no modo simples (script do Drive antigo).' : 'Espere o Data Book abrir.'); return; }
   if (x === 'undo') return desfazer();
-  if (x === 'zm') return setZoom(A.zoom / 1.2);
-  if (x === 'zp') return setZoom(A.zoom * 1.2);
-  if (x === 'fw') return setZoom(ajusteLargura());
-  if (x === 'fp') return setZoom(ajustePagina());
+  if (x === 'zm') { A.ajuste = null; return setZoom(A.zoom / 1.2); }
+  if (x === 'zp') { A.ajuste = null; return setZoom(A.zoom * 1.2); }
+  if (x === 'fw') { A.ajuste = 'largura'; return setZoom(ajusteLargura()); }
+  if (x === 'fp') { A.ajuste = 'pagina'; return setZoom(ajustePagina()); }
   if (x === 'rot') { const p = A.pgAtual; A.rot[p] = ((A.rot[p] || 0) + 90) % 360; A.views.forEach((v) => v.refazer(p)); renderThumb(p); return; }
-  if (x === 'th') { A.thumbs = !A.thumbs; A.thumbsUser = !A.thumbs; $('body').classList.toggle('sem-th', !A.thumbs); toolsWire(); return; }
+  if (x === 'th') { A.thumbs = !A.thumbs; A.thumbsUser = !A.thumbs; $('body').classList.toggle('sem-th', !A.thumbs); toolsWire(); reajustar(true); return; }
   if (x === 'regua') { A.regua = !A.regua; if (!A.regua) $('regua').style.display = 'none'; toolsWire(); return; }
   if (x === 'ctr') return contrasteAbrir();
-  if (x === 'dupla') { A.dupla = !A.dupla; montarViews(); toolsWire(); return; }
+  if (x === 'dupla') { A.dupla = !A.dupla; montarViews(); toolsWire(); reajustar(true); return; }
 }
 
 /* ---------- marcações: coordenadas de 0 a 10000 na página (sem giro) ---------- */
@@ -355,7 +371,7 @@ function Viewer(lado) {
   V.paginaNoTopo = () => { const top = el.scrollTop + 40; let best = 1; for (const x of V.pages) { if (x.d.offsetTop <= top) best = x.p; else break; } return best; };
   V.ir = (p) => { const x = V.pages[p - 1]; if (x) el.scrollTo({ top: x.d.offsetTop - 12, behavior: 'smooth' }); };
   el.addEventListener('scroll', () => { if (V === A.views[0]) { const p = V.paginaNoTopo(); if (p !== A.pgAtual) { A.pgAtual = p; const pi = $('pg-in'); if (pi && document.activeElement !== pi) pi.value = p; marcaThumb(p); } } }, { passive: true });
-  el.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); setZoom(A.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), V, e); } }, { passive: false });
+  el.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); A.ajuste = null; setZoom(A.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1), V, e); } }, { passive: false });
   return V;
 }
 /* ponto do evento → coordenada 0..NQ na página sem giro */
@@ -420,13 +436,22 @@ function setZoom(z, V, e) {
   z = Math.max(0.3, Math.min(5, z)); if (Math.abs(z - A.zoom) < 0.001) return;
   const v = V || A.views[0], el = v.el, ox = e ? e.clientX - el.getBoundingClientRect().left : el.clientWidth / 2, oy = e ? e.clientY - el.getBoundingClientRect().top : el.clientHeight / 2;
   const fx = (el.scrollLeft + ox) / (el.scrollWidth || 1), fy = (el.scrollTop + oy) / (el.scrollHeight || 1);
-  A.zoom = z; const zv = $('zv'); if (zv) zv.textContent = Math.round(z * 100) + '%';
+  A.zoom = z; const zv = $('zv'); if (zv) zv.textContent = zoomTxt();
   A.views.forEach((x) => { x.pages.forEach((pg) => { const s = A.tamPag[pg.p - 1], r = (A.rot[pg.p] || 0) % 180 !== 0; pg.d.style.width = Math.round((r ? s.h : s.w) * z) + 'px'; pg.d.style.height = Math.round((r ? s.w : s.h) * z) + 'px'; pg.feito = 0; }); });
   el.scrollLeft = fx * el.scrollWidth - ox; el.scrollTop = fy * el.scrollHeight - oy;
   clearTimeout(A.zT); A.zT = setTimeout(() => A.views.forEach((x) => x.pages.forEach((pg) => { const b = pg.d.getBoundingClientRect(), r = x.el.getBoundingClientRect(); if (b.bottom > r.top - 600 && b.top < r.bottom + 600) x.render(pg.p); })), 120);
 }
-function ajusteLargura() { const v = A.views[0], s = A.tamPag[A.pgAtual - 1] || A.tamPag[0]; return (v.el.clientWidth - 40) / ((A.rot[A.pgAtual] || 0) % 180 ? s.h : s.w); }
+function ajusteLargura() { const v = A.views[0], s = A.tamPag[A.pgAtual - 1] || A.tamPag[0]; return (v.el.clientWidth - 44) / ((A.rot[A.pgAtual] || 0) % 180 ? s.h : s.w); }
 function ajustePagina() { const v = A.views[0], s = A.tamPag[A.pgAtual - 1] || A.tamPag[0], r = (A.rot[A.pgAtual] || 0) % 180; return Math.min((v.el.clientWidth - 40) / (r ? s.h : s.w), (v.el.clientHeight - 40) / (r ? s.w : s.h)); }
+/* v373: a página acompanha o tamanho da tela (largura ou página inteira); só rola para cima e para baixo */
+let reajT = 0;
+function reajustar(ja) {
+  clearTimeout(reajT);
+  reajT = setTimeout(() => { if (!A.pdf || !A.views.length || !A.ajuste) return; const z = A.ajuste === 'pagina' ? ajustePagina() : ajusteLargura(); if (Math.abs(z - A.zoom) > 0.004) setZoom(z); }, ja ? 30 : 140);
+}
+try { new ResizeObserver(() => reajustar()).observe(document.getElementById('views')); } catch (e) { window.addEventListener('resize', () => reajustar()); }
+/* v373: 100% = página na largura da tela (o padrão); acima disso é ampliação */
+function zoomTxt() { if (!A.pdf || !A.views.length) return '100%'; const b = ajusteLargura(); return Math.round((b > 0 ? A.zoom / b : 1) * 100) + '%'; }
 function irPara(p) { if (!A.pdf || !A.views.length) return; p = Math.max(1, Math.min(A.n, p)); A.pgAtual = p; A.views[0].ir(p); marcaThumb(p); }
 
 /* ---------- miniaturas ---------- */
@@ -447,29 +472,60 @@ function marcaThumb(p) { const T = $('ths'); T.querySelectorAll('.th.on').forEac
 function thumbBadge(p) { const b = $('ths').querySelector(`.th[data-p="${p}"]`); if (!b) return; let em = b.querySelector('em'); const n = marcasDe(p).length; if (!n) { if (em) em.remove(); return; } if (!em) { em = document.createElement('em'); b.appendChild(em); } em.textContent = n; }
 
 /* ---------- lateral: conferência, itens, marcações ---------- */
+/* v374: painel em sanfona (uma parte aberta por vez) e recolhível numa faixa fina */
+const PAINEL_KEY = 'cq-ana-painel';
 function ladoHTML() {
-  const I = A.info, ck = I.ck || [];
+  const I = A.info, ck = I.ck || [], ch = (I.chk || []);
+  const sec = (k, t, corpo) => `<div class="acc" data-acc="${k}"><button class="h" type="button" data-acch="${k}"><b>${esc(t)}</b><em id="acc-n-${k}"></em><i>▸</i></button><div class="c">${corpo}</div></div>`;
   return `${I.motivo ? `<div class="aviso"><b>Última devolução</b>${esc(I.motivo)}</div>` : ''}
-    <div class="card"><h3>Conferência</h3><div class="prog"><i id="ck-prog"></i></div><span class="muted" id="ck-txt"></span></div>
-    ${ck.map(([g, t, L]) => `<div class="card"><h3>${esc(t)}</h3>${L.map(([k, x]) => `<label class="ck"><input type="checkbox" data-ck="${k}" ${A.soLer ? 'disabled' : ''} ${(I.chk || []).includes(k) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div>`).join('')}
-    <div class="card"><h3>Marcações</h3><div class="mkl" id="mkl"></div><span class="muted">Marca-texto e caneta ficam guardados no pedido: quem montou o Data Book vê as marcações quando o pedido volta.</span></div>
-    <div class="card"><h3>Itens do certificado</h3><div id="itens"><span class="muted">Carregando…</span></div></div>
-    <div class="card"><h3>Observações</h3><textarea id="obs" placeholder="O que encontrou na análise (entra no motivo se devolver)" ${A.soLer ? 'disabled' : ''}>${esc(I.obs || '')}</textarea></div>`;
+    <div class="sh"><h3>Conferência</h3><button type="button" id="b-rec" title="Recolher o painel (C)" aria-label="Recolher o painel">»</button></div>
+    <div class="card"><div class="prog"><i id="ck-prog"></i></div><span class="muted" id="ck-txt"></span></div>
+    ${ck.map(([g, t, L]) => sec(g, t, L.map(([k, x]) => `<label class="ck"><input type="checkbox" data-ck="${k}" data-g="${g}" ${A.soLer ? 'disabled' : ''} ${ch.includes(k) ? 'checked' : ''}><span>${esc(x)}</span></label>`).join(''))).join('')}
+    ${sec('mk', 'Marcações', '<div class="mkl" id="mkl"></div><span class="muted">Marca-texto e caneta ficam guardados no pedido: quem montou o Data Book vê as marcações quando o pedido volta.</span>')}
+    ${sec('it', 'Itens do certificado', '<div id="itens"><span class="muted">Carregando…</span></div>')}
+    ${sec('ob', 'Observações', `<textarea id="obs" placeholder="O que encontrou na análise (entra no motivo se devolver)" ${A.soLer ? 'disabled' : ''}>${esc(I.obs || '')}</textarea>`)}`;
+}
+function accAbrir(k) { document.querySelectorAll('.acc').forEach((a) => a.classList.toggle('on', a.dataset.acc === k && !a.classList.contains('on'))); }
+function accLigar() {
+  document.querySelectorAll('[data-acch]').forEach((b) => { b.onclick = () => accAbrir(b.dataset.acch); });
+  const prim = (A.info.ck || []).find(([g]) => [...document.querySelectorAll(`[data-g="${g}"]`)].some((i) => !i.checked));
+  accAbrir(prim ? prim[0] : 'mk');
+  document.querySelectorAll('[data-ck]').forEach((i) => i.addEventListener('change', () => {   /* etapa completa: fecha e abre a próxima que falta */
+    const g = i.dataset.g, L = [...document.querySelectorAll(`[data-g="${g}"]`)];
+    if (i.checked && L.every((x) => x.checked)) { const prox = (A.info.ck || []).find(([g2]) => [...document.querySelectorAll(`[data-g="${g2}"]`)].some((x) => !x.checked)); accAbrir(prox ? prox[0] : 'ob'); }
+  }));
+  const ob = $('obs'); if (ob) { const n = () => { const e = $('acc-n-ob'); if (e) e.textContent = ob.value.trim() ? 'escrito' : 'vazio'; }; ob.addEventListener('input', n); n(); }
+  const br = $('b-rec'); if (br) br.onclick = () => painel(false);
+  $('rail').onclick = () => painel(true);
+}
+function painel(aberto) {
+  $('body').classList.toggle('recolhido', !aberto);
+  try { localStorage.setItem(PAINEL_KEY, aberto ? 'aberto' : 'recolhido'); } catch (e) { /* vale só agora */ }
+  railAtualiza(); if (typeof reajustar === 'function') reajustar(true);
+}
+function railAtualiza() {
+  const R = $('rail'); if (!R) return;
+  const L = [...document.querySelectorAll('[data-ck]')], n = L.filter((i) => i.checked).length, pc = L.length ? n / L.length * 100 : 0, mk = qtdMarcas(), I = A.info || {};
+  R.innerHTML = `<button type="button" title="Abrir o painel (C)" aria-label="Abrir o painel">«</button><div class="ring" title="Conferência: ${n} de ${L.length}" style="background:conic-gradient(var(--ok) 0 ${pc}%, var(--sk) ${pc}% 100%)"><b>${n}/${L.length}</b></div>${I.aviso ? `<span class="wn${I.bloq ? ' bq' : ''}" title="${esc(I.bloq ? 'Não dá para liberar ainda' : 'Atenção')}"></span>` : ''}${mk ? `<span class="bd" title="Marcações">${mk}</span>` : ''}<span class="vt">Conferência</span>`;
 }
 function ladoCk() {
   const L = [...document.querySelectorAll('[data-ck]')], n = L.filter((i) => i.checked).length;
   $('ck-prog').style.width = (L.length ? n / L.length * 100 : 0) + '%';
   $('ck-txt').textContent = `${n} de ${L.length} pontos conferidos` + (n === L.length && L.length ? ' · pode liberar' : '');
   $('b-ok').disabled = A.soLer || n !== L.length || !!(A.info && A.info.bloq);
+  (A.info.ck || []).forEach(([g]) => { const G = L.filter((i) => i.dataset.g === g), k = G.filter((i) => i.checked).length, e = $('acc-n-' + g); if (e) { e.textContent = `${k}/${G.length}${k === G.length ? ' ✓' : ''}`; e.className = k === G.length ? 'ok' : ''; } });
+  railAtualiza();
 }
 function ladoMarcas() {
   const el = $('mkl'); if (!el) return; const P = pagsComMarca();
+  { const e = $('acc-n-mk'); if (e) e.textContent = P.length ? `${qtdMarcas()} · ${P.length === 1 ? 'página' : 'páginas'} ${P.slice(0, 4).join(', ')}${P.length > 4 ? '…' : ''}` : 'nenhuma'; } railAtualiza();
   el.innerHTML = P.length ? P.map((p) => `<button type="button" data-p="${p}"><span>Página ${p}</span><b>${marcasDe(p).length}</b></button>`).join('') : '<span class="muted">Nenhuma marcação ainda.</span>';
   el.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => irPara(+b.dataset.p); });
 }
 async function ladoItens() {
   const el = $('itens'); let R = null; try { R = H && H.itens ? await H.itens() : null; } catch (e) { R = null; }
-  if (!R || !R.it || !R.it.length) { el.innerHTML = '<span class="muted">Os itens do certificado não estão guardados na Central (certificado feito fora ou antes da revisão congelada). Confira pelo PDF.</span>'; return; }
+  if (!R || !R.it || !R.it.length) { { const e = $('acc-n-it'); if (e) e.textContent = 'confira pelo PDF'; } el.innerHTML = '<span class="muted">Os itens do certificado não estão guardados na Central (certificado feito fora ou antes da revisão congelada). Confira pelo PDF.</span>'; return; }
+  { const e = $('acc-n-it'); if (e) e.textContent = `${R.it.length} ${R.it.length === 1 ? 'item' : 'itens'}`; }
   const cols = [['n', 'Item'], ['qtd', 'Qtd.'], ['desc', 'Descrição'], ['espec', 'Espec.'], ['mat', 'Material'], ['cor', 'Corrida']].filter(([k]) => R.it.some((x) => x[k]));
   el.innerHTML = `<table class="it"><thead><tr>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${R.it.map((x) => `<tr>${cols.map(([k]) => `<td class="${k === 'desc' ? '' : 'm'}">${esc(x[k] || '')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
@@ -513,7 +569,8 @@ async function iniciar() {
   $('t-sub').innerHTML = `<span class="nf">NF ${esc(I.nf || '—')}</span>${esc(I.cli || '')}${I.por ? ' · montado por ' + esc(I.por) : ''}${I.pags ? ' · ' + I.pags + ' páginas' : ''}`;
   if (I.marcas) { try { A.marcas = (JSON.parse(I.marcas) || {}).p || {}; } catch (e) { A.marcas = {}; } }
   if (I.ana) { $('b-dev').hidden = false; $('b-ok').hidden = false; } else if (I.carimbo) { const l = $('lock'); l.hidden = false; l.className = 'carimbo'; l.textContent = I.carimbo; } else if (I.lock) { const l = $('lock'); l.hidden = false; l.textContent = '🔒 ' + I.lock; }
-  $('side').innerHTML = (I.aviso ? `<div class="card avs${I.bloq ? ' bq' : ''}"><h3>${I.bloq ? '⛔ Não dá para liberar ainda' : '⚠ Atenção'}</h3><p>${esc(I.aviso)}</p></div>` : '') + ladoHTML(); ladoCk(); ladoMarcas(); ladoItens();
+  $('side').innerHTML = (I.aviso ? `<div class="card avs${I.bloq ? ' bq' : ''}"><h3>${I.bloq ? '⛔ Não dá para liberar ainda' : '⚠ Atenção'}</h3><p>${esc(I.aviso)}</p></div>` : '') + ladoHTML(); ladoCk(); ladoMarcas(); ladoItens(); accLigar();
+  { let p = 'aberto'; try { p = localStorage.getItem(PAINEL_KEY) || 'aberto'; } catch (e) { /* padrão */ } if (p === 'recolhido') $('body').classList.add('recolhido'); railAtualiza(); }
   document.querySelectorAll('[data-ck]').forEach((i) => { i.onchange = () => { ladoCk(); if (H.salvarCk) H.salvarCk([...document.querySelectorAll('[data-ck]:checked')].map((x) => x.dataset.ck)); }; });
   $('b-ok').onclick = aprovar; $('b-dev').onclick = devolver; $('b-x').onclick = () => fechar();
   if (A.soLer) A.tool = 'mao';
@@ -545,14 +602,15 @@ document.addEventListener('keydown', (e) => {
   if (document.querySelector('.dlg')) return;
   if (e.key === 'Escape') { fechar(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); desfazer(); return; }
-  if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=')) { e.preventDefault(); setZoom(A.zoom * 1.2); return; }
-  if ((e.ctrlKey || e.metaKey) && e.key === '-') { e.preventDefault(); setZoom(A.zoom / 1.2); return; }
+  if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=')) { e.preventDefault(); A.ajuste = null; setZoom(A.zoom * 1.2); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key === '-') { e.preventDefault(); A.ajuste = null; setZoom(A.zoom / 1.2); return; }
+  if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey) { painel($('body').classList.contains('recolhido')); return; }
   if (e.key.toLowerCase() === 'g' && CFG.regua && !e.ctrlKey && !e.metaKey) { acao('regua'); return; }
   const k = { h: 'mao', l: 'lupa', m: 'marca', p: 'caneta', r: 'caixa', s: 'seta', e: 'borracha' }[e.key.toLowerCase()];
   if (k && !e.ctrlKey && !e.metaKey && (!A.soLer || k === 'mao' || k === 'lupa') && (k !== 'lupa' || CFG.lupa) && (['mao', 'lupa'].includes(k) || CFG.marcar)) setTool(k);
   if (e.key === 'PageDown') { e.preventDefault(); irPara(A.pgAtual + 1); } if (e.key === 'PageUp') { e.preventDefault(); irPara(A.pgAtual - 1); }
 });
-window.__ana = { A, setZoom, setTool, addMarca, marcasJSON, CFG, cfgAplicar, acao };
+window.__ana = { painel, A, setZoom, setTool, addMarca, marcasJSON, CFG, cfgAplicar, acao };
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();   /* v371: o pdf.js embutido fica depois deste script: espera a página inteira (com o PDF em cache abria antes e dava "pdf.js não incluído") */
 </script>
 <script type="text/plain" id="lib-pdfjs-worker">
