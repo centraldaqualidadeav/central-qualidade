@@ -55,8 +55,8 @@ button { font: inherit; color: inherit; }
 .vw { position: relative; overflow-y: auto; overflow-x: hidden; min-height: 0; min-width: 0; padding: 18px; }
 .vw .vh { position: sticky; top: -18px; z-index: 5; margin: -18px -18px 10px; padding: 6px 10px; background: color-mix(in srgb, var(--sf) 92%, transparent); font: 600 12px var(--fb); color: var(--ink2); display: none; }
 .views.dupla .vw .vh { display: block; }
-.pages { display: grid; gap: 16px; justify-content: center; }
-.page { position: relative; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.pages { display: grid; gap: 16px; justify-content: safe center; }
+.page { justify-self: center; position: relative; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
 .page canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .page .mk { touch-action: none; }
 .page .num { position: absolute; left: -2px; top: -16px; font: 600 11px var(--fm); color: #fff; opacity: .8; }
@@ -267,7 +267,7 @@ function acao(x) {
   if (x === 'zp') { A.ajuste = null; return setZoom(A.zoom * 1.2); }
   if (x === 'fw') { A.ajuste = 'largura'; return setZoom(ajusteLargura()); }
   if (x === 'fp') { A.ajuste = 'pagina'; return setZoom(ajustePagina()); }
-  if (x === 'rot') { const p = A.pgAtual; A.rot[p] = ((A.rot[p] || 0) + 90) % 360; A.views.forEach((v) => v.refazer(p)); renderThumb(p); return; }
+  if (x === 'rot') { const p = A.pgAtual; A.rot[p] = ((A.rot[p] || 0) + 90) % 360; A.views.forEach((v) => v.pages.forEach((pg) => v.refazer(pg.p))); renderThumb(p); reajustar(true); return; }
   if (x === 'th') { A.thumbs = !A.thumbs; A.thumbsUser = !A.thumbs; $('body').classList.toggle('sem-th', !A.thumbs); toolsWire(); reajustar(true); return; }
   if (x === 'regua') { A.regua = !A.regua; if (!A.regua) $('regua').style.display = 'none'; toolsWire(); return; }
   if (x === 'ctr') return contrasteAbrir();
@@ -328,7 +328,8 @@ function Viewer(lado) {
   const el = document.createElement('div'); el.className = 'vw'; el.dataset.tool = A.tool; el.tabIndex = 0;
   el.innerHTML = `<div class="vh">${lado === 2 ? 'Comparar · role até a página que quer ver' : 'Data Book'}</div><div class="pages"></div>`;
   const pagesEl = el.querySelector('.pages'), V = { el, pages: [], obs: null };
-  const tamTela = (p) => { const t = A.tamPag[p - 1], r = (A.rot[p] || 0) % 180 !== 0; return { w: Math.round((r ? t.h : t.w) * A.zoom), h: Math.round((r ? t.w : t.h) * A.zoom) }; };
+  try { new ResizeObserver(() => reajustar()).observe(el); } catch (e) { /* janela resolve */ }
+  const tamTela = (p) => { const t = A.tamPag[p - 1], r = (A.rot[p] || 0) % 180 !== 0, f = A.zoom * fator(p); return { w: Math.round((r ? t.h : t.w) * f), h: Math.round((r ? t.w : t.h) * f) }; };
   V.montar = () => {
     pagesEl.innerHTML = ''; V.pages = [];
     for (let p = 1; p <= A.n; p++) {
@@ -344,10 +345,10 @@ function Viewer(lado) {
   };
   V.refazer = (p) => { const x = V.pages[p - 1]; if (!x) return; const s = tamTela(p); x.d.style.width = s.w + 'px'; x.d.style.height = s.h + 'px'; x.feito = 0; V.render(p); };
   V.render = async (p) => {
-    const x = V.pages[p - 1]; if (!x || x.feito === A.zoom + ':' + (A.rot[p] || 0)) return;
-    const chave = A.zoom + ':' + (A.rot[p] || 0); x.feito = chave;
+    const x = V.pages[p - 1]; if (!x || x.feito === A.zoom * fator(p) + ':' + (A.rot[p] || 0)) return;
+    const chave = A.zoom * fator(p) + ':' + (A.rot[p] || 0); x.feito = chave;
     const pg = await A.pdf.getPage(p), dpr = Math.min(window.devicePixelRatio || 1, 2), s = tamTela(p);
-    const vp = pg.getViewport({ scale: A.zoom * dpr, rotation: ((pg.rotate || 0) + (A.rot[p] || 0)) % 360 });
+    const vp = pg.getViewport({ scale: A.zoom * fator(p) * dpr, rotation: ((pg.rotate || 0) + (A.rot[p] || 0)) % 360 });
     const cv = document.createElement('canvas'); cv.className = 'pc'; cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
     try { await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; } catch (e) { x.feito = 0; return; }
     if (x.feito !== chave) return;
@@ -437,17 +438,24 @@ function setZoom(z, V, e) {
   const v = V || A.views[0], el = v.el, ox = e ? e.clientX - el.getBoundingClientRect().left : el.clientWidth / 2, oy = e ? e.clientY - el.getBoundingClientRect().top : el.clientHeight / 2;
   const fx = (el.scrollLeft + ox) / (el.scrollWidth || 1), fy = (el.scrollTop + oy) / (el.scrollHeight || 1);
   A.zoom = z; const zv = $('zv'); if (zv) zv.textContent = zoomTxt();
-  A.views.forEach((x) => { x.pages.forEach((pg) => { const s = A.tamPag[pg.p - 1], r = (A.rot[pg.p] || 0) % 180 !== 0; pg.d.style.width = Math.round((r ? s.h : s.w) * z) + 'px'; pg.d.style.height = Math.round((r ? s.w : s.h) * z) + 'px'; pg.feito = 0; }); });
+  A.views.forEach((x) => { x.pages.forEach((pg) => { const s = A.tamPag[pg.p - 1], r = (A.rot[pg.p] || 0) % 180 !== 0, f = z * fator(pg.p); pg.d.style.width = Math.round((r ? s.h : s.w) * f) + 'px'; pg.d.style.height = Math.round((r ? s.w : s.h) * f) + 'px'; pg.feito = 0; }); });
   el.scrollLeft = fx * el.scrollWidth - ox; el.scrollTop = fy * el.scrollHeight - oy;
+  alinhar();
   clearTimeout(A.zT); A.zT = setTimeout(() => A.views.forEach((x) => x.pages.forEach((pg) => { const b = pg.d.getBoundingClientRect(), r = x.el.getBoundingClientRect(); if (b.bottom > r.top - 600 && b.top < r.bottom + 600) x.render(pg.p); })), 120);
 }
-function ajusteLargura() { const v = A.views[0], s = A.tamPag[A.pgAtual - 1] || A.tamPag[0]; return (v.el.clientWidth - 44) / ((A.rot[A.pgAtual] || 0) % 180 ? s.h : s.w); }
-function ajustePagina() { const v = A.views[0], s = A.tamPag[A.pgAtual - 1] || A.tamPag[0], r = (A.rot[A.pgAtual] || 0) % 180; return Math.min((v.el.clientWidth - 40) / (r ? s.h : s.w), (v.el.clientHeight - 40) / (r ? s.w : s.h)); }
+/* v375: "largura" = a página mais larga do Data Book cabe inteira (nenhuma fica cortada) */
+function larguraMax() { let w = 1; A.tamPag.forEach((t, i) => { const r = (A.rot[i + 1] || 0) % 180; w = Math.max(w, r ? t.h : t.w); }); return w; }
+/* cada página aparece na mesma largura (retrato e paisagem): sem faixa vazia ao lado das páginas em pé */
+function fator(p) { const t = A.tamPag[p - 1]; if (!t) return 1; const r = (A.rot[p] || 0) % 180; return larguraMax() / (r ? t.h : t.w); }
+function ajusteLargura() { const v = A.views[0]; return (v.el.clientWidth - 44) / larguraMax(); }
+/* sem rolagem lateral: quando a página cabe, ela fica sempre encostada no começo (não sobra faixa vazia nem corta o lado esquerdo) */
+function alinhar() { A.views.forEach((v) => { if (A.ajuste || v.el.scrollWidth <= v.el.clientWidth + 2) v.el.scrollLeft = 0; }); }
+function ajustePagina() { const v = A.views[0], p = A.tamPag[A.pgAtual - 1] ? A.pgAtual : 1, s = A.tamPag[p - 1], r = (A.rot[p] || 0) % 180; return Math.min((v.el.clientWidth - 40) / larguraMax(), (v.el.clientHeight - 40) / ((r ? s.w : s.h) * fator(p))); }
 /* v373: a página acompanha o tamanho da tela (largura ou página inteira); só rola para cima e para baixo */
 let reajT = 0;
 function reajustar(ja) {
   clearTimeout(reajT);
-  reajT = setTimeout(() => { if (!A.pdf || !A.views.length || !A.ajuste) return; const z = A.ajuste === 'pagina' ? ajustePagina() : ajusteLargura(); if (Math.abs(z - A.zoom) > 0.004) setZoom(z); }, ja ? 30 : 140);
+  reajT = setTimeout(() => { if (!A.pdf || !A.views.length) return; if (A.ajuste) { const z = A.ajuste === 'pagina' ? ajustePagina() : ajusteLargura(); if (Math.abs(z - A.zoom) > 0.004) setZoom(z); } alinhar(); }, ja ? 30 : 140);
 }
 try { new ResizeObserver(() => reajustar()).observe(document.getElementById('views')); } catch (e) { window.addEventListener('resize', () => reajustar()); }
 /* v373: 100% = página na largura da tela (o padrão); acima disso é ampliação */
