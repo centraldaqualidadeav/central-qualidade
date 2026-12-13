@@ -347,7 +347,7 @@ function Viewer(lado) {
   V.render = async (p) => {
     const x = V.pages[p - 1]; if (!x || x.feito === A.zoom * fator(p) + ':' + (A.rot[p] || 0)) return;
     const chave = A.zoom * fator(p) + ':' + (A.rot[p] || 0); x.feito = chave;
-    const pg = await A.pdf.getPage(p), dpr = Math.min(window.devicePixelRatio || 1, 2), s = tamTela(p);
+    const pg = await A.pdf.getPage(p), dpr = DPR_PDF(), s = tamTela(p);
     const vp = pg.getViewport({ scale: A.zoom * fator(p) * dpr, rotation: ((pg.rotate || 0) + (A.rot[p] || 0)) % 360 });
     const cv = document.createElement('canvas'); cv.className = 'pc'; cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
     try { await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; } catch (e) { x.feito = 0; return; }
@@ -414,6 +414,8 @@ function ligarDesenho(V, d, p) {
   mk.addEventListener('pointerup', fim); mk.addEventListener('pointercancel', fim);
   mk.addEventListener('pointerleave', () => { if (A.tool === 'lupa') $('lupa').style.display = 'none'; });
 }
+/* v377: a página é desenhada com mais pixels que a tela (texto pequeno de nota e certificado fica nítido) */
+const DPR_PDF = () => Math.min(3, Math.max(2, (window.devicePixelRatio || 1) * 1.5));
 /* lupa: amplia 2,5× o pedaço da página debaixo do mouse */
 function lupa(e, d) {
   const L = $('lupa'), pc = d.querySelector('.pc'), mk = d.querySelector('.mk'); if (!pc || !pc.width) return;
@@ -424,6 +426,26 @@ function lupa(e, d) {
   cx.drawImage(pc, fx * pc.width - sw / 2, fy * pc.height - sh / 2, sw, sh, 0, 0, cv.width, cv.height);
   if (mk && mk.width) { const mw = css * (mk.width / b.width), mh = css * (mk.height / b.height); cx.drawImage(mk, fx * mk.width - mw / 2, fy * mk.height - mh / 2, mw, mh, 0, 0, cv.width, cv.height); }
   L.style.display = 'block'; L.style.left = (e.clientX - 130) + 'px'; L.style.top = (e.clientY - 130) + 'px';
+  lupaNitida(+d.dataset.p, fx, fy, z, cv, mk, css);
+}
+/* v377: logo depois do movimento, o pedaço da lupa é desenhado de novo direto do PDF, na escala da lupa (fica nítido) */
+let lupaT = 0, lupaTask = null, lupaN = 0;
+function lupaNitida(p, fx, fy, z, cv, mk, css) {
+  clearTimeout(lupaT); const n = ++lupaN;
+  lupaT = setTimeout(async () => {
+    try {
+      if (lupaTask) { try { lupaTask.cancel(); } catch (e) { /* já acabou */ } lupaTask = null; }
+      const pg = await A.pdf.getPage(p); if (n !== lupaN) return;
+      const k = cv.width / 260, S = A.zoom * fator(p) * z * k, vp = pg.getViewport({ scale: S, rotation: ((pg.rotate || 0) + (A.rot[p] || 0)) % 360 });
+      const off = document.createElement('canvas'); off.width = cv.width; off.height = cv.height;
+      const ox = fx * vp.width - cv.width / 2, oy = fy * vp.height - cv.height / 2, ctx = off.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, off.width, off.height);
+      lupaTask = pg.render({ canvasContext: ctx, viewport: vp, transform: [1, 0, 0, 1, -ox, -oy] });
+      await lupaTask.promise; lupaTask = null; if (n !== lupaN || $('lupa').style.display !== 'block') return;
+      const cx = cv.getContext('2d'); cx.drawImage(off, 0, 0); A.lupaOk = (A.lupaOk || 0) + 1;
+      if (mk && mk.width) { const b = mk.getBoundingClientRect(), mw = css * (mk.width / b.width), mh = css * (mk.height / b.height); cx.drawImage(mk, fx * mk.width - mw / 2, fy * mk.height - mh / 2, mw, mh, 0, 0, cv.width, cv.height); }
+    } catch (e) { /* cancelada por um movimento novo */ }
+  }, 70);
 }
 function montarViews() {
   if (!A.pdf) return;
