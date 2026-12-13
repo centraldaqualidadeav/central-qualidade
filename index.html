@@ -7231,7 +7231,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 371; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 372; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -16490,7 +16490,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
           <p class="use" style="margin:0">Aparece no menu, na tela de entrada e no cabeçalho dos relatórios diário e mensal. PNG, JPG ou SVG — a Central reduz o tamanho automaticamente. Vale na hora para toda a equipe.</p>
           <div class="cfg-logo"><div class="lp">${DB.logo ? `<img src="${DB.logo}" alt="Logo atual">` : '<span class="muted">sem logo</span>'}</div>${roA ? '' : `<input type="file" id="logo-file" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden><button class="btn small" type="button" id="logo-up">${DB.logo ? 'Trocar logo' : 'Enviar logo'}</button>${DB.logo ? '<button class="btn small ghost" type="button" id="logo-del">Remover logo</button>' : ''}`}</div>
         </div>
-        ${visMod('INS') ? `<div class="fsec"><h3>Certificados de calibração no Google Drive</h3><div class="cfgitem" data-cfg="DRIVE"><span class="use">Endereço do script da conta da Central (termina em /exec). Com ele, a ficha do instrumento ganha o botão “Enviar certificado”.</span><input class="inp" id="cfg-driveurl" value="${esc((DB.cfg && DB.cfg.driveUrl) || '')}" placeholder="https://script.google.com/macros/s/…/exec" ${roA ? 'disabled' : ''}></div></div>` : ''}
+        ${visMod('INS') ? `<div class="fsec"><h3>Certificados de calibração no Google Drive</h3><div class="cfgitem" data-cfg="DRIVE"><span class="use">Endereço do script da conta da Central (termina em /exec). Com ele, a ficha do instrumento ganha o botão “Enviar certificado”.</span><input class="inp" id="cfg-driveurl" value="${esc((DB.cfg && DB.cfg.driveUrl) || '')}" placeholder="https://script.google.com/macros/s/…/exec" ${roA ? 'disabled' : ''}><div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><button class="btn small" type="button" id="cfg-drvtest">Conferir a versão do script</button><span id="cfg-drvv" class="muted" style="font-size:12.5px"></span></div></div></div>` : ''}
       </div></div></section>`)}
       ${sec('modelos', msgCfgHTML(!roA))}
       ${sec('aparelho', apHTML())}
@@ -30934,6 +30934,16 @@ ${trGuil(W, H, M, B)}
   $$('#nav a').forEach((a) => { if (a.dataset.v === navOf(S.view)) a.setAttribute('aria-current', 'page'); });
   setInterval(() => { if (S.model && E.todaySerial() !== S.today) scheduleRebuild(); else refreshBanner(); }, 60000);
   boot();
+  /* v372: conferir a versão do script do Drive (o Data Book precisa do v370) */
+  document.addEventListener('click', async (ev) => {
+    const b = ev.target && ev.target.closest && ev.target.closest('#cfg-drvtest'); if (!b) return;
+    const out = $('#cfg-drvv'), url = (($('#cfg-driveurl') || {}).value || DRIVE_URL()).trim(); if (!out) return;
+    if (!url) { out.textContent = 'Sem endereço do script.'; return; }
+    out.textContent = 'Conferindo…';
+    try { const r = await fetch(url, { method: 'GET' }); const j = await r.json(); const v = Number(j && j.v) || 0;
+      out.innerHTML = v >= 370 ? `<b style="color:var(--ok)">✓ Script v${v}: tudo certo para o Data Book (envio sem limite, análise com ferramentas).</b>` : `<b style="color:var(--crit)">Script ${v ? 'v' + v : 'antigo (sem número)'}: precisa do v370.</b> Cole o script v370 e publique uma "Nova versão" (Implantar › Gerenciar implantações › lápis).`;
+    } catch (e) { out.textContent = 'Não consegui falar com o script: confira o endereço e se a implantação está para "Qualquer pessoa".'; }
+  });
   window.__CQ = { S, DB, go, openRecord, lotSt, RI, rnzSugere, T: { pubUrl, newToken, qrSvg, bdParte: (d, b, n) => bdParte(d, b, n), bdLista: () => bdLista(), cqCards: () => cqCards(), CQF, cqWsAcao: (k, v) => cqWsAcao(k, v), cqProd: (c) => cqProd(c), entDrawer, nfeFornCnpj, entPorCnpj, entPorRaiz, cqAbrirTeste: (k) => cqAbrir(cqFind(k)), abaEstado: () => abaEstado(), nomeArq, relEn, rcEn, avFind, normLotes, avIdFmt, caseVal, nomeProprio, listNorm, cqPlano, iqCalc, fornSit, cqConcluir, cqResumoDoc, cqApp, cqFind, lotCertAviso, numMax, insImpPend, nextRnc, nextRncc, createRecord, updateRecord, deleteRecord, addDecisions, addInsEvent, FT, docMatch, docList, entResolve, entPropagate, saveEnt, pesPropagate, corrGet, corrId, rncFotos, findRec, related, destDialog, cfgSeed } };
 })();
 

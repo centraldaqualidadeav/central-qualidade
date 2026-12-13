@@ -89,6 +89,7 @@ textarea { width: 100%; min-height: 70px; border: 1px solid var(--line2); border
 .dlg h2 { margin: 0; font: 700 22px var(--fd); text-transform: uppercase; } .dlg .rod { display: flex; justify-content: flex-end; gap: 8px; }
 .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 90; background: var(--ink); color: var(--sf); padding: 10px 16px; border-radius: 10px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.35); display: none; max-width: 80vw; }
 .page .pc, .th canvas { filter: var(--pdf-filtro, none); }
+.simples { font-size: 13px; color: var(--warn); background: var(--warnbg); border: 1px solid color-mix(in srgb, var(--warn) 50%, transparent); border-radius: 8px; padding: 8px 12px; line-height: 1.4; } .simples b { color: inherit; }
 .regua { position: fixed; left: 0; right: 0; height: 26px; z-index: 40; pointer-events: none; display: none; background: rgba(114,168,222,.14); border-top: 1.5px solid rgba(114,168,222,.85); border-bottom: 1.5px solid rgba(114,168,222,.85); }
 .cfg, .ctr { position: fixed; z-index: 70; background: var(--sf); border: 1px solid var(--line2); border-radius: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.5); padding: 14px 16px; width: 360px; display: grid; gap: 2px; }
 .cfg h3, .ctr h3 { margin: 0; font: 700 18px var(--fd); text-transform: uppercase; } .cfg p { margin: 2px 0 8px; color: var(--ink3); font-size: 12px; }
@@ -221,6 +222,7 @@ function contrasteAbrir() {
 
 /* ---------- barra de ferramentas ---------- */
 function toolsHTML() {
+  if (A.modoDrive) return `<div class="simples">⚠ <b>Modo simples:</b> o script do Google Drive desta Central é antigo, então aqui só dá para ver o PDF pelo visualizador do Google (sem marca-texto, caneta, lupa, régua, miniaturas e comparar). Para ligar as ferramentas, um administrador precisa colar o script do Drive <b>v370</b> e publicar uma "Nova versão".</div>`;
   const t = (k, tit, txt, dis) => `<button class="tb${A.tool === k ? ' on' : ''}" type="button" data-tool="${k}" title="${tit}" ${dis ? 'disabled' : ''}>${IC[k]}${txt ? `<span>${txt}</span>` : ''}</button>`;
   const ro = A.soLer;
   return `<div class="grp">${t('mao', 'Mover (H) · arraste para andar pela página', 'Mover')}${CFG.lupa ? t('lupa', 'Lupa (L) · passe o mouse para ampliar', 'Lupa') : ''}${CFG.regua ? `<button class="tb${A.regua ? ' on' : ''}" type="button" data-x="regua" title="Régua de leitura (G) · faixa que acompanha a linha">${IC.regua}<span>Régua</span></button>` : ''}</div>
@@ -238,11 +240,12 @@ function toolsWire() {
   T.querySelectorAll('[data-tool]').forEach((b) => { b.onclick = () => setTool(b.dataset.tool); });
   T.querySelectorAll('[data-cor]').forEach((b) => { b.onclick = () => { A.cor = b.dataset.cor; if (['mao', 'lupa', 'borracha', 'marca'].includes(A.tool)) A.tool = 'caneta'; toolsWire(); A.views.forEach((v) => { v.el.dataset.tool = A.tool; }); }; });
   T.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => acao(b.dataset.x); });
-  const pi = $('pg-in'); pi.onchange = () => irPara(parseInt(pi.value, 10) || 1);
+  const pi = $('pg-in'); if (pi) pi.onchange = () => irPara(parseInt(pi.value, 10) || 1);
   const bc = $('b-cfg'); if (bc && !bc.onclick) bc.onclick = cfgAbrir;
 }
-function setTool(k) { A.tool = k; toolsWire(); A.views.forEach((v) => { v.el.dataset.tool = k; }); if (k !== 'lupa') $('lupa').style.display = 'none'; }
+function setTool(k) { if (!A.pdf) return; A.tool = k; toolsWire(); A.views.forEach((v) => { v.el.dataset.tool = k; }); if (k !== 'lupa') $('lupa').style.display = 'none'; }
 function acao(x) {
+  if (!A.pdf) { toast(A.modoDrive ? 'Ferramentas desligadas no modo simples (script do Drive antigo).' : 'Espere o Data Book abrir.'); return; }
   if (x === 'undo') return desfazer();
   if (x === 'zm') return setZoom(A.zoom / 1.2);
   if (x === 'zp') return setZoom(A.zoom * 1.2);
@@ -406,12 +409,14 @@ function lupa(e, d) {
   L.style.display = 'block'; L.style.left = (e.clientX - 130) + 'px'; L.style.top = (e.clientY - 130) + 'px';
 }
 function montarViews() {
+  if (!A.pdf) return;
   const box = $('views'); box.innerHTML = ''; box.classList.toggle('dupla', A.dupla);
   A.views = [Viewer(1)].concat(A.dupla ? [Viewer(2)] : []);
   A.views.forEach((v) => { box.appendChild(v.el); v.montar(); });
   if (A.views[0]) setTimeout(() => A.views[0].ir(A.pgAtual), 30);
 }
 function setZoom(z, V, e) {
+  if (!A.pdf || !A.views.length) return;
   z = Math.max(0.3, Math.min(5, z)); if (Math.abs(z - A.zoom) < 0.001) return;
   const v = V || A.views[0], el = v.el, ox = e ? e.clientX - el.getBoundingClientRect().left : el.clientWidth / 2, oy = e ? e.clientY - el.getBoundingClientRect().top : el.clientHeight / 2;
   const fx = (el.scrollLeft + ox) / (el.scrollWidth || 1), fy = (el.scrollTop + oy) / (el.scrollHeight || 1);
@@ -422,7 +427,7 @@ function setZoom(z, V, e) {
 }
 function ajusteLargura() { const v = A.views[0], s = A.tamPag[A.pgAtual - 1] || A.tamPag[0]; return (v.el.clientWidth - 40) / ((A.rot[A.pgAtual] || 0) % 180 ? s.h : s.w); }
 function ajustePagina() { const v = A.views[0], s = A.tamPag[A.pgAtual - 1] || A.tamPag[0], r = (A.rot[A.pgAtual] || 0) % 180; return Math.min((v.el.clientWidth - 40) / (r ? s.h : s.w), (v.el.clientHeight - 40) / (r ? s.w : s.h)); }
-function irPara(p) { p = Math.max(1, Math.min(A.n, p)); A.pgAtual = p; A.views[0].ir(p); marcaThumb(p); }
+function irPara(p) { if (!A.pdf || !A.views.length) return; p = Math.max(1, Math.min(A.n, p)); A.pgAtual = p; A.views[0].ir(p); marcaThumb(p); }
 
 /* ---------- miniaturas ---------- */
 function montarThumbs() {
@@ -519,9 +524,9 @@ async function iniciar() {
   try { r = await H.pdf((a, t) => { const i = $('carr-p'); if (i) i.style.width = Math.round(a / t * 100) + '%'; }); } catch (e) { box.innerHTML = `<div class="carr">Não consegui abrir o Data Book: ${esc(e && e.message || e)}</div>`; return; }
   if (!r) { box.innerHTML = '<div class="carr">O PDF do Data Book não chegou ao Google Drive. Peça para quem montou abrir o certificado e enviar de novo (Montar Data Book › 3 · Conferir e enviar).</div>'; return; }
   if (r.url && !r.bytes) {   /* script antigo: sem as ferramentas, só a visualização do Drive */
+    A.modoDrive = true; A.thumbs = false; $('body').classList.add('sem-th');
     box.innerHTML = `<div class="vw" style="padding:0"><iframe class="ifr" src="${esc(r.url)}" title="Data Book"></iframe></div>`;
-    toast('Para marca-texto, caneta e lupa, o script do Google Drive precisa ser o v369.', 6000);
-    document.querySelectorAll('#tools .tb, #tools .cor').forEach((b) => { b.disabled = true; });
+    toolsWire();
     return;
   }
   try {
