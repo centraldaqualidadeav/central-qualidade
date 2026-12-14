@@ -7231,7 +7231,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 384; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 385; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -15218,7 +15218,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       for (let i = 0; i < imgs.length; i++) {
         const o = imgs[i], id = FT.nid(i);
         await DB.db.doc(col + '/' + key + '__' + id).set({ img: o.img, k: key });
-        f[id] = clean({ at: at + i, by: DB.me || null, leg: o.leg || null, nome: o.nome || null, med: o.med, sc: o.sc, f3: o.f3, lot: o.lot, lf: o.lf });   /* v339: f3 = foto obrigatória (dim/etq/peca); lot = lote da foto na NCF */   /* v73: med/sc = foto de uma medida do RIR */
+        f[id] = clean({ at: at + i, by: DB.me || null, leg: o.leg || null, nome: o.nome || null, med: o.med, sc: o.sc, f3: o.f3, lot: o.lot, lf: o.lf, ex: o.ex });   /* v339: f3 = foto obrigatória (dim/etq/peca); lot = lote da foto na NCF */   /* v73: med/sc = foto de uma medida do RIR */
       }
       const ref = DB.db.doc(col + '/' + key), body = Object.assign({ f }, extra || {});
       if (typeof ref.merge === 'function') await ref.merge(body); else { try { await ref.update(body); } catch (e) { await ref.set(body); } }
@@ -22385,7 +22385,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     try {
       const at = Date.now(), nome = myPessoa() || DB.meName || '', n = (cur.revs || []).length + 1, cr = co.rel;
       /* v295: o relatório corrigido vale inteiro (checklist, medidas, resultado, retrabalho e fotos); número, assinatura e conclusão continuam os do RIR */
-      const nv = Object.assign(JSON.parse(JSON.stringify(cur)), { ck: cr.ck || {}, itens: cr.itens || cur.itens, obs: cr.obs || '', ins: cr.ins || [], cn: cr.cn || undefined, nFotos: cr.nFotos || 0, fotMed: cr.fotMed || undefined, fot3: cr.fot3 || undefined, fotLot: cr.fotLot || undefined, lotRes: JSON.parse(JSON.stringify(cr.lotRes || {})) });
+      const nv = Object.assign(JSON.parse(JSON.stringify(cur)), { ck: cr.ck || {}, itens: cr.itens || cur.itens, obs: cr.obs || '', ins: cr.ins || [], cn: cr.cn || undefined, nFotos: cr.nFotos || 0, fotMed: cr.fotMed || undefined, fot3: cr.fot3 || undefined, fotLot: cr.fotLot || undefined, fotExt: cr.fotExt || undefined, lotRes: JSON.parse(JSON.stringify(cr.lotRes || {})) });
       delete nv.cfDel; delete nv.cfNovas;
       const novosRt = (nv.lotes || []).filter((k) => riRet(nv, k) === 'Sim' && ((nv.lotRes[k] || {}).rt) && !nv.lotRes[k].rt.num && riRes(nv, k) !== RI_PARC);
       let rtRes = []; if (novosRt.length) { try { rtRes = await retReservar(novosRt.length); } catch (e) { throw new Error('o número da ordem de retrabalho não foi reservado (' + ((e && e.message) || e) + '). Nada foi gravado'); } }
@@ -22398,11 +22398,11 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       /* fotos: a versão anterior guarda as fotos como estavam; depois entram as novas e saem as marcadas */
       const fotoMud = !!((cr.cfDel || []).length || cr.cfNovas);
       let fotosEm = null;
-      if (fotoMud) { const orig = await FT.list('rirf', id); if (orig.length) { await FT.add('rirf', id + '-v' + n, orig.map((f) => clean({ img: f.img, leg: f.leg, nome: f.nome, med: f.med, sc: f.sc, f3: f.f3, lf: f.lf }))); fotosEm = id + '-v' + n; } else fotosEm = 'vazio'; }
+      if (fotoMud) { const orig = await FT.list('rirf', id); if (orig.length) { await FT.add('rirf', id + '-v' + n, orig.map((f) => clean({ img: f.img, leg: f.leg, nome: f.nome, med: f.med, sc: f.sc, f3: f.f3, lf: f.lf, ex: f.ex }))); fotosEm = id + '-v' + n; } else fotosEm = 'vazio'; }
       await DB.db.doc('rird/' + id + '-v' + n).set(clean({ rid: id, n, at, rel: cur, fotos: fotosEm }));
       if (fotoMud) {
         const novas = await FT.list('rirf', id + '-corr');
-        if (novas.length) await FT.add('rirf', id, novas.map((f) => clean({ img: f.img, leg: f.leg, nome: f.nome, med: f.med, sc: f.sc, f3: f.f3, lf: f.lf })));
+        if (novas.length) await FT.add('rirf', id, novas.map((f) => clean({ img: f.img, leg: f.leg, nome: f.nome, med: f.med, sc: f.sc, f3: f.f3, lf: f.lf, ex: f.ex })));
         for (const fid of (cr.cfDel || [])) await FT.del('rirf', id, fid);
       }
       await DB.db.doc('rird/' + id).set(clean(nv));
@@ -23662,7 +23662,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   async function riFotosShow() {
     const ed = RI.ed; if (!ed) return; if (!ed.fotos) ed.fotos = await riFotosLoad(ed);
     const el = $('#ri-fotos'); if (!el || !RI.ed || RI.ed.rel.id !== ed.rel.id) return;
-    el.innerHTML = ed.fotos.length ? ed.fotos.map((f) => `<figure><a href="${f.img}" target="_blank" rel="noopener"><img src="${f.img}" alt=""></a>${f.med || f.f3 || f.lf ? `<figcaption>${esc(riFotoLeg(ed.rel, f))}</figcaption>` : ''}${ed.ro ? '' : `<button class="btn small ghost" type="button" data-act="ri-fdel" data-key="${esc(f.id)}">Excluir</button>`}</figure>`).join('') : '<span class="muted">Sem fotos.</span>';
+    el.innerHTML = ed.fotos.length ? ed.fotos.map((f) => `<figure><a href="${f.img}" target="_blank" rel="noopener"><img src="${f.img}" alt=""></a>${f.med || f.f3 || f.lf || f.ex ? `<figcaption>${esc(riFotoLeg(ed.rel, f))}</figcaption>` : ''}${ed.ro ? '' : `<button class="btn small ghost" type="button" data-act="ri-fdel" data-key="${esc(f.id)}">Excluir</button>`}</figure>`).join('') : '<span class="muted">Sem fotos.</span>';
   }
   /* v73: foto da medida (Dimensional): o "+" ao lado da medida tira a foto já com o nome "Diâmetro · lote · medida" */
   const riLotId = (rel, k) => (k === 'nf' ? 'nota' : ((findRec('AV', k) || {}).id || (rel.ids || [])[rel.lotes.indexOf(k)] || k));
@@ -23673,10 +23673,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   const riMfN = (rel, it, sc) => ((rel.fotMed || {})[it + '|' + sc] || 0);
   /* v384: fotos do RIR — cada lote tem 1 foto (do lote, de uma medida ou de um RP); o lote reprovado ou parcial tem ainda as 3 da NCF (1 de cada: dimensional, etiqueta, peça) */
+  const RI_FEXT = 2;   /* v385: fotos extras por lote (depois da foto do lote) */
   const riFotLotN = (rel, k) => Object.keys(rel.fotMed || {}).reduce((s, q) => s + (q.endsWith('|' + k) ? (rel.fotMed[q] || 0) : 0), 0) + ((rel.fotLot || {})[k] || 0);
   function riFotoCabe(rel, alvo) {
     if (!alvo || !alvo.sc || alvo.sc === 'nf' || !(rel.lotes || []).includes(alvo.sc)) return { n: 0, msg: 'A foto precisa ser de um lote: use o botão do lote no painel Fotos.' };
     const lid = riLotId(rel, alvo.sc);
+    if (alvo.ex) return { n: Math.max(0, RI_FEXT - ((rel.fotExt || {})[alvo.sc] || 0)), msg: `O lote ${lid} já tem as ${RI_FEXT} fotos extras.` };   /* v385 */
     if (alvo.f3) return { n: Math.max(0, 1 - riF3N(rel, alvo.sc, alvo.f3)), msg: `O lote ${lid} já tem a foto “${RI_F3L[alvo.f3]}” da NCF (1 de cada). Exclua a anterior para trocar.` };
     return { n: Math.max(0, 1 - riFotLotN(rel, alvo.sc)), msg: `O lote ${lid} já tem a foto dele (1 foto por lote). Exclua a anterior para trocar.${riF3Pede(rel, alvo.sc) ? ' As 3 fotos da NCF (dimensional, etiqueta e peça) ficam no resultado do lote.' : ''}` };
   }
@@ -23684,7 +23686,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const n = riMfN(rel, it.id, sc); return n ? `<span class="rgph rgmf tem rdmfro" title="${n === 1 ? '1 foto' : n + ' fotos'} desta medida (veja no painel Fotos)"><b class="n">${n}</b><span class="t">${n === 1 ? '1 foto' : n + ' fotos'}</span></span>` : '';
   }
   function riFotLotBtns(rel) {   /* v384: a foto é sempre de um lote: 1 por lote */
-    return `<p class="muted rifotr" style="margin:6px 0 4px;font-size:12.5px">1 foto por lote${rel.lotes.some((k) => riF3Pede(rel, k)) ? ' · lote reprovado: mais as 3 fotos da NCF no resultado do lote' : ''}.</p><div class="formfoot rifotl" style="flex-wrap:wrap">${rel.lotes.map((k) => { const n = riFotLotN(rel, k); return `<button class="btn small${n ? ' ok' : ''}" type="button" data-act="ri-flot" data-key="${esc(k)}"${n ? ' aria-disabled="true"' : ''}>${n ? '✓' : '📷'} ${esc(riLotId(rel, k))} <small>${n ? '1/1' : '0/1'}</small></button>`; }).join('')}</div>`;
+    return `<p class="muted rifotr" style="margin:6px 0 4px;font-size:12.5px">1 foto por lote (+ até ${RI_FEXT} extras, se precisar)${rel.lotes.some((k) => riF3Pede(rel, k)) ? ' · lote reprovado: mais as 3 fotos da NCF no resultado do lote' : ''}.</p><div class="formfoot rifotl" style="flex-wrap:wrap">${rel.lotes.map((k) => { const n = riFotLotN(rel, k); return `<button class="btn small${n ? ' ok' : ''}" type="button" data-act="ri-flot" data-key="${esc(k)}"${n ? ' aria-disabled="true"' : ''}>${n ? '✓' : '📷'} ${esc(riLotId(rel, k))} <small>${n ? '1/1' : '0/1'}</small></button>${n ? (() => { const e = (rel.fotExt || {})[k] || 0; return `<button class="btn small" type="button" data-act="ri-fext" data-key="${esc(k)}"${e >= RI_FEXT ? ' aria-disabled="true"' : ''}>+ foto extra <small>${e}/${RI_FEXT}</small></button>`; })() : ''}`; }).join('')}</div>`;
   }
   function riMfBtn(rel, it, sc) {
     if (sc === 'nf') return riMfVer(rel, it, sc);   /* v384: foto só de lote */
@@ -23716,12 +23718,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const atual = ed.fotos ? ed.fotos.length : ed.rel.nFotos || 0, imgs = [];
     const cb = riFotoCabe(ed.rel, alvo); if (!cb.n) { toast(cb.msg, true); return; }   /* v384 */
     if (files.length > cb.n) toast(`Só cabe ${cb.n === 1 ? '1 foto' : cb.n + ' fotos'} aqui: ${cb.n === 1 ? 'entrou só a primeira' : 'entraram só as primeiras'}.`, true);
-    const extra = alvo && alvo.lf ? { sc: alvo.sc, lf: 1, leg: 'Foto do lote · ' + riLotId(ed.rel, alvo.sc) } : alvo && alvo.f3 ? { sc: alvo.sc, f3: alvo.f3, leg: RI_F3L[alvo.f3] + ' · ' + riLotId(ed.rel, alvo.sc) } : alvo ? { med: alvo.it, sc: alvo.sc, leg: riFotoLeg(ed.rel, { med: alvo.it, sc: alvo.sc }) } : {};
+    const extra = alvo && alvo.ex ? { sc: alvo.sc, ex: 1, leg: 'Foto extra · ' + riLotId(ed.rel, alvo.sc) } : alvo && alvo.lf ? { sc: alvo.sc, lf: 1, leg: 'Foto do lote · ' + riLotId(ed.rel, alvo.sc) } : alvo && alvo.f3 ? { sc: alvo.sc, f3: alvo.f3, leg: RI_F3L[alvo.f3] + ' · ' + riLotId(ed.rel, alvo.sc) } : alvo ? { med: alvo.it, sc: alvo.sc, leg: riFotoLeg(ed.rel, { med: alvo.it, sc: alvo.sc }) } : {};
     for (const f of files.slice(0, cb.n)) { try { imgs.push(Object.assign({ img: await shrinkPhoto(f) }, extra)); } catch (e) { toast('Não foi possível abrir ' + f.name, true); } }
     if (!imgs.length) return;
     try {
       await FT.add('rirf', riFotoKey(ed), imgs); ed.fotos = null; ed.rel.nFotos = atual + imgs.length; if (ed.corr) ed.rel.cfNovas = (ed.rel.cfNovas || 0) + imgs.length;
-      if (alvo && alvo.lf) ed.rel.fotLot = Object.assign({}, ed.rel.fotLot || {}, { [alvo.sc]: ((ed.rel.fotLot || {})[alvo.sc] || 0) + imgs.length });
+      if (alvo && alvo.ex) ed.rel.fotExt = Object.assign({}, ed.rel.fotExt || {}, { [alvo.sc]: ((ed.rel.fotExt || {})[alvo.sc] || 0) + imgs.length });
+      else if (alvo && alvo.lf) ed.rel.fotLot = Object.assign({}, ed.rel.fotLot || {}, { [alvo.sc]: ((ed.rel.fotLot || {})[alvo.sc] || 0) + imgs.length });
       else if (alvo && alvo.f3) { const k = alvo.sc + '|' + alvo.f3; ed.rel.fot3 = Object.assign({}, ed.rel.fot3 || {}, { [k]: ((ed.rel.fot3 || {})[k] || 0) + imgs.length }); }
       else if (alvo) { const k = alvo.it + '|' + alvo.sc; ed.rel.fotMed = Object.assign({}, ed.rel.fotMed || {}, { [k]: ((ed.rel.fotMed || {})[k] || 0) + imgs.length }); }
       await riGravar(); riRender();
@@ -23890,14 +23893,16 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'ri-fadd') { RI.fotoAlvo = null; const i = $('#ri-foto'); if (i) i.click(); return true; }
     if (a === 'ri-flot') { const cb = riFotoCabe(rel, { lf: 1, sc: key }); if (!cb.n) { toast(cb.msg, true); return true; }   /* v384 */
       openModal('Foto do lote · ' + riLotId(rel, key), `<p class="muted" style="margin:0">1 foto por lote.</p><div class="rimfesc"><button class="btn primary" type="button" data-act="ri-flcam" data-key="${esc(key)}">📷 Tirar foto</button><button class="btn" type="button" data-act="ri-flgal" data-key="${esc(key)}">🖼 Escolher da galeria</button></div><div class="formfoot"><button class="btn" type="button" data-act="close">Cancelar</button></div>`); return true; }
-    if (a === 'ri-flcam' || a === 'ri-flgal') { closeLayer(); RI.fotoAlvo = { lf: 1, sc: key }; const i = $(a === 'ri-flcam' ? '#ri-foto' : '#ri-foto-g'); if (i) i.click(); return true; }
+    if (a === 'ri-fext') { const cb = riFotoCabe(rel, { ex: 1, sc: key }); if (!cb.n) { toast(cb.msg, true); return true; }   /* v385 */
+      openModal('Foto extra · ' + riLotId(rel, key), `<p class="muted" style="margin:0">Até ${RI_FEXT} fotos extras por lote (pode ${cb.n === 1 ? 'mais 1' : 'mais ' + cb.n}).</p><div class="rimfesc"><button class="btn primary" type="button" data-act="ri-flcam" data-key="${esc(key)}" data-v="ex">📷 Tirar foto</button><button class="btn" type="button" data-act="ri-flgal" data-key="${esc(key)}" data-v="ex">🖼 Escolher da galeria</button></div><div class="formfoot"><button class="btn" type="button" data-act="close">Cancelar</button></div>`); return true; }
+    if (a === 'ri-flcam' || a === 'ri-flgal') { closeLayer(); RI.fotoAlvo = el.dataset.v === 'ex' ? { ex: 1, sc: key } : { lf: 1, sc: key }; const i = $(a === 'ri-flcam' ? '#ri-foto' : '#ri-foto-g'); if (i) i.click(); return true; }
     if (a === 'ri-mfoto') { riMfAbrir(key, el.dataset.sc); return true; }   /* v73 */
     if (a === 'ri-mfoto2') { closeLayer(); riMfCamera(key, el.dataset.sc); return true; }
     if (a === 'ri-mfgal') { closeLayer(); riMfGaleria(key, el.dataset.sc); return true; }   /* v309 */
     if (a === 'ri-fgal') { riMfGaleria(null); return true; }
     if (a === 'ri-rpfoto') { riMfCamera(key, el.dataset.sc); return true; }   /* v75: foto do RP já sai com o item e o lote */
     if (a === 'ri-rped') { RI.rpEd = key; riRender(); const [k1, s1] = String(key).split('|'); setTimeout(() => { const i = $(`[data-rio="${k1}"][data-sc="${s1}"]`); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 30); return true; }
-    if (a === 'ri-fdel') { confirmBox('Excluir foto', 'A foto sai deste RIR.', 'Excluir', async () => { try { const fx = (ed.fotos || []).find((f) => f.id === key); if (ed.corr && fx && fx._src === 'o') rel.cfDel = uniq((rel.cfDel || []).concat([key])); else await FT.del('rirf', riFotoKey(ed), key); if (ed.corr && fx && fx._src === 'c') rel.cfNovas = Math.max(0, (rel.cfNovas || 1) - 1);   /* v295 */ ed.fotos = null; if (fx && fx.med) { const k = fx.med + '|' + fx.sc; rel.fotMed = Object.assign({}, rel.fotMed || {}, { [k]: Math.max(0, ((rel.fotMed || {})[k] || 1) - 1) }); } if (fx && fx.lf && fx.sc) rel.fotLot = Object.assign({}, rel.fotLot || {}, { [fx.sc]: Math.max(0, ((rel.fotLot || {})[fx.sc] || 1) - 1) }); if (fx && fx.f3) { const k = fx.sc + '|' + fx.f3; rel.fot3 = Object.assign({}, rel.fot3 || {}, { [k]: Math.max(0, ((rel.fot3 || {})[k] || 1) - 1) }); } if ($('#layer .rphs')) closeLayer(); rel.nFotos = Math.max(0, (rel.nFotos || 1) - 1); await riGravar(); riRender(); } catch (e) { toast('Não foi possível excluir.', true); } }, true); return true; }
+    if (a === 'ri-fdel') { confirmBox('Excluir foto', 'A foto sai deste RIR.', 'Excluir', async () => { try { const fx = (ed.fotos || []).find((f) => f.id === key); if (ed.corr && fx && fx._src === 'o') rel.cfDel = uniq((rel.cfDel || []).concat([key])); else await FT.del('rirf', riFotoKey(ed), key); if (ed.corr && fx && fx._src === 'c') rel.cfNovas = Math.max(0, (rel.cfNovas || 1) - 1);   /* v295 */ ed.fotos = null; if (fx && fx.med) { const k = fx.med + '|' + fx.sc; rel.fotMed = Object.assign({}, rel.fotMed || {}, { [k]: Math.max(0, ((rel.fotMed || {})[k] || 1) - 1) }); } if (fx && fx.ex && fx.sc) rel.fotExt = Object.assign({}, rel.fotExt || {}, { [fx.sc]: Math.max(0, ((rel.fotExt || {})[fx.sc] || 1) - 1) }); if (fx && fx.lf && fx.sc) rel.fotLot = Object.assign({}, rel.fotLot || {}, { [fx.sc]: Math.max(0, ((rel.fotLot || {})[fx.sc] || 1) - 1) }); if (fx && fx.f3) { const k = fx.sc + '|' + fx.f3; rel.fot3 = Object.assign({}, rel.fot3 || {}, { [k]: Math.max(0, ((rel.fot3 || {})[k] || 1) - 1) }); } if ($('#layer .rphs')) closeLayer(); rel.nFotos = Math.max(0, (rel.nFotos || 1) - 1); await riGravar(); riRender(); } catch (e) { toast('Não foi possível excluir.', true); } }, true); return true; }
     if (a === 'ri-fin') { riFinalizar(); return true; }
     if (a === 'ri-del') { riExcluir(); return true; }
     if (a === 'ri-cyc') {
