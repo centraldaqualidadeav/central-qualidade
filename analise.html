@@ -609,7 +609,7 @@ async function iniciar() {
   $('t-sub').innerHTML = `<span class="nf">NF ${esc(I.nf || '—')}</span>${esc(I.cli || '')}${I.por ? ' · montado por ' + esc(I.por) : ''}${I.pags ? ' · ' + I.pags + ' páginas' : ''}`;
   if (I.marcas) { try { A.marcas = (JSON.parse(I.marcas) || {}).p || {}; } catch (e) { A.marcas = {}; } }
   if (I.ana) { $('b-dev').hidden = false; $('b-ok').hidden = false; } else if (I.carimbo) { const l = $('lock'); l.hidden = false; l.className = 'carimbo'; l.textContent = I.carimbo; } else if (I.lock) { const l = $('lock'); l.hidden = false; l.textContent = '🔒 ' + I.lock; }
-  $('side').innerHTML = (I.aviso ? `<div class="card avs${I.bloq ? ' bq' : ''}"><h3>${I.bloq ? '⛔ Não dá para liberar ainda' : '⚠ Atenção'}</h3><p>${esc(I.aviso)}</p></div>` : '') + ladoHTML(); ladoCk(); ladoMarcas(); ladoItens(); accLigar();
+  $('side').innerHTML = (!I.ana && !I.carimbo && I.lock && !/só para ver/.test(I.lock) ? `<div class="card avs bq"><h3>🔒 Você não consegue analisar</h3><p>${esc(I.lock)}</p></div>` : '') + (I.aviso ? `<div class="card avs${I.bloq ? ' bq' : ''}"><h3>${I.bloq ? '⛔ Não dá para liberar ainda' : '⚠ Atenção'}</h3><p>${esc(I.aviso)}</p></div>` : '') + ladoHTML(); ladoCk(); ladoMarcas(); ladoItens(); accLigar();
   { let p = 'aberto'; try { p = localStorage.getItem(PAINEL_KEY) || 'aberto'; } catch (e) { /* padrão */ } if (p === 'recolhido') $('body').classList.add('recolhido'); railAtualiza(); }
   document.querySelectorAll('[data-ck]').forEach((i) => { i.onchange = () => { ladoCk(); if (H.salvarCk) H.salvarCk([...document.querySelectorAll('[data-ck]:checked')].map((x) => x.dataset.ck)); }; });
   $('b-ok').onclick = aprovar; $('b-dev').onclick = devolver; $('b-x').onclick = () => fechar();

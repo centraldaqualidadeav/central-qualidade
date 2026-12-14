@@ -7231,7 +7231,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 379; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 381; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -19045,7 +19045,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     let ckT = 0;
     window.CQ_ANA_HOST = {
       info: () => { const x = cur(), a = x.jpA || {}, av = jpAnaAviso(x); return { aviso: av.t, bloq: av.bloq, num: cqNum(x), nf: x.nf || '', cli: x.cli || '', por: x.porNome || '', pags: x.db && x.db.pags, ana: podeAna, ck: JP_CK, chk: Array.isArray(x.jpChk) ? x.jpChk : [], obs: '', motivo: a.st === 'dev' ? a.motivo || '' : '', marcas: x.jpM || '',
-        carimbo: jpCarimbo(a), lock: a.st === 'lib' ? jpCarimbo(a) : soVer ? 'Marcações de quem analisou o Data Book (só para ver).' : jpAnaPode() && !cw('certq') ? 'Você está na lista de quem analisa, mas o seu acesso a Certificados é só consulta. Peça ao administrador para mudar para "Lança" em Usuários.' : 'Só quem analisa aprova.' }; },
+        carimbo: jpCarimbo(a), lock: a.st === 'lib' ? jpCarimbo(a) : soVer ? 'Marcações de quem analisou o Data Book (só para ver).' : jpAnaPode() && !cw('certq') ? `Você (${cqMe() || 'login sem e-mail'}) está na lista de quem analisa, mas o seu acesso a Certificados é "só consulta". Para analisar, um administrador precisa mudar Certificados para "Lança" em Usuários.` : `Você entrou com o e-mail ${cqMe() || '(sem e-mail)'}, que não está na lista de "Quem analisa o Data Book". Para analisar, um administrador precisa marcar este e-mail em Configurações › Certificados › Módulo ${jpTitulo()} (o e-mail da lista tem que ser o mesmo do login na Central).` }; },
       itens: () => cqEtqDeRev(cur()).catch(() => null),
       pdf: async (prog) => {
         const x = cur(), url = (x.dbDrv && x.dbDrv.ok && x.dbDrv.url) || (x.etq && x.etq.pdf) || (x.dbDrv && x.dbDrv.url); if (!url) return null;
@@ -20268,12 +20268,18 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     } catch (e) { abaRascUnsub = null; }
   }
   /* ações que a área de trabalho do certificado pede para a Central (v41) */
+  /* v380: o Data Book fica no nome (e no indicador) de quem fez o certificado; se outra pessoa (ex.: a analista) montar de novo, ela fica só como "refeito por" */
+  function jpDbDono(c) {
+    const me = DB.me || null, d = c.db || {}, cc = c.st === 'c' || c.st === 'f' ? (c.conc && c.conc.by ? c.conc : c.npend) : null;
+    const dono = d.by && d.by !== me ? { by: d.by, nome: d.nome } : cc && cc.by && cc.by !== me ? { by: cc.by, nome: cc.nome } : null;
+    return dono ? { by: dono.by, nome: dono.nome || '', refBy: me, refNome: cqMeNome() } : { refBy: null, refNome: null };
+  }
   function cqWsAcao(k, v) {
     const ed = S.cqEd, c = ed && ed.k ? cqFind(ed.k) : null;
     if (k === 'tipo') { cqTrocarTipo(v); return; }
     if (k === 'zerar') { cqLimpar(); return; }
     if (k === 'log') { if (c && cw('certq')) { logEntry('CERTQ', cqNum(c), 'alterado', String(v || '').slice(0, 300), null); if (/^Documento completo/i.test(String(v || ''))) { const tx = String(v), nm = (re) => { const m = re.exec(tx); return m ? +m[1] : null; };   /* v131: guarda os números do Data Book para os indicadores */
-        cqPatch(c, { db: clean({ at: Date.now(), by: DB.me || null, nome: cqMeNome(), pags: nm(/(\d+) página/), orig: nm(/(\d+) certificado\(s\) de origem/), etq: nm(/(\d+) etiqueta/), nf: /com a NF/.test(tx) ? true : /sem a NF/.test(tx) ? false : null }) }, null).catch(() => {}); }; } return; }   /* v85: documento completo salvo; v113: marca o pedido (Data Book) */
+        cqPatch(c, { db: clean(Object.assign({ at: Date.now(), by: DB.me || null, nome: cqMeNome() }, jpDbDono(c), { pags: nm(/(\d+) página/), orig: nm(/(\d+) certificado\(s\) de origem/), etq: nm(/(\d+) etiqueta/), nf: /com a NF/.test(tx) ? true : /sem a NF/.test(tx) ? false : null })) }, null).catch(() => {}); }; } return; }   /* v85: documento completo salvo; v113: marca o pedido (Data Book) */
     if (k === 'voltar') { cqAct('cq-voltar'); return; }
     if (k === 'etqPdf') { if (c && v && v.bytes) cqEtqPdf(c, v.bytes, v.nome, cqApp()); return; }
     if (k === 'etqDB') { if (c && v && v.bytes) cqEtqDepoisDB(c, v.bytes, v.nome, v.leve); return; }
