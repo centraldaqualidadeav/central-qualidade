@@ -7231,7 +7231,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 381; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 382; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -13287,22 +13287,60 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     return j;
   }
   /* v369: baixa um Data Book do Drive em partes de 8 MB (script v369, só da pasta dos Data Books) para a tela de análise */
-  async function driveBaixa(url, prog) {
-    const m = String(url || '').match(/\/d\/([\w-]{20,})/) || String(url || '').match(/[?&]id=([\w-]{20,})/); if (!m) throw new Error('Link do Drive sem o código do arquivo.');
-    const PARTE = 8 * 1024 * 1024, partes = []; let ini = 0, total = null;
-    do {
-      const token = DB.user && typeof DB.user.idToken === 'function' ? await DB.user.idToken() : null;
-      if (!token) throw new Error('Não consegui confirmar o seu login. Recarregue a Central.');
-      const r = await fetch(DRIVE_URL(), { method: 'POST', body: JSON.stringify({ token, acao: 'baixar', id: m[1], ini, tam: PARTE }) });
-      const j = await r.json().catch(() => null);
-      if (!j || !j.ok) { const e = new Error((j && j.erro) || 'O script não respondeu.'); e.antigo = !j || /Faltou o código/.test(j.erro || ''); throw e; }
-      total = j.total; const bin = atob(j.dados || ''), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-      partes.push(u); ini += u.length; if (prog) prog(ini, total);
-      if (!u.length) break;
-    } while (ini < total);
-    const out = new Uint8Array(ini); let o = 0; partes.forEach((u) => { out.set(u, o); o += u.length; });
+  /* v382: Data Book baixado do Drive fica guardado neste computador (IndexedDB) e as partes vêm em paralelo.
+     O link do Drive muda quando o Data Book é enviado de novo, então a cópia guardada é sempre a versão certa. */
+  const DBP = { nome: 'cq-databooks', max: 400 * 1024 * 1024, qtd: 30 };
+  function dbpAbre() { return new Promise((ok, no) => { try { const r = indexedDB.open(DBP.nome, 1); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('pdf')) d.createObjectStore('pdf'); if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); }
+  async function dbpGet(id) {
+    try { const d = await dbpAbre(); return await new Promise((ok) => { const t = d.transaction(['pdf', 'meta'], 'readwrite'), q = t.objectStore('pdf').get(id); q.onsuccess = () => { const v = q.result; if (v) t.objectStore('meta').put({ at: Date.now(), tam: v.byteLength || v.length || 0 }, id); ok(v ? new Uint8Array(v) : null); }; q.onerror = () => ok(null); }); } catch (e) { return null; }
+  }
+  async function dbpPut(id, bytes) {
+    try {
+      const d = await dbpAbre();
+      const meta = await new Promise((ok) => { const L = [], c = d.transaction('meta').objectStore('meta').openCursor(); c.onsuccess = () => { const x = c.result; if (x) { L.push({ id: x.key, at: x.value.at, tam: x.value.tam }); x.continue(); } else ok(L); }; c.onerror = () => ok(L); });
+      meta.sort((a, b) => a.at - b.at); let tot = meta.reduce((n, m) => n + (m.tam || 0), 0) + bytes.length, n = meta.length + 1; const sai = [];
+      while ((tot > DBP.max || n > DBP.qtd) && meta.length) { const m = meta.shift(); sai.push(m.id); tot -= m.tam || 0; n--; }
+      await new Promise((ok) => { const t = d.transaction(['pdf', 'meta'], 'readwrite'); sai.forEach((k) => { t.objectStore('pdf').delete(k); t.objectStore('meta').delete(k); }); t.objectStore('pdf').put(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), id); t.objectStore('meta').put({ at: Date.now(), tam: bytes.length }, id); t.oncomplete = ok; t.onerror = ok; t.onabort = ok; });
+    } catch (e) { /* sem espaço ou navegador sem IndexedDB: segue sem guardar */ }
+  }
+  const driveId = (url) => { const m = String(url || '').match(/\/d\/([\w-]{20,})/) || String(url || '').match(/[?&]id=([\w-]{20,})/); return m ? m[1] : null; };
+  async function driveBaixa(url, prog, semCache) {
+    const id = driveId(url); if (!id) throw new Error('Link do Drive sem o código do arquivo.');
+    if (!semCache) { const c = await dbpGet(id); if (c && c.length) { if (prog) prog(c.length, c.length); return c; } }
+    const PARTE = 8 * 1024 * 1024;
+    const parte = async (ini) => {
+      for (let t = 1; ; t++) {
+        try {
+          const token = DB.user && typeof DB.user.idToken === 'function' ? await DB.user.idToken() : null;
+          if (!token) throw new Error('Não consegui confirmar o seu login. Recarregue a Central.');
+          const r = await fetch(DRIVE_URL(), { method: 'POST', body: JSON.stringify({ token, acao: 'baixar', id, ini, tam: PARTE }) });
+          const j = await r.json().catch(() => null);
+          if (!j || !j.ok) { const e = new Error((j && j.erro) || 'O script não respondeu.'); e.antigo = !j || /Faltou o código/.test(j.erro || ''); e.fim = true; throw e; }
+          const bin = atob(j.dados || ''), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+          return { total: j.total, u };
+        } catch (e) { if (e.fim || t >= 3) throw e; await new Promise((ok) => setTimeout(ok, 1200 * t)); }
+      }
+    };
+    const p0 = await parte(0), total = p0.total || p0.u.length, out = new Uint8Array(total); out.set(p0.u, 0);
+    let feito = p0.u.length; if (prog) prog(feito, total);
+    const fila = []; if (p0.u.length < Math.min(PARTE, total)) fila.push(p0.u.length); else for (let a = p0.u.length; a < total; a += PARTE) fila.push(a);
+    const trab = async () => { while (fila.length) { const a = fila.shift(); const x = await parte(a); const n = Math.min(x.u.length, total - a); out.set(x.u.subarray(0, n), a); feito += n; if (prog) prog(Math.min(feito, total), total); const quer = Math.min(PARTE, total - a); if (n > 0 && n < quer) fila.push(a + n); else if (n === 0 && a < total) throw new Error('O Drive devolveu uma parte vazia. Tente de novo.'); } };
+    await Promise.all([trab(), trab(), trab(), trab()]);   /* 4 partes ao mesmo tempo */
+    dbpPut(id, out);
     return out;
   }
+  /* v382: quem analisa: os Data Books que estão esperando análise já vêm para este computador antes de abrir */
+  let jpPreT = 0, jpPreAnd = false;
+  async function jpPreBaixar() {
+    if (jpPreAnd || !DRIVE_URL() || typeof jpAnaPode !== 'function' || !jpAnaPode() || document.hidden || S.cqSub !== 'jp' || document.getElementById('jpaw')) return;   /* só no quadro da Jurong / Polar1, sem atrapalhar um envio */
+    jpPreAnd = true;
+    try {
+      const L = cqCards().filter((c) => cqJP(c) && jpEtapa(c) === 'anal').map((c) => (c.dbDrv && c.dbDrv.ok && c.dbDrv.url) || (c.etq && c.etq.pdf)).filter(Boolean);
+      for (const u of L) { const id = driveId(u); if (!id || (await dbpGet(id))) continue; try { await driveBaixa(u, null, true); } catch (e) { break; } }
+    } finally { jpPreAnd = false; }
+  }
+  setInterval(() => { if (S && S.view === 'certq') { clearTimeout(jpPreT); jpPreT = setTimeout(jpPreBaixar, 3000); } }, 60000);
+  setTimeout(() => { if (S && S.view === 'certq') jpPreBaixar(); }, 8000);
   async function certEnvia(x, file) {
     const j = await driveEnvia(file, { codigo: x.codigo });
     await updateRecord('INS', x.key, { certUrl: j.url, certArq: j.nome, certEm: Date.now(), certBy: DB.me || null });
@@ -30952,10 +30990,10 @@ ${trGuil(W, H, M, B)}
     if (!url) { out.textContent = 'Sem endereço do script.'; return; }
     out.textContent = 'Conferindo…';
     try { const r = await fetch(url, { method: 'GET' }); const j = await r.json(); const v = Number(j && j.v) || 0;
-      out.innerHTML = v >= 370 ? `<b style="color:var(--ok)">✓ Script v${v}: tudo certo para o Data Book (envio sem limite, análise com ferramentas).</b>` : `<b style="color:var(--crit)">Script ${v ? 'v' + v : 'antigo (sem número)'}: precisa do v370.</b> Cole o script v370 e publique uma "Nova versão" (Implantar › Gerenciar implantações › lápis).`;
+      out.innerHTML = v >= 382 ? `<b style="color:var(--ok)">✓ Script v${v}: tudo certo para o Data Book (envio sem limite, análise com ferramentas, download rápido).</b>` : v >= 370 ? `<b style="color:var(--warn)">Script v${v}: funciona, mas o v382 deixa o Data Book abrir mais rápido.</b> Cole o script v382 e publique uma "Nova versão".` : `<b style="color:var(--crit)">Script ${v ? 'v' + v : 'antigo (sem número)'}: precisa do v382.</b> Cole o script v382 e publique uma "Nova versão" (Implantar › Gerenciar implantações › lápis).`;
     } catch (e) { out.textContent = 'Não consegui falar com o script: confira o endereço e se a implantação está para "Qualquer pessoa".'; }
   });
-  window.__CQ = { S, DB, go, openRecord, lotSt, RI, rnzSugere, T: { pubUrl, newToken, qrSvg, bdParte: (d, b, n) => bdParte(d, b, n), bdLista: () => bdLista(), cqCards: () => cqCards(), CQF, cqWsAcao: (k, v) => cqWsAcao(k, v), cqProd: (c) => cqProd(c), entDrawer, nfeFornCnpj, entPorCnpj, entPorRaiz, cqAbrirTeste: (k) => cqAbrir(cqFind(k)), abaEstado: () => abaEstado(), nomeArq, relEn, rcEn, avFind, normLotes, avIdFmt, caseVal, nomeProprio, listNorm, cqPlano, iqCalc, fornSit, cqConcluir, cqResumoDoc, cqApp, cqFind, lotCertAviso, numMax, insImpPend, nextRnc, nextRncc, createRecord, updateRecord, deleteRecord, addDecisions, addInsEvent, FT, docMatch, docList, entResolve, entPropagate, saveEnt, pesPropagate, corrGet, corrId, rncFotos, findRec, related, destDialog, cfgSeed } };
+  window.__CQ = { S, DB, go, openRecord, lotSt, RI, rnzSugere, T: { driveBaixa: (u, p, x) => driveBaixa(u, p, x), pubUrl, newToken, qrSvg, bdParte: (d, b, n) => bdParte(d, b, n), bdLista: () => bdLista(), cqCards: () => cqCards(), CQF, cqWsAcao: (k, v) => cqWsAcao(k, v), cqProd: (c) => cqProd(c), entDrawer, nfeFornCnpj, entPorCnpj, entPorRaiz, cqAbrirTeste: (k) => cqAbrir(cqFind(k)), abaEstado: () => abaEstado(), nomeArq, relEn, rcEn, avFind, normLotes, avIdFmt, caseVal, nomeProprio, listNorm, cqPlano, iqCalc, fornSit, cqConcluir, cqResumoDoc, cqApp, cqFind, lotCertAviso, numMax, insImpPend, nextRnc, nextRncc, createRecord, updateRecord, deleteRecord, addDecisions, addInsEvent, FT, docMatch, docList, entResolve, entPropagate, saveEnt, pesPropagate, corrGet, corrId, rncFotos, findRec, related, destDialog, cfgSeed } };
 })();
 
 </script>
