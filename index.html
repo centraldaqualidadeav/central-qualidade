@@ -7231,7 +7231,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 378; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 379; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -19971,17 +19971,22 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const key = c ? c.k : 'av-' + (DB.me || 'eu');
     let r = null, sig = null;
     try { const d = await DB.db.doc('certd/r-' + key).get(); r = d && d.exists ? d.data() : null; } catch (e) { r = null; }
-    try { if (DB.me) { const d = await DB.db.doc('certd/sig-' + DB.me).get(); sig = d && d.exists ? d.data() : null; } } catch (e) { sig = null; }
+    /* v379: certificado já concluído continua assinado por quem concluiu (ex.: a analista abre para salvar o PDF e o Excel e a assinatura não vira a dela) */
+    const dono = c && c.st === 'c' && c.conc && c.conc.by ? { by: c.conc.by, nome: c.conc.nome || '' } : c && c.st === 'f' && c.npend && c.npend.by ? { by: c.npend.by, nome: c.npend.nome || '' } : null;
+    const outro = !!(dono && DB.me && dono.by !== DB.me);
+    try { const u = outro ? dono.by : DB.me; if (u) { const d = await DB.db.doc('certd/sig-' + u).get(); sig = d && d.exists ? d.data() : null; } } catch (e) { sig = null; }
+    if (outro && !sig) sig = { assinante: dono.nome, assinatura: null };
+    if (outro && sig && sig.assinante) setTimeout(() => toast(`Este certificado continua assinado por ${sig.assinante} (quem concluiu).${sig.assinatura ? '' : ' Sem a imagem da assinatura dessa pessoa guardada na Central.'}`), 1500);
     const tipo = (r && r.tipo) || 'tubos', docs = (r && r.docs) || {};
     cqNsLimpa(key);
     cqLS(cqK('tipo', key), tipo);
     CQ_TIPOS.forEach((t) => cqLS(cqK(t, key), docs[t] || cqDocInicial(t, c)));
     /* assinatura: sempre a de quem está logado — nunca a da última pessoa que usou este computador */
     let cfgDev = {}; try { cfgDev = JSON.parse(cqLG(CQ_KEYS.cfg) || 'null') || {}; } catch (e) { cfgDev = {}; }
-    const sigJson = JSON.stringify(Object.assign({}, cfgDev, { assinante: (sig && sig.assinante) || myPessoa() || DB.meName || '', assinatura: (sig && sig.assinatura) || null }));
+    const sigJson = JSON.stringify(Object.assign({}, cfgDev, { assinante: (sig && sig.assinante) || (outro ? dono.nome : '') || myPessoa() || DB.meName || '', assinatura: (sig && sig.assinatura) || null }));
     cqLS(CQ_KEYS.cfg, sigJson);
     if (c && c.st === 'p' && !c.porEm && cw('certq')) { await cqPegar(c, cqMe(), cqMeNome(), 'Pegou o pedido'); }
-    S.cqEd = { k: c ? c.k : null, key, avulso: !c, tipo, lotes: (r && r.lotes) || [], sig: sigJson, saved: 0 };
+    S.cqEd = { k: c ? c.k : null, key, avulso: !c, tipo, lotes: (r && r.lotes) || [], sig: sigJson, sigOutro: outro, saved: 0 };
     S.cqSub = 'ed'; if (S.view !== 'certq') go('certq'); else render();
   }
   /* v53: com a Central ampliada, o editor (iframe) recebe a mesma ampliação; se a área dele ficar com menos de 1500 px,
@@ -20331,7 +20336,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (CQ_TIPOS.some((t) => e.key === cqK(t))) { cqDraftSoon(); setTimeout(cqPanelSync, 100); }
     if (e.key === CQ_KEYS.cfg && DB.me && cw('certq')) {
       const v = e.newValue; if (!v || v === S.cqEd.sig) return; S.cqEd.sig = v;
-      try { const o = JSON.parse(v); soldWrite('certd/sig-' + DB.me, { assinante: o.assinante || '', assinatura: o.assinatura || null, at: Date.now() }).catch(() => {}); } catch (err) { /* ignora */ }
+      if (!S.cqEd.sigOutro) try { const o = JSON.parse(v); soldWrite('certd/sig-' + DB.me, { assinante: o.assinante || '', assinatura: o.assinatura || null, at: Date.now() }).catch(() => {}); } catch (err) { /* ignora */ }
       setTimeout(cqPanelSync, 100);
     }
   });
