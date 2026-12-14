@@ -7231,7 +7231,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 382; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 383; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -18956,7 +18956,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   const cqJP = (c) => !!c && !c.jpOut && (!!c.jpPux || !!jpCliDe(c));
   /* v350: antes de Liberado o certificado e o Data Book não saem da Central (não baixam nem imprimem) */
   const jpTrava = (c) => (c && cqJP(c) && !['lib', 'conc'].includes(jpEtapa(c)) ? `${jpTitulo()}: o arquivo só sai da Central depois da Análise do Data Book. Ficou salvo na Central.` : null);
-  const jpAnaPode = () => cqAdm() || jpCfg().ana.includes(cqMe());
+  /* v383: quem analisa é reconhecido pelo e-mail de login OU pelo cadastro de funcionário ligado ao login (ex.: login qualidade@… e cadastro qualidade03@…) */
+  const jpMeuEmailPes = () => { const ps = (S.model && S.model.cfg && S.model.cfg.PESSOAS) || [], p = DB.mePes && ps.find((q) => q.id === DB.mePes || (typeof eqIdDe === 'function' && eqIdDe(q) === DB.mePes)); return p && p.email ? E.low(p.email) : ''; };
+  const jpAnaPode = () => { if (cqAdm()) return true; const L = jpCfg().ana, e2 = jpMeuEmailPes(); return L.includes(cqMe()) || (!!e2 && L.includes(e2)); };
   function jpEtapa(c) {
     const a = c.jpA || null;
     if (jpAntigo(c)) return 'conc';
@@ -20791,9 +20793,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (window.CQ_USERS && $('#cq-jpal')) window.CQ_USERS.list().then((U) => {
       if (!U || !$('#cq-jpal')) return;
       const M = new Map(U.map((u) => [E.low(u.email || ''), u]));
+      { const ps = (S.model && S.model.cfg && S.model.cfg.PESSOAS) || []; U.forEach((u) => { if (!u.pessoaId) return; const p = ps.find((q) => q.id === u.pessoaId || (typeof eqIdDe === 'function' && eqIdDe(q) === u.pessoaId)); if (p && p.email && !M.has(E.low(p.email))) M.set(E.low(p.email), Object.assign({ loginOutro: u.email }, u)); }); }
       const nivel = (u) => { if (!u) return 'sem'; if (u.ativo === false) return 'bloq'; if (u.perfil === 'admin' || u.perfil === 'dono') return 'lanca'; if (u.acesso && typeof u.acesso === 'object') return u.acesso.certq || 'nao'; const m = Array.isArray(u.modulos) ? u.modulos : []; return u.perfil === 'lancamento' ? (!m.length || m.includes('certq') ? 'lanca' : 'ver') : 'ver'; };
       const TX = { lanca: ['ok', 'Certificados: Lança'], ver: ['wn', 'Certificados: só consulta · vê, mas não aprova'], nao: ['cr', 'Certificados: Não vê · não enxerga o módulo'], bloq: ['cr', 'Login bloqueado'], sem: ['cr', 'Sem login na Central'] };
-      $$('#cq-jpal .jpai').forEach((l) => { const i = l.querySelector('[data-jpa]'); if (!i) return; const [k, t] = TX[nivel(M.get(i.dataset.jpa))]; const sp = l.querySelector('span'); if (sp && !sp.querySelector('.jpacc')) sp.insertAdjacentHTML('beforeend', `<em class="jpacc ${k}">${esc(t)}</em>`); });
+      $$('#cq-jpal .jpai').forEach((l) => { const i = l.querySelector('[data-jpa]'); if (!i) return; const uu = M.get(i.dataset.jpa); let [k, t] = TX[nivel(uu)]; if (uu && uu.loginOutro) t += ` · entra com ${uu.loginOutro}`; const sp = l.querySelector('span'); if (sp && !sp.querySelector('.jpacc')) sp.insertAdjacentHTML('beforeend', `<em class="jpacc ${k}">${esc(t)}</em>`); });
     }).catch(() => {});
     { const jq = $('#cq-jpaq'); if (jq) jq.oninput = () => { const q = E.key(jq.value || ''); $$('#cq-jpal .jpai').forEach((l) => { l.hidden = !!q && !l.dataset.q.includes(q); }); }; }   /* v361 */
     $('#cq-cfgsave').onclick = () => save();
