@@ -7231,7 +7231,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 385; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 386; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -19083,6 +19083,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const k = c.k, cur = () => cqFind(k) || c, podeAna = !soVer && jpAnaPode() && cw('certq');
     const a0 = cur().jpA || {};
     let ckT = 0;
+    /* v386: o que vem da tela de análise (iframe) é de outra janela: o Firestore recusa Array de outra janela ("custom Array object"). Copia para uma lista desta janela. */
+    const lst = (v) => (Array.isArray(v) ? Array.from(v, (x) => String(x)) : []);
     window.CQ_ANA_HOST = {
       info: () => { const x = cur(), a = x.jpA || {}, av = jpAnaAviso(x); return { aviso: av.t, bloq: av.bloq, num: cqNum(x), nf: x.nf || '', cli: x.cli || '', por: x.porNome || '', pags: x.db && x.db.pags, ana: podeAna, ck: JP_CK, chk: Array.isArray(x.jpChk) ? x.jpChk : [], obs: '', motivo: a.st === 'dev' ? a.motivo || '' : '', marcas: x.jpM || '',
         carimbo: jpCarimbo(a), lock: a.st === 'lib' ? jpCarimbo(a) : soVer ? 'Marcações de quem analisou o Data Book (só para ver).' : jpAnaPode() && !cw('certq') ? `Você (${cqMe() || 'login sem e-mail'}) está na lista de quem analisa, mas o seu acesso a Certificados é "só consulta". Para analisar, um administrador precisa mudar Certificados para "Lança" em Usuários.` : `Você entrou com o e-mail ${cqMe() || '(sem e-mail)'}, que não está na lista de "Quem analisa o Data Book". Para analisar, um administrador precisa marcar este e-mail em Configurações › Certificados › Módulo ${jpTitulo()} (o e-mail da lista tem que ser o mesmo do login na Central).` }; },
@@ -19094,10 +19096,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         try { const b = await driveBaixa(url, prog); JP_PDF[k] = { url, bytes: b }; return { bytes: b.slice(0) }; }
         catch (e) { if (e.antigo) return { url: jpPdfSrc(url) }; throw e; }
       },
-      salvarMarcas: async (j) => { if (!podeAna) throw new Error('só quem analisa grava marcações'); if (j && j.length > 40000) throw new Error('marcações demais para guardar'); await cqPatch(cur(), { jpM: j || null }); },   /* v370: teto de 40 mil caracteres: o pedido divide o documento do mês com os outros pedidos */
-      salvarCk: (L) => { if (!podeAna) return; clearTimeout(ckT); ckT = setTimeout(() => { cqPatch(cur(), { jpChk: L }).catch(() => {}); }, 800); },
-      aprovar: async (chk, obs) => { if (!podeAna) throw new Error('Só quem analisa o Data Book (com acesso Lança em Certificados) pode aprovar.'); { const av = jpAnaAviso(cur()); if (av.bloq) throw new Error(av.t); } const at = Date.now(), nome = cqMeNome(); await cqPatch(cur(), { jpA: clean({ st: 'lib', at, by: DB.me || null, em: cqMe(), nome, chk, dur: at - aberto, obs: obs || null, h: jpHist(cur(), { st: 'lib', at, nome, n: chk.length, dur: at - aberto }) }) }, 'Data Book analisado, OK (Jurong / Polar1) · conferência completa'); toast(`Pedido ${cqNum(cur())} liberado.`); },
-      devolver: async (motivo, chk) => { if (!podeAna) throw new Error('Só quem analisa o Data Book (com acesso Lança em Certificados) pode devolver.'); const at = Date.now(), nome = cqMeNome(); await cqPatch(cur(), { jpA: clean({ st: 'dev', at, by: DB.me || null, em: cqMe(), nome, motivo, chk, h: jpHist(cur(), { st: 'dev', at, nome, motivo }) }) }, 'Data Book devolvido para correção: ' + motivo); toast(`Pedido ${cqNum(cur())} voltou para A fazer.`); },
+      salvarMarcas: async (j) => { j = j == null ? null : String(j); if (!podeAna) throw new Error('só quem analisa grava marcações'); if (j && j.length > 40000) throw new Error('marcações demais para guardar'); await cqPatch(cur(), { jpM: j || null }); },   /* v370: teto de 40 mil caracteres: o pedido divide o documento do mês com os outros pedidos */
+      salvarCk: (L) => { if (!podeAna) return; L = lst(L); clearTimeout(ckT); ckT = setTimeout(() => { cqPatch(cur(), { jpChk: L }).catch(() => {}); }, 800); },
+      aprovar: async (chk, obs) => { chk = lst(chk); obs = obs == null ? '' : String(obs); if (!podeAna) throw new Error('Só quem analisa o Data Book (com acesso Lança em Certificados) pode aprovar.'); { const av = jpAnaAviso(cur()); if (av.bloq) throw new Error(av.t); } const at = Date.now(), nome = cqMeNome(); await cqPatch(cur(), { jpA: clean({ st: 'lib', at, by: DB.me || null, em: cqMe(), nome, chk, dur: at - aberto, obs: obs || null, h: jpHist(cur(), { st: 'lib', at, nome, n: chk.length, dur: at - aberto }) }) }, 'Data Book analisado, OK (Jurong / Polar1) · conferência completa'); toast(`Pedido ${cqNum(cur())} liberado.`); },
+      devolver: async (motivo, chk) => { chk = lst(chk); motivo = String(motivo || ''); if (!podeAna) throw new Error('Só quem analisa o Data Book (com acesso Lança em Certificados) pode devolver.'); const at = Date.now(), nome = cqMeNome(); await cqPatch(cur(), { jpA: clean({ st: 'dev', at, by: DB.me || null, em: cqMe(), nome, motivo, chk, h: jpHist(cur(), { st: 'dev', at, nome, motivo }) }) }, 'Data Book devolvido para correção: ' + motivo); toast(`Pedido ${cqNum(cur())} voltou para A fazer.`); },
       fechar: () => { const w = $('#jpaw'); if (w) w.remove(); document.body.style.overflow = ''; render(); },
     };
     void a0;
