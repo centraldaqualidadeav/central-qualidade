@@ -3,6 +3,7 @@
 <head>
 <script>try{if(window.self!==window.top&&window.parent.CQ_CERT_HOST&&!/[?&]leitor=1/.test(location.search))document.documentElement.classList.add("cq-embed")}catch(e){}</script>
 <style>html.cq-embed .topbar,html.cq-embed .panel,html.cq-embed .panel-hint{display:none!important}html.cq-embed body{min-height:0}html.cq-embed .app{padding:14px 12px 28px}html.cq-embed .folhas{top:0}/* v85: Documento completo (NF + certificado Aços Vital + certificados de origem) */
+.dc-trv { margin: 0 0 12px; border: 1px solid #c0392b; background: #fdecea; color: #7a1d12; border-radius: 8px; padding: 10px 12px; font-size: 13px; } .dc-trv ul { margin: 6px 0; padding-left: 18px; } .dc-trv span { display: block; color: #5b2a22; }
 .dc-ov { position: fixed; inset: 0; z-index: 3000; background: rgba(8, 20, 34, .55); display: grid; place-items: start center; overflow: auto; padding: 24px 16px; }
 .dc-dlg { position: relative; width: min(1180px, 100%); background: #fff; color: #17212b; border-radius: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, .3); overflow: hidden; font-family: inherit; }
 .dc-dh { display: flex; align-items: center; gap: 14px; padding: 16px 22px; border-bottom: 1px solid #d6dbe1; flex-wrap: wrap; }
@@ -520,7 +521,7 @@ select.fld option { color: #000; font-weight: normal; }
 
 /* ---------------- toast & dialog ---------------- */
 .toast {
-  position: fixed; left: 50%; bottom: 24px; z-index: 50;
+  position: fixed; left: 50%; bottom: 24px; z-index: 3600;   /* v397: na frente da janela do Data Book e dos avisos */
   transform: translate(-50%, 20px);
   background: #002340; color: #FFF;
   font-size: 14px; padding: 10px 16px; border-radius: 8px;
@@ -533,7 +534,7 @@ select.fld option { color: #000; font-weight: normal; }
 .toast.err { background: var(--warn); }
 
 .modal-overlay {
-  position: fixed; inset: 0; z-index: 60;
+  position: fixed; inset: 0; z-index: 3500;   /* v397: na frente da janela do Data Book (.dc-ov 3000) */
   background: rgba(0, 0, 0, 0.35);
   display: flex; align-items: center; justify-content: center;
   padding: 16px;
@@ -4114,7 +4115,8 @@ function jpTravaMat(cert, ci, add) {
     const chk = (c, nome, ok, txtFalta) => { const f = mf(n, c); if (!f) return; if (!ok(v(f.ref))) add(ci, f.ref, 'trava', `${tit}: ${nome} ${txtFalta}`); };
     const numOk = x => x !== '' && numDe(x) != null;
     const ap = x => /^AP(ROVADO)?$/i.test(x);
-    chk(8, 'impacto Charpy · temperatura (°C)', numOk, 'obrigatória');
+    const tempOk = x => numOk(String(x).replace(/[−–—]/g, '-').replace(/\s*[°º]?\s*C\s*$/i, '').replace(/\s+/g, '').trim());   /* v397: aceita "-46 °C", "-46°C", "−46" */
+    chk(8, 'impacto Charpy · temperatura (°C)', tempOk, 'obrigatória');
     chk(9, 'impacto Charpy · média (J)', numOk, 'obrigatória');
     chk(11, 'PM (partícula magnética)', ap, 'precisa estar AP');
     chk(17, 'visual', ap, 'precisa estar AP');
@@ -4670,7 +4672,36 @@ async function dcConferencia() {
   const n2 = await dcConfereOrigem(cert);
   DC.conf = { n1, n2 };
 }
-function dcFechar() { if (DC.ov) { DC.ov.remove(); DC.ov = null; document.removeEventListener('keydown', dcTecla, true); } }
+function dcFechar() { if (DC.ov) { clearInterval(DC.tmr); DC.tmr = 0; if (DC.chave) dcmGuarda(true); DC.ov.remove(); DC.ov = null; document.removeEventListener('keydown', dcTecla, true); } }
+/* v398: a montagem do Data Book (NF, certificados de origem, ordem, etiquetas, páginas excluídas e giradas) fica guardada
+   NESTE computador até ser enviada/salva: fechar a janela para corrigir o certificado não perde nada. Chave: pedido + nº do certificado. */
+const DCM_DB = 'cq-dc-montagem';
+const dcmChave = () => 'm:' + (NS || '') + '|' + cleanText(state.v[REF_NUMERO] || '').trim();
+function dcmAbre() { return new Promise((res, rej) => { try { const r = indexedDB.open(DCM_DB, 1); r.onupgradeneeded = () => { r.result.createObjectStore('m'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); }
+async function dcmOp(modo, fn) {
+  const db = await dcmAbre();
+  try { return await new Promise((res, rej) => { const tx = db.transaction('m', modo); let out; const q = fn(tx.objectStore('m')); if (q) q.onsuccess = () => { out = q.result; }; tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); }
+  finally { db.close(); }
+}
+const dcmLer = k => dcmOp('readonly', st => st.get(k)).catch(() => null);
+const dcmApaga = k => dcmOp('readwrite', st => st.delete(k)).catch(() => {});
+const dcmSer = o => (o && o.bytes ? { uid: o.uid, nome: o.nome, tam: o.tam, bytes: o.bytes, pags: o.pags, foto: !!o.foto, etq: o.etq ? JSON.parse(JSON.stringify(o.etq)) : null } : null);
+const dcmSig = () => JSON.stringify([DC.nf && DC.nf.uid, DC.orig.map(o => [o.uid, o.etq || null]), [...DC.excl], [...DC.giro], DC.nomeMexido ? DC.nome : '']);
+let dcmUlt = '', dcmT = 0;
+async function dcmGuarda(forca) {
+  const k = DC.chave; if (!k) return;
+  if (!DC.nf && !DC.orig.length) { if (dcmUlt) { dcmUlt = ''; await dcmApaga(k); } return; }
+  const sig = dcmSig(); if (!forca && sig === dcmUlt) return; dcmUlt = sig;
+  const rec = { at: Date.now(), num: cleanText(state.v[REF_NUMERO] || '').trim(), nf: dcmSer(DC.nf), orig: DC.orig.map(dcmSer).filter(Boolean), excl: [...DC.excl], giro: [...DC.giro], nome: DC.nomeMexido ? DC.nome : '' };
+  try { await dcmOp('readwrite', st => st.put(rec, k)); } catch (e) { console.error(e); }
+}
+async function dcmVolta(o) {
+  const bytes = o.bytes instanceof Uint8Array ? o.bytes : new Uint8Array(o.bytes), d = await dcPdfJs(bytes);
+  const n = +String(o.uid || '').replace(/\D/g, ''); if (n > dcUid) dcUid = n;
+  Object.values(o.etq || {}).forEach(L => (L || []).forEach(e => { const m = +String(e && e.id || '').replace(/\D/g, ''); if (m > dcSeq) dcSeq = m; }));
+  const r = Object.assign({}, o, { bytes, doc: d, thumb: await dcRender(d, 1, 120) }); if (!r.etq) delete r.etq; return r;
+}
+const dcmQuando = t => { const d = new Date(t || 0); return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + ' às ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const dcTemEtq = () => DC.orig.some(o => Object.values(o.etq || {}).some(L => L.length));
 function dcTecla(e) {
   if (DC.ov && DC.passo === 2 && (e.ctrlKey || e.metaKey) && !e.altKey && /^[cv]$/i.test(e.key)) {   /* Ctrl+C / Ctrl+V na etiqueta (fora das caixas de texto) */
@@ -4689,10 +4720,30 @@ function dcVer(bytes) {
 async function abrirDocCompleto() {
   if (!nomeArquivo(state)) { await exigirNumero('Documento completo'); return; }
   dcFechar();
-  Object.assign(DC, { clip: null, passo: 1, nf: null, cert: null, orig: [], nome: dcNomePadrao(), nomeMexido: false, final: null, finalPdf: null, sel: 0, arr: -1, cur: null, selE: null, excl: new Set(), exclRot: [], giro: new Map() });
+  const chave = dcmChave(), rec = await dcmLer(chave);
+  let volta = null;
+  if (rec && (rec.nf || (rec.orig || []).length)) {
+    const ne = (rec.orig || []).reduce((n, o) => n + Object.values(o.etq || {}).reduce((m, L) => m + (L || []).length, 0), 0);
+    const r = await showDialog({ title: 'Montagem guardada', message: `Este Data Book já estava sendo montado neste computador (${dcmQuando(rec.at)}): ${[rec.nf ? 'a nota fiscal' : '', (rec.orig || []).length ? `${rec.orig.length} certificado${rec.orig.length > 1 ? 's' : ''} de origem` : '', ne ? `${ne} etiqueta${ne > 1 ? 's' : ''}` : ''].filter(Boolean).join(', ')}.\n\nO certificado Aços Vital é gerado de novo (com as correções que você fez).`, buttons: [{ label: 'Começar do zero', value: 'zero' }, { label: 'Continuar de onde parou', value: 'volta', primary: true }] });
+    if (r === 'zero') await dcmApaga(chave); else volta = rec;
+  }
+  Object.assign(DC, { clip: null, passo: 1, nf: null, cert: null, orig: [], nome: dcNomePadrao(), nomeMexido: false, final: null, finalPdf: null, sel: 0, arr: -1, cur: null, selE: null, excl: new Set(), exclRot: [], giro: new Map(), chave: null, trv: [] });
+  dcmUlt = '';
+  try { DC.trv = wsTrava() ? conferir(doc.certs).filter(x => x.tipo === 'trava').map(x => (doc.certs.length > 1 ? rotuloFolha(x.ci) + ' · ' : '') + x.msg) : []; } catch (e) { DC.trv = []; }   /* v398: a trava avisa logo no começo */
   const ov = document.createElement('div'); ov.className = 'dc-ov'; DC.ov = ov; document.body.appendChild(ov);
   document.addEventListener('keydown', dcTecla, true);
   dcDesenhar();
+  if (volta) {
+    try {
+      if (volta.nf) { DC.nf = await dcmVolta(volta.nf); try { DC.nf.conf = await dcConfereNf(DC.nf); } catch (e) { /* sem conferência */ } }
+      for (const o of volta.orig || []) { try { DC.orig.push(await dcmVolta(o)); } catch (e) { console.error(e); } }
+      DC.excl = new Set(volta.excl || []); DC.giro = new Map(volta.giro || []);
+      if (volta.nome) { DC.nome = volta.nome; DC.nomeMexido = true; }
+      toast('Montagem recuperada: continue de onde parou.');
+    } catch (e) { console.error(e); toast('Não deu para recuperar a montagem guardada.', true); }
+  }
+  DC.chave = chave; DC.tmr = setInterval(() => { if (DC.ov === ov) dcmGuarda(); }, 4000);
+  if (DC.ov === ov) dcDesenhar();
   try {
     const certs = doc.certs.length > 1 ? doc.certs : [state];
     const bytes = new Uint8Array(await buildPdf(certs).arrayBuffer()), d = await dcPdfJs(bytes);
@@ -4700,9 +4751,12 @@ async function abrirDocCompleto() {
   } catch (e) { console.error(e); DC.cert = { erro: String(e && e.message || e) }; }
   if (DC.ov === ov) dcDesenhar();
 }
+/* v398: a trava Jurong / Polar1 avisa logo ao abrir (antes de montar tudo) */
+const dcTrvHTML = () => ((DC.trv || []).length ? `<div class="dc-trv"><b>⛔ Antes de enviar, preencha no certificado:</b><ul>${DC.trv.slice(0, 10).map(t => `<li>${dcEsc(t)}</li>`).join('')}</ul><span>Pode montar o Data Book agora. Para corrigir, toque em <b>Fechar · fica guardado</b>, arrume o certificado, salve e abra o Montar Data Book de novo: a montagem volta de onde parou.</span></div>` : '');
 const DC_ROLOS = ['.dc-dlg', '.dc-bd', '.dc-th2', '.dc-cv', '.dc-sd2', '.dc-strip', '.dc-sd', '.dc-ol'];
 function dcDesenhar() {
   const ov = DC.ov; if (!ov) return;
+  clearTimeout(dcmT); dcmT = setTimeout(() => dcmGuarda(), 700);   /* v398 */
   /* v203: guarda onde cada rolagem estava (a janela, a lista de folhas, a página, o lado) para não voltar para o alto a cada clique */
   const rolo = DC.roloPasso === DC.passo ? [[null, ov.scrollTop, ov.scrollLeft], ...DC_ROLOS.map(q => { const el = ov.querySelector(q); return el ? [q, el.scrollTop, el.scrollLeft] : null; }).filter(Boolean)] : [];
   DC.roloPasso = DC.passo;
@@ -4713,7 +4767,7 @@ function dcDesenhar() {
   if (DC.passo === 1) {
     const nfTag = DC.nf && DC.nf.conf ? `<span class="dc-tag ${DC.nf.conf.st === 'ok' ? '' : 'w'}">${DC.nf.conf.st === 'ok' ? '✓ ' : '⚠ '}${dcEsc(DC.nf.conf.txt)}</span>` : '';
     const ct = DC.cert ? (DC.cert.erro ? `<span class="dc-tag w">⚠ não deu para gerar: ${dcEsc(DC.cert.erro)}</span>` : `<span class="dc-tag">✓ ${(doc.certs.length > 1 ? doc.certs.length + ' folhas' : '1 folha')}${(typeof iogpAtivo === 'function' && iogpAtivo(state)) ? ' · IOGP S-563' : ''}</span>`) : '<span class="dc-mut">gerando…</span>';
-    corpo = `<div class="dc-bd">
+    corpo = `<div class="dc-bd">${dcTrvHTML()}
       <div class="dc-grp"><div class="dc-gh"><span class="n">1</span>Nota fiscal <small>PDF da DANFE</small><div class="r"><button type="button" class="btn secondary" data-dc="nf">${DC.nf ? 'Trocar' : 'Escolher PDF da nota'}</button></div></div>
         ${DC.nf ? it(DC.nf, nfTag, '<button type="button" class="btn secondary" data-dc="ver-nf">Ver</button><button type="button" class="btn secondary dc-x" data-dc="tira-nf">Tirar</button>') : '<div class="dc-drop" data-drop="nf">Arraste aqui o PDF da nota fiscal, ou use "Escolher PDF da nota".</div>'}</div>
       <div class="dc-grp"><div class="dc-gh"><span class="n">2</span>Certificado Aços Vital <small>sai pronto deste certificado (o mesmo do "Salvar PDF")</small></div>
@@ -4746,10 +4800,10 @@ function dcDesenhar() {
         <span class="dc-mut">Clique numa página para ver grande. Para mudar uma etiqueta, volte ao passo 2.</span></div></div>`;
   }
   const pe = DC.passo === 1
-    ? `<label class="dc-fn"><span>Nome do arquivo</span><input id="dc-nome" class="dc-in" value="${dcEsc(DC.nome)}" spellcheck="false"></label><button type="button" class="btn secondary" data-dc="fechar">Cancelar</button><button type="button" class="btn primary" data-dc="${DC.orig.length ? 'ir2' : 'ir3'}" ${DC.cert && DC.cert.bytes ? '' : 'disabled'}>${DC.orig.length ? 'Próximo: etiquetas →' : 'Próximo: conferir →'}</button>`
+    ? `<label class="dc-fn"><span>Nome do arquivo</span><input id="dc-nome" class="dc-in" value="${dcEsc(DC.nome)}" spellcheck="false"></label><button type="button" class="btn secondary" data-dc="fechar" title="Fecha a janela; a montagem fica guardada neste computador">Fechar · fica guardado</button><button type="button" class="btn primary" data-dc="${DC.orig.length ? 'ir2' : 'ir3'}" ${DC.cert && DC.cert.bytes ? '' : 'disabled'}>${DC.orig.length ? 'Próximo: etiquetas →' : 'Próximo: conferir →'}</button>`
     : DC.passo === 2
-    ? `<button type="button" class="btn secondary" data-dc="ir1">← Voltar</button><span class="dc-mut" style="text-align:center"><b class="${dcComEtq() === DC.orig.length ? 'dc-okt' : 'dc-wt'}">${dcComEtq()} de ${DC.orig.length}</b> certificado${DC.orig.length > 1 ? 's' : ''} de origem com etiqueta</span><button type="button" class="btn secondary" data-dc="fechar">Cancelar</button><button type="button" class="btn primary" data-dc="ir3">Próximo: conferir →</button>`
-    : `<button type="button" class="btn secondary" data-dc="${DC.orig.length ? 'ir2' : 'ir1'}">← Voltar</button><span></span><button type="button" class="btn secondary" data-dc="fechar">Cancelar</button>`;
+    ? `<button type="button" class="btn secondary" data-dc="ir1">← Voltar</button><span class="dc-mut" style="text-align:center"><b class="${dcComEtq() === DC.orig.length ? 'dc-okt' : 'dc-wt'}">${dcComEtq()} de ${DC.orig.length}</b> certificado${DC.orig.length > 1 ? 's' : ''} de origem com etiqueta</span><button type="button" class="btn secondary" data-dc="fechar" title="Fecha a janela; a montagem fica guardada neste computador">Fechar · fica guardado</button><button type="button" class="btn primary" data-dc="ir3">Próximo: conferir →</button>`
+    : `<button type="button" class="btn secondary" data-dc="${DC.orig.length ? 'ir2' : 'ir1'}">← Voltar</button><span></span><button type="button" class="btn secondary" data-dc="fechar" title="Fecha a janela; a montagem fica guardada neste computador">Fechar · fica guardado</button>`;
   ov.innerHTML = `<div class="dc-dlg" role="dialog" aria-modal="true" aria-label="Documento completo">
     <div class="dc-dh"><h2>Documento completo</h2><span class="dc-mut">NF + certificado Aços Vital + certificados de origem, nesta ordem</span><span class="dc-cli">${dcEsc(cli)}${certNum ? ' · certificado ' + dcEsc(certNum) : ''}</span><button type="button" class="dc-close" data-dc="fechar" aria-label="Fechar">✕</button></div>
     <div class="dc-steps">${passos}</div>${corpo}<div class="dc-ft${DC.passo === 1 ? '' : DC.passo === 2 ? ' p2' : ' p3'}">${pe}</div></div>`;
@@ -4779,8 +4833,7 @@ function dcLigar() {
     const b = e.target.closest('[data-dc]'); if (!b) { if (e.target === ov) { /* clique fora não fecha: não perder os arquivos */ } return; }
     const a = b.dataset.dc, i = +b.dataset.i;
     if (a === 'fechar') {   /* com etiquetas postas, pede para clicar de novo */
-      if (dcTemEtq() && b.dataset.conf !== '1') { b.dataset.conf = '1'; const t0 = b.textContent; b.textContent = b.classList.contains('dc-close') ? '?' : 'Fechar sem salvar?'; b.classList.add('dc-conf'); setTimeout(() => { if (b.isConnected) { b.dataset.conf = ''; b.textContent = t0; b.classList.remove('dc-conf'); } }, 4000); return; }
-      dcFechar();
+      dcFechar(); if (DC.nf || DC.orig.length) toast('Montagem guardada neste computador: ao abrir o Montar Data Book de novo, ela volta.');   /* v398 */
     }
     else if (await dcAcao2(a, b)) { /* passo 2 */ }
     else if (a === 'ir2') dcIr2();
@@ -4888,6 +4941,7 @@ async function dcSalvar(btn) {
     if (querLog) { try { const h = wsHost(); const ne = DC.orig.reduce((n, o) => n + Object.values(o.etq || {}).reduce((m, L) => m + L.length, 0), 0); if (h && h.acao) h.acao('log', `Documento completo salvo: ${salvo} · ${DC.final.pags} página(s)${DC.nf ? ' · com a NF' : ' · sem a NF'} · ${DC.orig.length} certificado(s) de origem · ${ne} etiqueta(s)`); } catch (e) { /* só o histórico */ } }
     toast(tvDB ? `Data Book salvo na Central (${DC.final.pags} páginas): vai para a Análise do Data Book.` : `Documento completo salvo: ${salvo} (${DC.final.pags} páginas)`);
     try { const h = wsHost(); if (h && h.acao && (typeof h.etqDB === 'function' ? h.etqDB() : typeof h.etqPdf === 'function' && h.etqPdf())) { const m = { bytes: DC.final.bytes };   /* v366: vai o original para o Drive (em partes); a cópia leve só se o Google recusar */ if (m && m.bytes) { const b0 = m.bytes; h.acao(typeof h.etqDB === 'function' ? 'etqDB' : 'etqPdf', { bytes: b0, nome: salvo, leve: async (alvo) => { const r = await dcParaDrive(b0, alvo); return r.comp ? r : null; } }); } } } catch (e) { console.error(e); }   /* v323/v324: PDF sem a NF para a página do QR · v324: logo depois do Data Book, oferece a etiqueta */
+    if (DC.chave) { const k0 = DC.chave; DC.chave = null; dcmUlt = ''; dcmApaga(k0); }   /* v398: enviado/salvo: a montagem guardada sai */
     dcFechar();
   } catch (e) { console.error(e); toast('Não foi possível salvar: ' + (e && e.message ? e.message : e), true); btn.disabled = false; }
 }
@@ -7540,7 +7594,7 @@ document.addEventListener('drop', e => {
   const files = [...((e.dataTransfer && e.dataTransfer.files) || [])];
   if (!files.length) return;
   e.preventDefault();
-  if (document.querySelector('.modal-overlay')) return;
+  if (document.querySelector('.modal-overlay') || document.querySelector('.dc-ov')) return;   /* v398: com o Montar Data Book aberto, arrastar vale só para ele */
   const pdf = files.find(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
   const planilhas = files.filter(f => /\.xls[xm]$/i.test(f.name));
   if (pdf) importarPedido(pdf);
