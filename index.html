@@ -1272,6 +1272,16 @@ table.t tbody tr.pend td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
 .cfgitem .use { font-size: 11.5px; color: var(--ink-3); }
 .cfgitem textarea { width: 100%; min-height: 150px; font: 12.5px/1.5 var(--f-body); border: 1px solid var(--line-2); border-radius: 5px; padding: 7px 9px; background: var(--surface); resize: vertical; }
 .cfgitem.dirty { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+.hbusca { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(130px, 180px)); gap: 10px; margin: 4px 0 8px; }   /* v400: busca no Histórico */
+.hbusca label { display: grid; gap: 4px; font: 600 11px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); min-width: 0; }
+.hbusca input, .hbusca select { height: 40px; border: 1px solid var(--line-2, var(--line)); border-radius: 8px; padding: 0 10px; font: 400 14px var(--f-body); color: var(--ink); background: var(--surface); text-transform: none; letter-spacing: 0; min-width: 0; width: 100%; }
+.hbusca input:focus, .hbusca select:focus { outline: 2px solid var(--brand, #e74516); outline-offset: -1px; }
+.hacts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); margin: 0 0 10px; }
+.hacts .chip { height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font: 500 12.5px var(--f-body); cursor: pointer; }
+.hacts .chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.hinfo { font-size: 13px; color: var(--ink-2); margin: 4px 0 8px; } .hmais { text-align: center; margin: 14px 0 4px; }
+.hist mark { background: color-mix(in srgb, #e74516 22%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+@media (max-width: 760px) { .hbusca { grid-template-columns: 1fr 1fr; } .hbusca .hb-q { grid-column: 1 / -1; } }
 .hist { list-style: none; margin: 0; padding: 0; display: grid; }
 .hist li { display: grid; grid-template-columns: 88px 10px minmax(0, 1fr); gap: 10px; padding: 9px 4px; border-bottom: 1px solid var(--line); align-items: start; }
 .hist li .h { font: 500 12px/1.5 var(--f-mono); color: var(--ink-2); text-align: right; }
@@ -2302,6 +2312,8 @@ body.tabmode .main { padding: 0 !important; }
 .jpc .cqf { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; } .btn.jpok { background: var(--ok); border-color: var(--ok); color: #0d1a13; } .jplock { font-size: 12px; color: var(--warn); }
 /* v362: tela de análise do Data Book */
 .modal.jpan-m { width: min(1320px, 96vw); max-width: none; }
+.jpmot.jparq { margin-top: 6px; border-color: color-mix(in srgb, var(--warn) 60%, transparent); background: color-mix(in srgb, var(--warn) 12%, transparent); } .jpmot.jparq b { color: var(--warn); } .jparqb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }   /* v399 */
+.jparqok { margin-top: 5px; font-size: 11.5px; color: var(--ok); }
 .jpcar { margin-top: 6px; display: inline-block; border: 1px dashed color-mix(in srgb, var(--ok) 70%, transparent); color: var(--ok); border-radius: 6px; padding: 3px 8px; font: 500 11.5px var(--f-mono); line-height: 1.4; }
 .jpaw { position: fixed; inset: 0; z-index: 900; background: var(--bg); } .jpaw iframe { width: 100%; height: 100%; border: 0; display: block; }
 .jpan { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 16px; min-height: 70vh; }
@@ -7755,7 +7767,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 398; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 400; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -8305,7 +8317,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
   const QC_PIP = QC_MINI && /[?&]pip\b/.test(location.search);
   const LEVE = CQ_ABA || QC_MINI;
   if (QC_MINI) { document.body.classList.add('qcmini'); if (QC_PIP) document.body.classList.add('qcpip'); document.title = 'QualiChat'; }
-  const S = { model: null, audit: [], idx: null, today: E.todaySerial(), view: CQ_ABA ? 'certq' : QC_MINI ? 'qchat' : 'painel', f: {}, t: {}, form: 'av', editKey: null, rq: '', repMonth: null, stale: false, histDays: 7 };
+  const S = { model: null, audit: [], idx: null, today: E.todaySerial(), view: CQ_ABA ? 'certq' : QC_MINI ? 'qchat' : 'painel', f: {}, t: {}, form: 'av', editKey: null, rq: '', repMonth: null, stale: false, histDays: 30 };
   const DB = { db: null, user: null, me: null, canWrite: null, docs: { AV: {}, SERV: {}, RNC: {}, INS: {}, RNCC: {} }, snapPend: {}, cfg: null, ready: {}, where: {}, meta: {}, names: {}, perfU: {}, state: 'wait', last: null, raw: null, numer: {}, owner: false, admin: null };
 
   /* ================= utilidades ================= */
@@ -19488,29 +19500,80 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   };
 
   /* ================= HISTÓRICO ================= */
+  /* v400: busca no Histórico: texto (PV, NF, lote, corrida, pessoa, campo), módulo, quem, ação e período (7, 30 ou 90 dias;
+     cada dia é uma leitura no banco). O que já foi lido fica guardado até mudar o período; filtrar não lê de novo. */
+  const histSem = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const histAcao = (a) => (a === 'novo' || a === 'criado' ? 'lançou' : a === 'excluído' || a === 'excluido' ? 'excluiu' : 'alterou');
+  const histAcaoK = (a) => (a === 'novo' || a === 'criado' ? 'novo' : a === 'excluído' || a === 'excluido' ? 'exc' : 'alt');
+  function histMarca(txt, q) {
+    const t = String(txt == null ? '' : txt); if (!q.length) return esc(t);
+    const base = histSem(t), R = [];
+    q.forEach((p) => { let i = base.indexOf(p); while (p && i >= 0) { R.push([i, i + p.length]); i = base.indexOf(p, i + p.length); } });
+    if (!R.length) return esc(t);
+    R.sort((a, b) => a[0] - b[0]); const M = []; R.forEach((r) => { const l = M[M.length - 1]; if (l && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else M.push(r.slice()); });
+    let out = '', at = 0; M.forEach(([a, b]) => { out += esc(t.slice(at, a)) + '<mark>' + esc(t.slice(a, b)) + '</mark>'; at = b; }); return out + esc(t.slice(at));
+  }
   VIEWS.historico = async (main) => {
-    main.innerHTML = `<div class="view">${head('Histórico de alterações', 'Quem lançou, alterou ou excluiu o quê. Mostrando os últimos ' + S.histDays + ' dias.', '<button class="btn" type="button" id="h-more">Carregar mais 7 dias</button>')}<div id="h-out"><div class="loading"><span class="spin"></span><span>Carregando…</span></div></div></div>`;
-    $('#h-more').onclick = () => { S.histDays += 7; render(); };
-    const days = [];
-    for (let i = 0; i < S.histDays; i++) { const d = new Date(); d.setDate(d.getDate() - i); days.push(today8(d)); }
-    const snaps = await Promise.all(days.map((d) => DB.db.doc('log/' + d).get().catch(() => null)));
-    const entries = [];
-    snaps.forEach((s) => { if (s && s.exists) Object.values((s.data().e) || {}).forEach((e) => { if (e && e.key !== 'qc') entries.push(e); }); });   /* v193: sem o QualiChat */
-    entries.sort((a, b) => b.at - a.at);
-    if (typeof window.CQ_ACCESS === 'function') { for (let i = entries.length - 1; i >= 0; i--) { const m = entries[i].mod; const col = MOD[m] ? MOD[m].col : (VIEW_COL[m] || null); if (m !== 'GERAL' && col && !vis(col)) entries.splice(i, 1); } }
-    await resolveNames(entries.map((e) => e.by));
-    const out = $('#h-out'); if (!out || S.view !== 'historico') return;
-    if (!entries.length) { out.innerHTML = '<div class="empty">Nenhuma alteração nesse período. Os lançamentos feitos no app aparecem aqui.</div>'; return; }
-    let html = '', lastDay = '';
+    const HF = S.histF || (S.histF = { q: '', mod: '', by: '', act: '' });
+    if (![7, 30, 90].includes(S.histDays) && S.histDays < 90) S.histDays = 30;
+    const perOpts = [7, 30, 90].concat(S.histDays > 90 ? [S.histDays] : []);
+    main.innerHTML = `<div class="view">${head('Histórico de alterações', 'Quem lançou, alterou ou excluiu o quê.')}
+      <div class="hbusca"><label class="hb-q"><span>Buscar</span><input id="h-q" type="search" placeholder="⌕  PV, NF, lote, corrida, pessoa, campo ou texto" value="${esc(HF.q)}" autocomplete="off"></label>
+        <label><span>Módulo</span><select id="h-mod"><option value="">Todos</option></select></label>
+        <label><span>Quem</span><select id="h-by"><option value="">Todos</option></select></label>
+        <label><span>Período</span><select id="h-per">${perOpts.map((d) => `<option value="${d}"${S.histDays === d ? ' selected' : ''}>Últimos ${d} dias</option>`).join('')}</select></label></div>
+      <div class="hacts">Ação: ${[['', 'Todas'], ['novo', 'Lançou'], ['alt', 'Alterou'], ['exc', 'Excluiu']].map(([k, l]) => `<button type="button" class="chip" data-hact="${k}" aria-pressed="${HF.act === k}">${l}</button>`).join('')}</div>
+      <div id="h-out"><div class="loading"><span class="spin"></span><span>Carregando o histórico…</span></div></div></div>`;
+    if (!S.histC || S.histC.days !== S.histDays) {
+      const days = [];
+      for (let i = 0; i < S.histDays; i++) { const d = new Date(); d.setDate(d.getDate() - i); days.push(today8(d)); }
+      const snaps = await Promise.all(days.map((d) => DB.db.doc('log/' + d).get().catch(() => null)));
+      const entries = [];
+      snaps.forEach((s) => { if (s && s.exists) Object.values((s.data().e) || {}).forEach((e) => { if (e && e.key !== 'qc') entries.push(e); }); });   /* v193: sem o QualiChat */
+      entries.sort((a, b) => b.at - a.at);
+      if (typeof window.CQ_ACCESS === 'function') { for (let i = entries.length - 1; i >= 0; i--) { const m = entries[i].mod; const col = MOD[m] ? MOD[m].col : (VIEW_COL[m] || null); if (m !== 'GERAL' && col && !vis(col)) entries.splice(i, 1); } }
+      await resolveNames(entries.map((e) => e.by));
+      S.histC = { days: S.histDays, entries };
+    }
+    if (S.view !== 'historico' || !$('#h-out')) return;
+    const ENT = S.histC.entries;
     const fmtv = (n, v) => (v == null || v === '' ? '(vazio)' : DATEF.has(n) && typeof v === 'number' ? E.fmtDate(v) : String(v));
-    entries.forEach((e) => {
-      const day = dmy(e.at);
-      if (day !== lastDay) { html += (lastDay ? '</ul>' : '') + `<div class="dayhead">${day}</div><ul class="hist">`; lastDay = day; }
-      const ch = e.campos ? Object.entries(e.campos).map(([n, [a, b]]) => `${esc(FLABEL[n] || n)}: <del>${esc(fmtv(n, a))}</del> → <ins>${esc(fmtv(n, b))}</ins>`).join(' · ') : '';
-      const canOpen = (MODS.includes(e.mod) && e.act !== 'excluído' && findRec(e.mod, e.key)) || (e.mod === 'SOLD' && e.act !== 'excluído' && SD.ready && !!soldW(e.key)) || (e.mod === 'RIF' && e.act !== 'excluído' && !!RFI.ped[e.key]) || (e.mod === 'CERTQ' && CQF.ready && cqCards().some((o) => cqNum(o) === String(e.key))) || (e.mod === 'IQF' && /^[a-z0-9_]+$/i.test(e.key) && e.key !== 'cfg' && !/^m-/.test(e.key));
-      html += `<li style="--c:${(MOD[e.mod] || MOD.GERAL).c}" ${canOpen ? `data-open="${e.mod}:${esc(e.key)}" tabindex="0"` : ''}><span class="h">${hhmm(e.at)}</span><span class="dot"></span><div><div class="t1"><b>${esc(who(e.by))}</b> ${esc(e.act === 'novo' ? 'lançou' : e.act === 'excluído' ? 'excluiu' : 'alterou')} · ${esc(e.label || e.key)}</div>${ch ? `<div class="t2">${ch}</div>` : ''}</div></li>`;
-    });
-    out.innerHTML = html + '</ul>';
+    /* opções de módulo e de quem: só o que aparece no período */
+    const mods = Array.from(new Set(ENT.map((e) => e.mod))).filter(Boolean).sort((a, b) => cmp((MOD[a] || MOD.GERAL).name, (MOD[b] || MOD.GERAL).name));
+    const bys = Array.from(new Set(ENT.map((e) => e.by || ''))).sort((a, b) => cmp(who(a), who(b)));
+    if (HF.mod && !mods.includes(HF.mod)) HF.mod = ''; if (HF.by && !bys.includes(HF.by)) HF.by = '';
+    $('#h-mod').innerHTML = '<option value="">Todos</option>' + mods.map((m) => `<option value="${esc(m)}"${HF.mod === m ? ' selected' : ''}>${esc((MOD[m] || MOD.GERAL).name || m)}</option>`).join('');
+    $('#h-by').innerHTML = '<option value="">Todos</option>' + bys.map((b) => `<option value="${esc(b)}"${HF.by === b ? ' selected' : ''}>${esc(who(b))}</option>`).join('');
+    const txtDe = (e) => { const ch = e.campos ? Object.entries(e.campos).map(([n, [a, b]]) => [FLABEL[n] || n, fmtv(n, a), fmtv(n, b)].join(' ')).join(' ') : ''; return histSem([who(e.by), histAcao(e.act), (MOD[e.mod] || MOD.GERAL).name, e.label, e.key, ch].join(' ')); };
+    function lista() {
+      const out = $('#h-out'); if (!out) return;
+      const q = histSem(HF.q.trim()).split(/\s+/).filter(Boolean);
+      const L = ENT.filter((e) => (!HF.mod || e.mod === HF.mod) && (!HF.by || (e.by || '') === HF.by) && (!HF.act || histAcaoK(e.act) === HF.act) && (!q.length || q.every((p) => txtDe(e).includes(p))));
+      const filtro = q.length || HF.mod || HF.by || HF.act;
+      const info = `<p class="hinfo">${filtro ? `<b>${NF.format(L.length)}</b> de ${NF.format(ENT.length)} alteraç${ENT.length === 1 ? 'ão' : 'ões'}` : `${NF.format(ENT.length)} alteraç${ENT.length === 1 ? 'ão' : 'ões'}`} nos últimos ${S.histDays} dias${filtro ? ` · <button type="button" class="linkbtn" id="h-limpa">limpar a busca</button>` : ''}</p>`;
+      const mais = `<p class="hmais">${filtro && !L.length ? 'Não achou? ' : ''}<button class="btn" type="button" id="h-more">${filtro ? 'Buscar' : 'Carregar'} em mais 60 dias</button></p>`;
+      if (!L.length) { out.innerHTML = info + `<div class="empty">${filtro ? 'Nada encontrado com essa busca nesse período.' : 'Nenhuma alteração nesse período. Os lançamentos feitos no app aparecem aqui.'}</div>` + mais; return ligaMais(); }
+      let html = '', lastDay = '';
+      L.slice(0, 1500).forEach((e) => {
+        const day = dmy(e.at);
+        if (day !== lastDay) { html += (lastDay ? '</ul>' : '') + `<div class="dayhead">${day}</div><ul class="hist">`; lastDay = day; }
+        const ch = e.campos ? Object.entries(e.campos).map(([n, [a, b]]) => `${histMarca(FLABEL[n] || n, q)}: <del>${histMarca(fmtv(n, a), q)}</del> → <ins>${histMarca(fmtv(n, b), q)}</ins>`).join(' · ') : '';
+        const canOpen = (MODS.includes(e.mod) && e.act !== 'excluído' && findRec(e.mod, e.key)) || (e.mod === 'SOLD' && e.act !== 'excluído' && SD.ready && !!soldW(e.key)) || (e.mod === 'RIF' && e.act !== 'excluído' && !!RFI.ped[e.key]) || (e.mod === 'CERTQ' && CQF.ready && cqCards().some((o) => cqNum(o) === String(e.key))) || (e.mod === 'IQF' && /^[a-z0-9_]+$/i.test(e.key) && e.key !== 'cfg' && !/^m-/.test(e.key));
+        html += `<li style="--c:${(MOD[e.mod] || MOD.GERAL).c}" ${canOpen ? `data-open="${e.mod}:${esc(e.key)}" tabindex="0"` : ''}><span class="h">${hhmm(e.at)}</span><span class="dot"></span><div><div class="t1"><b>${histMarca(who(e.by), q)}</b> ${esc(histAcao(e.act))} · ${histMarca(e.label || e.key, q)}</div>${ch ? `<div class="t2">${ch}</div>` : ''}</div></li>`;
+      });
+      out.innerHTML = info + html + '</ul>' + (L.length > 1500 ? `<p class="hinfo">Mostrando as 1.500 mais recentes: refine a busca.</p>` : '') + mais;
+      ligaMais();
+    }
+    function ligaMais() {
+      const m = $('#h-more'); if (m) m.onclick = () => { S.histDays += 60; render(); };
+      const l = $('#h-limpa'); if (l) l.onclick = () => { Object.assign(HF, { q: '', mod: '', by: '', act: '' }); render(); };
+    }
+    lista();
+    const qi = $('#h-q'); let tm = 0; qi.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { HF.q = qi.value; lista(); }, 200); };
+    $('#h-mod').onchange = (ev) => { HF.mod = ev.target.value; lista(); };
+    $('#h-by').onchange = (ev) => { HF.by = ev.target.value; lista(); };
+    $('#h-per').onchange = (ev) => { S.histDays = +ev.target.value; render(); };
+    $$('[data-hact]').forEach((b) => { b.onclick = () => { HF.act = b.dataset.hact; $$('[data-hact]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); lista(); }; });
   };
 
   /* ================= AUDITORIA ================= */
@@ -20691,14 +20754,16 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (et === 'fazer' && w) acts = `<button class="btn small cqgo" type="button" data-act="cq-fazer" data-key="${esc(c.k)}">${c.st === 'p' ? 'Fazer certificado' : 'Abrir o certificado · montar o Data Book'}</button>`;
     const dbl = c.etq && c.etq.pdf ? `<a class="btn small" href="${esc(c.etq.pdf)}" target="_blank" rel="noopener">📄 ${et === 'anal' ? 'Abrir Data Book' : 'Data Book (PDF)'}</a>` : '';
     if (et === 'anal') acts = `<button class="btn small jpok" type="button" data-act="jp-ana" data-key="${esc(c.k)}">${ana ? '🔍 Analisar o Data Book' : '🔍 Ver o Data Book'}</button>` + (ana ? '' : '<span class="jplock">🔒 Só quem analisa aprova</span>');
-    if (jpPodeLink(c) && !(c.dbDrv && c.dbDrv.enviando && Date.now() - (c.dbDrv.ini || 0) < 20 * 60e3)) acts += `<button class="btn small" type="button" data-act="jp-link" data-key="${esc(c.k)}" title="O PDF já está no Google Drive mas o pedido ficou sem o link">🔗 Colar o link do Drive</button>`;   /* v387 */   /* v362: a análise abre numa tela própria */
-    else if (et === 'lib' || et === 'conc') acts = dbl + (a.st === 'lib' && ((c.dbDrv && c.dbDrv.url) || (c.etq && c.etq.pdf)) ? `<button class="btn small" type="button" data-act="jp-marcas" data-key="${esc(c.k)}" title="Ver o Data Book com as marcações e o carimbo da análise">🔍 Ver a análise</button>` : '') + `<button class="btn small" type="button" data-act="cq-ver" data-key="${esc(c.k)}">Abrir</button>${w && PUB() ? `<button class="btn small cqgo" type="button" data-act="cq-etq" data-key="${esc(c.k)}">${a.etq ? 'Reimprimir etiqueta' : 'Etiqueta QR'}</button>` : ''}`;
+    const linkBtn = jpPodeLink(c) && !(c.dbDrv && c.dbDrv.enviando && Date.now() - (c.dbDrv.ini || 0) < 20 * 60e3);   /* v399: separado do if/else abaixo */
+    if (linkBtn) acts += `<button class="btn small" type="button" data-act="jp-link" data-key="${esc(c.k)}" title="O PDF já está no Google Drive mas o pedido ficou sem o link">🔗 Colar o link do Drive</button>`;   /* v387 */   /* v362: a análise abre numa tela própria */
+    if (et === 'lib' || et === 'conc') acts = dbl + (a.st === 'lib' && ((c.dbDrv && c.dbDrv.url) || (c.etq && c.etq.pdf)) ? `<button class="btn small" type="button" data-act="jp-marcas" data-key="${esc(c.k)}" title="Ver o Data Book com as marcações e o carimbo da análise">🔍 Ver a análise</button>` : '') + `<button class="btn small" type="button" data-act="cq-ver" data-key="${esc(c.k)}">Abrir</button>${w && PUB() ? `<button class="btn small cqgo" type="button" data-act="cq-etq" data-key="${esc(c.k)}">${a.etq ? 'Reimprimir etiqueta' : 'Etiqueta QR'}</button>` : ''}`;
     return `<div class="cqc jpc${zb ? ' zc' : ''}${dev ? ' jpdv' : ''}">${zb ? cqFita(c, fita) : `<div class="jpfb"><span>★ ${esc(cqCliCurto(c.cli))} · ${esc(fita)}</span></div>`}
       <div class="cqh"><b class="cqpv">${esc(cqNum(c))}</b>${c.jpPux ? '<span class="cqtag" title="Pedido antigo puxado para o módulo">puxado</span>' : ''}${ana ? `<button type="button" class="cqmenu" data-act="jp-menu" data-key="${esc(c.k)}" title="Mais ações" aria-label="Mais ações">⋯</button>` : ''}</div>
       <div class="cqs">${c.nf ? `<span class="cqnf mono">NF ${esc(c.nf)}</span>` : ''}${c.fat ? `<span class="muted">fat. ${esc(cqDH(c.fat))}</span>` : ''}</div>
       <div class="cqcli" title="${esc(c.cli)}">${esc(c.cli || '—')}</div>
       <div class="jpsts">${steps}</div>
       ${(et === 'lib' || et === 'conc') && a.st === 'lib' ? `<div class="jpcar">${esc(jpCarimbo(a))}</div>` : ''}
+      ${et === 'lib' && a.st === 'lib' ? jpArqHTML(c, w) : ''}
       ${dev && a.motivo ? `<div class="jpmot"><b>Motivo da devolução</b>${esc(a.motivo)}${c.jpM ? `<button class="btn small" type="button" data-act="jp-marcas" data-key="${esc(c.k)}" style="margin-top:6px">🖍 Ver as marcações da análise</button>` : ''}</div>` : ''}
       ${(et === 'anal' || et === 'fazer') && c.dbDrv && c.dbDrv.enviando ? `<div class="jpmot jpdrv"><b>${Date.now() - (c.dbDrv.ini || 0) < 20 * 60e3 ? '⏳ Data Book indo para o Google Drive' : '⚠ O envio do Data Book ao Drive não terminou'}</b>começou às ${esc(cqDH(c.dbDrv.ini))}${c.dbDrv.nome ? ' · ' + esc(c.dbDrv.nome) : ''}${Date.now() - (c.dbDrv.ini || 0) < 20 * 60e3 ? '' : ' · envie de novo (Montar Data Book › 3)'}</div>` : ''}
       ${(et === 'anal' || et === 'fazer') && c.dbDrv && c.dbDrv.ok === false && !c.dbDrv.enviando ? `<div class="jpmot jpdrv"><b>⚠ O Data Book não foi para o Google Drive</b>${esc(c.dbDrv.erro)}</div>` : ''}
@@ -20782,6 +20847,50 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   /* v387: o PDF está no Drive mas o pedido ficou sem o link (o envio terminou no Google e a Central não recebeu a resposta): cola o link e liga, sem montar o Data Book de novo */
   const jpTemPdf = (c) => !!((c.dbDrv && c.dbDrv.ok && c.dbDrv.url) || (c.etq && c.etq.pdf));
   const jpPodeLink = (c) => !!c && cw('certq') && !jpTemPdf(c) && !!(c.db && c.db.at) && !['lib', 'conc'].includes(jpEtapa(c));
+  /* v399: depois da análise, o cartão Liberado avisa o que falta salvar na rede: Excel e PDF do certificado e o Data Book.
+     A Central só sabe que o arquivo foi salvo/baixado por ela (não em qual pasta); "Já salvei" marca à mão. */
+  const JP_ARQ = [['xlsx', 'Excel'], ['pdf', 'PDF'], ['db', 'Data Book']];
+  const jpArqFalta = (c) => { const q = c.jpArq || {}; return q.ok ? [] : JP_ARQ.filter(([k]) => !(q[k] && q[k].at)).map(([k, l]) => [k, l]); };
+  function jpArqMarca(c, tipos, label) {
+    const q = { at: Date.now(), by: DB.me || null, nome: cqMeNome() }, p = {}; tipos.forEach((t) => { p[t] = q; });
+    return cqPatch(cqFind(c.k) || c, { jpArq: p }, label).then(() => { if (S.view === 'certq' || S.view === 'jur') render(); });
+  }
+  function jpArqHTML(c, w) {
+    const f = jpArqFalta(c), q = c.jpArq || {};
+    if (!f.length) { const u = q.ok || [q.xlsx, q.pdf, q.db].filter(Boolean).sort((x, y) => y.at - x.at)[0] || {}; return `<div class="jparqok">✓ ${q.ok ? 'Marcado como salvo na rede' : 'Excel, PDF e Data Book salvos'}${u.nome ? ' por ' + esc(u.nome) : ''}${u.at ? ' · ' + esc(cqDH(u.at)) : ''}</div>`; }
+    const fc = f.filter(([k]) => k !== 'db').map(([, l]) => l), fdb = f.some(([k]) => k === 'db');
+    const temDb = !!((c.dbDrv && c.dbDrv.ok && c.dbDrv.url) || (c.etq && c.etq.pdf));
+    return `<div class="jpmot jparq"><b>📁 Falta salvar na rede: ${esc(f.map(([, l]) => l).join(', ').replace(/, ([^,]*)$/, ' e $1'))}</b>${fc.length ? `${fc.join(' e ')}: Abrir › Abrir o certificado › Salvar.` : ''}${fc.length && fdb ? ' ' : ''}${fdb ? 'Data Book: botão “Salvar Data Book”.' : ''}
+      ${w ? `<div class="jparqb">${fdb && temDb ? `<button class="btn small" type="button" data-act="jp-dbsalva" data-key="${esc(c.k)}">💾 Salvar Data Book</button>` : ''}<button class="btn small ghost" type="button" data-act="jp-arqok" data-key="${esc(c.k)}" title="Marcar que o Excel, o PDF e o Data Book já estão na rede">Já salvei</button></div>` : ''}</div>`;
+  }
+  /* o certificado salvo pela tela do certificado (nomes dos arquivos): PDF, Excel e Data Book ("Documentação completa") */
+  function jpMarcaArq(nome) {
+    const ed = S.cqEd, c = ed && ed.k ? cqFind(ed.k) : null;
+    if (!c || !cqJP(c) || jpTrava(c) || !cw('certq') || !['lib', 'conc'].includes(jpEtapa(c))) return;
+    const L = String(nome || '').split(/ e (?=[^ ])/).map((t) => t.trim()).filter(Boolean), dbn = (t) => /documenta[çc][ãa]o completa|data ?book/i.test(t);
+    const T = [];
+    if (L.some((t) => /\.pdf$/i.test(t) && !dbn(t))) T.push('pdf');
+    if (L.some((t) => /\.xls[xm]?$/i.test(t))) T.push('xlsx');
+    if (L.some((t) => /\.pdf$/i.test(t) && dbn(t))) T.push('db');
+    if (T.length) jpArqMarca(c, T, `Salvo na rede: ${T.map((t) => ({ pdf: 'PDF', xlsx: 'Excel', db: 'Data Book' }[t])).join(', ')} (depois da Análise do Data Book)`).catch(() => {});
+  }
+  async function jpDbSalva(c) {
+    const url = (c.dbDrv && c.dbDrv.ok && c.dbDrv.url) || (c.etq && c.etq.pdf) || (c.dbDrv && c.dbDrv.url); if (!url) { toast('O pedido está sem o link do Data Book no Drive.', true); return; }
+    if (!DRIVE_URL()) { window.open(url, '_blank', 'noopener'); toast('Abri o Data Book no Drive: baixe por lá e depois toque em “Já salvei”.'); return; }
+    const nome = `${fileBase(cqNum(c))} - Data Book.pdf`;
+    let bytes;
+    try { toast('Baixando o Data Book do Drive…'); bytes = await driveBaixa(url, (a, t) => toast(`Baixando o Data Book do Drive… ${Math.round((a / t) * 100)}%`)); }
+    catch (e) { if (e && e.antigo) { window.open(url, '_blank', 'noopener'); toast('Abri o Data Book no Drive: baixe por lá e depois toque em “Já salvei”.'); return; } toast('Não consegui baixar o Data Book: ' + ((e && e.message) || e), true); return; }
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    try {
+      if (typeof window.showSaveFilePicker === 'function') {
+        let h; try { h = await window.showSaveFilePicker({ suggestedName: nome, id: 'certificados', types: [{ description: 'PDF', accept: { 'application/pdf': ['.pdf'] } }] }); } catch (e) { if (e && e.name === 'AbortError') return; h = null; }
+        if (h) { const wr = await h.createWritable(); await wr.write(blob); await wr.close(); }
+        else { const u = URL.createObjectURL(blob), aa = document.createElement('a'); aa.href = u; aa.download = nome; document.body.appendChild(aa); aa.click(); aa.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
+      } else { const u = URL.createObjectURL(blob), aa = document.createElement('a'); aa.href = u; aa.download = nome; document.body.appendChild(aa); aa.click(); aa.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
+      await jpArqMarca(c, ['db'], 'Salvo na rede: Data Book (depois da Análise do Data Book)'); toast(`Data Book do pedido ${cqNum(c)} salvo.`);
+    } catch (e) { toast('Não foi possível salvar: ' + ((e && e.message) || e), true); }
+  }
   function jpLinkDrive(c, depois) {
     openModal('Colar o link do Drive · ' + cqNum(c), `<p style="margin:0">Use quando o PDF do Data Book <b>já está no Google Drive</b> (pasta certificados-qualidade, arquivo <b class="mono">${esc(fileBase(cqNum(c)))}.pdf</b>) mas o pedido ficou sem o link.</p>
       <ol class="muted" style="margin:0;padding-left:20px;font-size:13px"><li>No Drive, clique com o botão direito no arquivo › <b>Compartilhar › Copiar link</b>.</li><li>Cole aqui embaixo e toque em <b>Ligar ao pedido</b>.</li></ol>
@@ -22059,6 +22168,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (k === 'voltar') { cqAct('cq-voltar'); return; }
     if (k === 'etqPdf') { if (c && v && v.bytes) cqEtqPdf(c, v.bytes, v.nome, cqApp()); return; }
     if (k === 'etqDB') { if (c && v && v.bytes) cqEtqDepoisDB(c, v.bytes, v.nome, v.leve); return; }
+    if (k === 'dbRede') { if (c && cqJP(c) && !jpTrava(c) && cw('certq') && ['lib', 'conc'].includes(jpEtapa(c))) jpArqMarca(c, ['db'], 'Salvo na rede: Data Book (depois da Análise do Data Book)').catch(() => {}); return; }   /* v399 */
     if (k === 'rif') {
       if (!c) { toast('Certificado avulso: não tem pedido para conferir o RIF.', true); return; }
       const box = cqRifBox(c);
@@ -22276,7 +22386,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   const cqParseNum = (s) => { const m = /^\s*([\d.]+)\s*(?:\/\s*(\d+))?\s*[A-Za-z]{0,2}\s*$/.exec(String(s || '')); return m ? { pv: cqDig(m[1]), seq: m[2] ? +m[2] : null } : null; };
   let cqSalvoT = null;
-  function cqOnSalvo(nome) { clearTimeout(cqSalvoT); cqSalvoT = setTimeout(() => cqAposSalvar(nome), 250); }
+  function cqOnSalvo(nome) { try { jpMarcaArq(nome); } catch (e) { /* só o aviso do cartão */ } clearTimeout(cqSalvoT); cqSalvoT = setTimeout(() => cqAposSalvar(nome), 250); }
   async function cqAposSalvar(nome) {
     const app = cqApp(), ed = S.cqEd; if (!app || !ed || !cw('certq')) return;
     await cqDraft(true);
@@ -22404,6 +22514,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'jp-ana') { jpAnalisar(c); return true; }
     if (a === 'jp-marcas') { jpAnalisar(c, true); return true; }
     if (a === 'jp-link') { jpLinkDrive(c); return true; }   /* v387 */
+    if (a === 'jp-dbsalva') { jpDbSalva(c); return true; }   /* v399 */
+    if (a === 'jp-arqok') { confirmBox('Já salvei na rede', `Marcar que o Excel, o PDF e o Data Book do pedido ${cqNum(c)} já estão salvos na rede? O aviso some do cartão e fica registrado no Histórico com o seu nome.`, 'Marcar como salvo', () => { cqPatch(cqFind(c.k) || c, { jpArq: { ok: { at: Date.now(), by: DB.me || null, nome: cqMeNome() } } }, 'Marcado à mão: Excel, PDF e Data Book salvos na rede').then(() => render()).catch(cqErr); }); return true; }   /* v399 */
     if (a === 'cq-gopen') { cqgAbrir(c); return true; }
     if (a === 'jp-dev') { jpDev(c); return true; }
     if (a === 'jp-menu') { jpMenu(c); return true; }
