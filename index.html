@@ -7768,7 +7768,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 403; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 404; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -9189,15 +9189,16 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
   let somCtx = null, somUlt = 0, somEl = null;
   function somTic() {
     if (!somOn() || !somMouse()) return;
-    const now = performance.now(); if (now - somUlt < 45) return; somUlt = now;
+    const now = performance.now(); if (now - somUlt < 80) return; somUlt = now;
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       if (!somCtx) somCtx = new AC();
       if (somCtx.state === 'suspended') { somCtx.resume().catch(() => {}); return; }
+      /* v404: som "Coruja" (nº 11 da página de sons da natureza): um "hu" grave e macio, escolhido pela Qualidade */
       const t = somCtx.currentTime, o = somCtx.createOscillator(), g = somCtx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(950, t + 0.035);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-      o.connect(g); g.connect(somCtx.destination); o.start(t); o.stop(t + 0.06);
+      o.type = 'sine'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(360, t + 0.19);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.036, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.19);
+      o.connect(g); g.connect(somCtx.destination); o.start(t); o.stop(t + 0.24);
     } catch (e) { /* sem som */ }
   }
   document.addEventListener('mouseover', (ev) => {
