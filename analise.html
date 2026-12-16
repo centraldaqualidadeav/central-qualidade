@@ -60,6 +60,12 @@ button { font: inherit; color: inherit; }
 .page { justify-self: center; position: relative; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
 .page canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .page .mk { touch-action: none; }
+/* v409: página que não desenhou (ou saiu toda branca): aviso com "Baixar de novo" */
+.page .pfalha { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(86%, 380px); background: #fff7e6; border: 1px solid #e0a43a; color: #4a3200; border-radius: 10px; padding: 14px 16px; font: 500 13px/1.45 var(--fb); text-align: center; box-shadow: 0 4px 16px rgba(0,0,0,.18); z-index: 3; }
+@media (max-width: 700px) { #b-novo { display: none !important; } }   /* v409: tela estreita: o cabeçalho já não cabe; o botão fica no aviso da página */
+.page .pfalha b { display: block; font-size: 14px; margin-bottom: 4px; }
+.page .pfalha button { margin-top: 10px; height: 34px; border-radius: 8px; border: 1px solid #c9861b; background: #e0a43a; color: #2b1d00; font-weight: 700; padding: 0 14px; cursor: pointer; }
+.carr .b-novo2 { margin-top: 14px; height: 38px; border-radius: 8px; border: 1px solid var(--line2); background: var(--sf); color: var(--tx, inherit); font-weight: 700; padding: 0 16px; cursor: pointer; }
 .page .num { position: absolute; left: -2px; top: -16px; font: 600 11px var(--fm); color: #fff; opacity: .8; }
 .vw[data-tool="mao"] .mk { cursor: grab; } .vw[data-tool="mao"].arrasta .mk { cursor: grabbing; }
 .vw[data-tool="caneta"] .mk, .vw[data-tool="marca"] .mk, .vw[data-tool="caixa"] .mk, .vw[data-tool="seta"] .mk { cursor: crosshair; }
@@ -129,6 +135,7 @@ textarea { width: 100%; min-height: 70px; border: 1px solid var(--line2); border
     <span class="lock" id="lock" hidden></span>
     <button class="b" id="b-dev" type="button" hidden>Devolver</button>
     <button class="b ok" id="b-ok" type="button" disabled hidden>✓ Analisado, OK</button>
+    <button class="b ic" id="b-novo" type="button" hidden title="Baixar de novo do Google Drive (use se alguma página aparecer em branco)" aria-label="Baixar de novo do Google Drive">⟳</button>
     <button class="b ic" id="b-cfg" type="button" title="Ferramentas da análise: ligar e desligar" aria-label="Configurar ferramentas">⚙</button>
     <button class="b ic" id="b-x" type="button" title="Fechar (Esc)" aria-label="Fechar">✕</button>
   </header>
@@ -360,9 +367,10 @@ function Viewer(lado) {
     const pg = await A.pdf.getPage(p), dpr = DPR_PDF(), s = tamTela(p);
     const vp = pg.getViewport({ scale: A.zoom * fator(p) * dpr, rotation: ((pg.rotate || 0) + (A.rot[p] || 0)) % 360 });
     const cv = document.createElement('canvas'); cv.className = 'pc'; cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
-    try { await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; } catch (e) { x.feito = 0; return; }
+    try { await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise; } catch (e) { x.feito = 0; pagFalha(x, 'Esta página não abriu.'); return; }
     if (x.feito !== chave) return;
     const old = x.d.querySelector('.pc'); x.d.replaceChild(cv, old);
+    { const f = x.d.querySelector('.pfalha'); if (f) f.remove(); if (pagBranca(cv)) pagFalha(x, 'Esta página saiu toda em branco.'); }
     const mk = x.d.querySelector('.mk'); mk.width = Math.round(s.w * dpr); mk.height = Math.round(s.h * dpr);
     V.desenharMarcas(p);
   };
@@ -501,6 +509,23 @@ function montarThumbs() {
   const ob = new IntersectionObserver((E) => E.forEach((e) => { if (e.isIntersecting) { renderThumb(+e.target.dataset.p); ob.unobserve(e.target); } }), { root: T, rootMargin: '300px 0px' });
   T.querySelectorAll('.th').forEach((b) => ob.observe(b)); marcaThumb(1); pagsComMarca().forEach(thumbBadge);
 }
+/* v409: página que não desenhou: aviso na própria página, com o botão para baixar o Data Book de novo */
+function pagBranca(cv) {
+  try { const t = document.createElement('canvas'); t.width = 48; t.height = 64; const c = t.getContext('2d'); c.drawImage(cv, 0, 0, 48, 64); const d = c.getImageData(0, 0, 48, 64).data; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 0 && (d[i] < 245 || d[i + 1] < 245 || d[i + 2] < 245)) return false; return true; } catch (e) { return false; }
+}
+function pagFalha(x, t) {
+  if (!x || !x.d || x.d.querySelector('.pfalha')) return;
+  const f = document.createElement('div'); f.className = 'pfalha';
+  f.innerHTML = `<b>⚠ ${esc(t)}</b>No Google Drive o arquivo pode estar normal: a cópia guardada neste computador pode ter vindo com defeito.<br><button type="button">⟳ Baixar de novo do Drive</button>`;
+  f.querySelector('button').onclick = baixarDeNovo; x.d.appendChild(f);
+}
+async function baixarDeNovo() {
+  if (A.baixando || !H || !H.pdf) return; A.baixando = true;
+  clearTimeout(salvarT); if (A.mudou && !A.soLer) { try { await salvarMarcas(); } catch (e) { /* segue */ } }
+  const box = $('views'); box.innerHTML = '<div class="carr">Baixando de novo do Google Drive…<div class="prog"><i id="carr-p"></i></div></div>';
+  try { await H.pdf((a, t) => { const i = $('carr-p'); if (i) i.style.width = Math.round(a / t * 100) + '%'; }, true); location.reload(); }
+  catch (e) { A.baixando = false; box.innerHTML = `<div class="carr"><div>Não consegui baixar de novo: ${esc(e && e.message || e)}<br><button type="button" class="b-novo2">⟳ Tentar de novo</button></div></div>`; const b = box.querySelector('.b-novo2'); if (b) b.onclick = baixarDeNovo; }
+}
 async function renderThumb(p) {
   const b = $('ths').querySelector(`.th[data-p="${p}"]`); if (!b) return;
   const pg = await A.pdf.getPage(p), v1 = pg.getViewport({ scale: 1, rotation: ((pg.rotate || 0) + (A.rot[p] || 0)) % 360 }), vp = pg.getViewport({ scale: 200 / v1.width, rotation: ((pg.rotate || 0) + (A.rot[p] || 0)) % 360 });
@@ -618,7 +643,7 @@ async function iniciar() {
   toolsWire();
   const box = $('views'); box.innerHTML = '<div class="carr" id="carr">Buscando o Data Book no Google Drive…<div class="prog"><i id="carr-p"></i></div></div>';
   let r = null;
-  try { r = await H.pdf((a, t) => { const i = $('carr-p'); if (i) i.style.width = Math.round(a / t * 100) + '%'; }); } catch (e) { box.innerHTML = `<div class="carr">Não consegui abrir o Data Book: ${esc(e && e.message || e)}</div>`; return; }
+  try { r = await H.pdf((a, t) => { const i = $('carr-p'); if (i) i.style.width = Math.round(a / t * 100) + '%'; }); } catch (e) { box.innerHTML = `<div class="carr"><div>Não consegui abrir o Data Book: ${esc(e && e.message || e)}<br><button type="button" class="b-novo2">⟳ Baixar de novo do Drive</button></div></div>`; box.querySelector('.b-novo2').onclick = baixarDeNovo; return; }
   if (!r) {   /* v387: se o PDF já está no Drive, dá para colar o link aqui mesmo */
     const pode = !!(H.podeLink && H.podeLink());
     box.innerHTML = `<div class="carr"><div style="max-width:620px;line-height:1.55"><b style="font-size:17px">O pedido está sem o link do PDF no Google Drive.</b><br>${pode ? 'Se o arquivo já está no Drive (pasta certificados-qualidade), cole o link e a análise abre. Se não está, peça para quem montou enviar de novo (Montar Data Book › 3 · Conferir e enviar).<br><button type="button" class="b ok" id="b-link" style="margin-top:14px">🔗 Colar o link do Drive</button>' : 'Peça para quem montou enviar de novo (Montar Data Book › 3 · Conferir e enviar) ou, se o arquivo já está no Drive, colar o link pelo cartão do pedido (🔗 Colar o link do Drive).'}</div></div>`;
@@ -634,7 +659,8 @@ async function iniciar() {
   try {
     const lib = await pdfjs();
     A.pdf = await lib.getDocument({ data: r.bytes, isEvalSupported: false, verbosity: 0 }).promise;
-  } catch (e) { box.innerHTML = `<div class="carr">Não consegui ler o PDF: ${esc(e && e.message || e)}</div>`; return; }
+  } catch (e) { box.innerHTML = `<div class="carr"><div>Não consegui ler o PDF: ${esc(e && e.message || e)}<br><button type="button" class="b-novo2">⟳ Baixar de novo do Drive</button></div></div>`; box.querySelector('.b-novo2').onclick = baixarDeNovo; return; }
+  { const bn = $('b-novo'); bn.hidden = false; bn.onclick = baixarDeNovo; }   /* v409 */
   A.n = A.pdf.numPages;
   for (let p = 1; p <= A.n; p++) { const pg = await A.pdf.getPage(p), v = pg.getViewport({ scale: 1 }); A.tamPag.push({ w: v.width, h: v.height }); }
   A.views = [Viewer(1)]; box.innerHTML = ''; box.appendChild(A.views[0].el); A.views[0].montar();

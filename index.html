@@ -7780,7 +7780,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 408; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 409; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -13867,6 +13867,16 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
      O link do Drive muda quando o Data Book é enviado de novo, então a cópia guardada é sempre a versão certa. */
   const DBP = { nome: 'cq-databooks', max: 400 * 1024 * 1024, qtd: 30 };
   function dbpAbre() { return new Promise((ok, no) => { try { const r = indexedDB.open(DBP.nome, 1); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('pdf')) d.createObjectStore('pdf'); if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } }); }
+  /* v409: o PDF chegou inteiro? (começa com %PDF e termina com %%EOF). Cópia estragada não é usada nem guardada. */
+  function pdfInteiro(u) {
+    if (!u || u.length < 64) return false;
+    if (String.fromCharCode(u[0], u[1], u[2], u[3], u[4]) !== '%PDF-') return false;
+    const ini = Math.max(0, u.length - 2048); let t = ''; for (let i = ini; i < u.length; i++) t += String.fromCharCode(u[i]);
+    return t.indexOf('%%EOF') >= 0;
+  }
+  async function dbpDel(id) {
+    try { const d = await dbpAbre(); await new Promise((ok) => { const t = d.transaction(['pdf', 'meta'], 'readwrite'); t.objectStore('pdf').delete(id); t.objectStore('meta').delete(id); t.oncomplete = () => ok(); t.onerror = () => ok(); t.onabort = () => ok(); }); } catch (e) { /* sem IndexedDB */ }
+  }
   async function dbpGet(id) {
     try { const d = await dbpAbre(); return await new Promise((ok) => { const t = d.transaction(['pdf', 'meta'], 'readwrite'), q = t.objectStore('pdf').get(id); q.onsuccess = () => { const v = q.result; if (v) t.objectStore('meta').put({ at: Date.now(), tam: v.byteLength || v.length || 0 }, id); ok(v ? new Uint8Array(v) : null); }; q.onerror = () => ok(null); }); } catch (e) { return null; }
   }
@@ -13882,14 +13892,14 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   const driveId = (url) => { const m = String(url || '').match(/\/d\/([\w-]{20,})/) || String(url || '').match(/[?&]id=([\w-]{20,})/); return m ? m[1] : null; };
   async function driveBaixa(url, prog, semCache) {
     const id = driveId(url); if (!id) throw new Error('Link do Drive sem o código do arquivo.');
-    if (!semCache) { const c = await dbpGet(id); if (c && c.length) { if (prog) prog(c.length, c.length); return c; } }
+    if (!semCache) { const c = await dbpGet(id); if (c && c.length) { if (pdfInteiro(c)) { if (prog) prog(c.length, c.length); return c; } await dbpDel(id); } }   /* v409: cópia guardada estragada: apaga e baixa de novo */
     const PARTE = 8 * 1024 * 1024;
-    const parte = async (ini) => {
+    const parte = async (ini, tam) => {
       for (let t = 1; ; t++) {
         try {
           const token = DB.user && typeof DB.user.idToken === 'function' ? await DB.user.idToken() : null;
           if (!token) throw new Error('Não consegui confirmar o seu login. Recarregue a Central.');
-          const r = await fetch(DRIVE_URL(), { method: 'POST', body: JSON.stringify({ token, acao: 'baixar', id, ini, tam: PARTE }) });
+          const r = await fetch(DRIVE_URL(), { method: 'POST', body: JSON.stringify({ token, acao: 'baixar', id, ini, tam }) });
           const j = await r.json().catch(() => null);
           if (!j || !j.ok) { const e = new Error((j && j.erro) || 'O script não respondeu.'); e.antigo = !j || /Faltou o código/.test(j.erro || ''); e.fim = true; throw e; }
           const bin = atob(j.dados || ''), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
@@ -13897,13 +13907,20 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         } catch (e) { if (e.fim || t >= 3) throw e; await new Promise((ok) => setTimeout(ok, 1200 * t)); }
       }
     };
-    const p0 = await parte(0), total = p0.total || p0.u.length, out = new Uint8Array(total); out.set(p0.u, 0);
-    let feito = p0.u.length; if (prog) prog(feito, total);
-    const fila = []; if (p0.u.length < Math.min(PARTE, total)) fila.push(p0.u.length); else for (let a = p0.u.length; a < total; a += PARTE) fila.push(a);
-    const trab = async () => { while (fila.length) { const a = fila.shift(); const x = await parte(a); const n = Math.min(x.u.length, total - a); out.set(x.u.subarray(0, n), a); feito += n; if (prog) prog(Math.min(feito, total), total); const quer = Math.min(PARTE, total - a); if (n > 0 && n < quer) fila.push(a + n); else if (n === 0 && a < total) throw new Error('O Drive devolveu uma parte vazia. Tente de novo.'); } };
-    await Promise.all([trab(), trab(), trab(), trab()]);   /* 4 partes ao mesmo tempo */
-    dbpPut(id, out);
-    return out;
+    /* v409: cada pedaço pede só o que falta até o próximo; no fim confere se veio tudo. Se não veio, baixa tudo mais uma vez. */
+    const tudo = async () => {
+      const p0 = await parte(0, PARTE), total = p0.total || p0.u.length, out = new Uint8Array(total), n0 = Math.min(p0.u.length, total); out.set(p0.u.subarray(0, n0), 0);
+      let feito = n0; if (prog) prog(feito, total);
+      const fila = []; for (let a = n0; a < total; a += PARTE) fila.push([a, Math.min(PARTE, total - a)]);
+      const trab = async () => { while (fila.length) { const [a, quer] = fila.shift(); const x = await parte(a, quer); const n = Math.min(x.u.length, quer); out.set(x.u.subarray(0, n), a); feito += n; if (prog) prog(Math.min(feito, total), total); if (n > 0 && n < quer) fila.push([a + n, quer - n]); else if (n === 0) throw new Error('O Drive devolveu uma parte vazia. Tente de novo.'); } };
+      await Promise.all([trab(), trab(), trab(), trab()]);   /* 4 partes ao mesmo tempo */
+      return { out, ok: feito === total && pdfInteiro(out) };
+    };
+    let r = await tudo();
+    if (!r.ok) r = await tudo();
+    if (!r.ok) throw new Error('O Data Book veio incompleto do Google Drive. Feche e abra de novo em alguns minutos.');
+    dbpPut(id, r.out);
+    return r.out;
   }
   /* v382: quem analisa: os Data Books que estão esperando análise já vêm para este computador antes de abrir */
   let jpPreT = 0, jpPreAnd = false;
@@ -21018,11 +21035,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       info: () => { const x = cur(), a = x.jpA || {}, av = jpAnaAviso(x); return { aviso: av.t, bloq: av.bloq, num: cqNum(x), nf: x.nf || '', cli: x.cli || '', por: x.porNome || '', pags: x.db && x.db.pags, ana: podeAna, ck: JP_CK, chk: Array.isArray(x.jpChk) ? x.jpChk : [], obs: '', motivo: a.st === 'dev' ? a.motivo || '' : '', marcas: x.jpM || '',
         carimbo: jpCarimbo(a), lock: a.st === 'lib' ? jpCarimbo(a) : soVer ? 'Marcações de quem analisou o Data Book (só para ver).' : jpAnaPode() && !cw('certq') ? `Você (${cqMe() || 'login sem e-mail'}) está na lista de quem analisa, mas o seu acesso a Certificados é "só consulta". Para analisar, um administrador precisa mudar Certificados para "Lança" em Usuários.` : `Você entrou com o e-mail ${cqMe() || '(sem e-mail)'}, que não está na lista de "Quem analisa o Data Book". Para analisar, um administrador precisa marcar este e-mail em Configurações › Certificados › Módulo ${jpTitulo()} (o e-mail da lista tem que ser o mesmo do login na Central).` }; },
       itens: () => cqEtqDeRev(cur()).catch(() => null),
-      pdf: async (prog) => {
+      pdf: async (prog, novo) => {   /* v409: novo = "Baixar de novo do Drive" (esquece a cópia guardada neste computador) */
         const x = cur(), url = (x.dbDrv && x.dbDrv.ok && x.dbDrv.url) || (x.etq && x.etq.pdf) || (x.dbDrv && x.dbDrv.url); if (!url) return null;
+        if (novo) { delete JP_PDF[k]; const id = driveId(url); if (id) await dbpDel(id); }
         if (JP_PDF[k] && JP_PDF[k].url === url) return { bytes: JP_PDF[k].bytes.slice(0) };
         if (!DRIVE_URL()) return { url: jpPdfSrc(url) };
-        try { const b = await driveBaixa(url, prog); JP_PDF[k] = { url, bytes: b }; return { bytes: b.slice(0) }; }
+        try { const b = await driveBaixa(url, prog, !!novo); JP_PDF[k] = { url, bytes: b }; if (novo) logEntry('CERTQ', cqNum(x), 'alterado', 'Data Book baixado de novo do Google Drive na tela de análise', null); return { bytes: b.slice(0) }; }
         catch (e) { if (e.antigo) return { url: jpPdfSrc(url) }; throw e; }
       },
       salvarMarcas: async (j) => { j = j == null ? null : String(j); if (!podeAna) throw new Error('só quem analisa grava marcações'); if (j && j.length > 40000) throw new Error('marcações demais para guardar'); await cqPatch(cur(), { jpM: j || null }); },   /* v370: teto de 40 mil caracteres: o pedido divide o documento do mês com os outros pedidos */
