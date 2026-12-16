@@ -2300,6 +2300,7 @@ body.tabmode .main { padding: 0 !important; }
 .jpcol > header b { font: 700 17px var(--f-display); text-transform: uppercase; letter-spacing: .03em; } .jpcol > header b { white-space: nowrap; } .jpcol > header small { font-size: 11.5px; color: var(--ink-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jpn { margin-left: auto; font: 700 12px var(--f-mono); background: var(--k); color: #111; border-radius: 10px; padding: 1px 8px; }
 .jpvz { color: var(--ink-3); font-size: 13px; padding: 14px 6px; text-align: center; border: 1px dashed var(--line-2); border-radius: 8px; }
+.jpqr { display: grid; gap: 6px; margin-top: 10px; } .jpqrf { display: flex; gap: 6px; flex-wrap: wrap; } .jpqrf .inp { max-width: 240px; } .jpqrs .ok { color: var(--ok); }   /* v406 */
 .jpnb { margin-left: auto; border: 0; background: none; cursor: pointer; font-size: 15px; padding: 0 4px; opacity: .55; } .jpnb:hover { opacity: 1; } .jpnb + .cqmenu { margin-left: 4px; }   /* v405: nota adesiva */
 .jppost { position: relative; margin: 4px 6px 2px; padding: 12px 10px 8px; background: var(--pb); color: var(--pt); transform: rotate(-1.2deg); box-shadow: 0 5px 12px rgba(0,0,0,.16); display: grid; gap: 5px; font: 500 13px/1.3 "Segoe Print", "Comic Sans MS", cursive; cursor: default; }
 .jppost[data-act] { cursor: pointer; }
@@ -7778,7 +7779,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 405; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 406; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -21776,12 +21777,36 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     try { it = app && typeof app.dcItensCert === 'function' ? app.dcItensCert().slice(0, 40).map((x) => clean({ n: x.n, qtd: t(x.qtd), desc: t(x.desc), espec: t(x.espec), mat: t(x.material), cor: t(x.corrida), oc: t(x.itemoc) })) : []; } catch (e) { it = []; }
     return { num: t(v.M10) || cqNum(c), nf: t(v.G12) || t(c.nf), cli: t(v.A10) || t(c.cli), oc: t(v.A12), data: t(v.M12), it };
   }
+  /* v406: senha do Data Book no QR (só Jurong / Polar1). Em Configurações fica só a chave derivada (PBKDF2), não a senha. */
+  const QR_IT = 150000;
+  const qrB64e = (u8) => { let t = ''; u8.forEach((b) => { t += String.fromCharCode(b); }); return btoa(t); };
+  const qrB64d = (t) => Uint8Array.from(atob(t), (ch) => ch.charCodeAt(0));
+  const jpQr = () => { const q = ((DB.cfg || {}).certq || {}).jpQr; return q && q.k && q.s ? q : null; };
+  async function jpQrDeriva(senha, salt) { const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveBits']); return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: QR_IT, hash: 'SHA-256' }, base, 256)); }
+  async function jpQrCifra(url) {
+    const q = jpQr(); if (!q) return null;
+    const key = await crypto.subtle.importKey('raw', qrB64d(q.k), 'AES-GCM', false, ['encrypt']), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(url)));
+    return { v: 1, s: q.s, it: q.it || QR_IT, iv: qrB64e(iv), ct: qrB64e(ct) };
+  }
+  /* regrava a página do QR dos pedidos Jurong / Polar1 já etiquetados (com a senha nova, ou aberta se a senha saiu) */
+  async function jpQrRegrava(prog) {
+    const L = cqCards().filter((c) => cqJP(c) && c.etq && c.etq.tok && c.etq.pdf); let n = 0;
+    for (const c of L) {
+      const url = c.etq.pdf, e = jpQr() ? await jpQrCifra(url) : null;
+      await DB.db.doc('pub/' + c.etq.tok).update(e ? { pdf: '', pdfE: e } : { pdf: url, pdfE: null });
+      n++; if (prog) prog(n, L.length);
+    }
+    return n;
+  }
   async function cqEtqPub(c, dados, pdf) {
     const e0 = c.etq || {}, tok = e0.tok || newToken(), d = dados || {};
     const pub = clean({ k: 'cert', num: d.num || e0.num || cqNum(c), pv: cqNum(c), nf: d.nf || e0.nf || c.nf || '', cli: d.cli || e0.cli || c.cli || '', oc: d.oc || e0.oc || '', data: d.data || e0.data || '',
       it: d.it && d.it.length ? JSON.stringify(d.it) : (e0.it || ''), pdf: pdf || e0.pdf || '', at: Date.now() });
+    const pdfReal = pub.pdf || '';
+    if (pdfReal && cqJP(c) && jpQr()) { try { const e = await jpQrCifra(pdfReal); if (e) { pub.pdfE = e; pub.pdf = ''; } } catch (err) { /* sem senha: segue aberto */ } }   /* v406: Data Book com senha (Jurong / Polar1) */
     await DB.db.doc('pub/' + tok).set(pub);
-    const etq = clean({ tok, num: pub.num, nf: pub.nf, cli: pub.cli, oc: pub.oc, data: pub.data, it: pub.it || null, pdf: pub.pdf || null, at: Date.now() });
+    const etq = clean({ tok, num: pub.num, nf: pub.nf, cli: pub.cli, oc: pub.oc, data: pub.data, it: pub.it || null, pdf: pdfReal || null, at: Date.now() });
     await soldWrite('certq/' + c.doc, { items: { [c.k]: { etq } } });
     c.etq = etq;
     return etq;
@@ -22654,7 +22679,11 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
             <input class="inp" id="cq-jpaq" type="search" placeholder="Buscar funcionário…" autocomplete="off" ${dis}>
             <div class="jpal" id="cq-jpal">${L.map((x) => `<label class="jpai" data-q="${esc(E.key(x.n + ' ' + x.e + ' ' + x.s))}"><input type="checkbox" data-jpa="${esc(x.e)}" ${ana.includes(x.e) ? 'checked' : ''} ${dis}><span><b>${esc(x.n)}</b><small>${esc(x.e)}${x.s ? ' · ' + esc(x.s) : ''}</small></span></label>`).join('') || '<span class="muted">Nenhum funcionário com e-mail em Configurações › Funcionários.</span>'}</div>
             <label class="field jpaout"><span>Outros e-mails (um por linha, de quem não está na lista)</span><textarea id="cq-jpa" spellcheck="false" ${dis}>${esc(fora.join('\n'))}</textarea></label></div>`;
-        })()}</div></div>
+        })()}
+        <div class="field jpqr"><span>🔒 Senha do Data Book no QR <small>(só ${esc(jpTitulo())}: na página do QR, o botão do Data Book pede a senha)</small></span>
+          <div class="jpqrs">${jpQr() ? `<b class="ok">✓ Senha definida</b>${jpQr().nome ? ` por ${esc(jpQr().nome)}` : ''}${jpQr().at ? ` em ${esc(cqDH(jpQr().at))}` : ''}` : '<b class="muted">Sem senha: o Data Book abre direto pelo QR</b>'}</div>
+          ${ro ? '' : `<div class="jpqrf"><input class="inp" id="cq-qrs" type="password" autocomplete="new-password" placeholder="${jpQr() ? 'nova senha (para trocar)' : 'senha'}"><button class="btn small" type="button" id="cq-qrok">${jpQr() ? 'Trocar a senha' : 'Gravar a senha'}</button>${jpQr() ? '<button class="btn small ghost" type="button" id="cq-qrno">Tirar a senha</button>' : ''}</div>
+          <small class="muted">A senha não fica guardada: só uma chave tirada dela. As etiquetas já impressas continuam valendo (o QR é o mesmo) e passam a pedir a senha.</small>`}</div></div></div>
       <div class="cfgitem"><b>Motivos de pendência</b><span class="use">Um por linha. Aparecem ao registrar a pendência no cartão.</span><textarea id="cq-mt" spellcheck="false" ${dis}>${esc(cf.motivos.join('\n'))}</textarea></div>
       ${ro ? '' : '<div class="formfoot"><button class="btn primary" type="button" id="cq-cfgsave">Salvar regras dos certificados</button></div>'}
     </div></div></div></section>`;
@@ -22726,6 +22755,21 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     }).catch(() => {});
     { const jq = $('#cq-jpaq'); if (jq) jq.oninput = () => { const q = E.key(jq.value || ''); $$('#cq-jpal .jpai').forEach((l) => { l.hidden = !!q && !l.dataset.q.includes(q); }); }; }   /* v361 */
     $('#cq-cfgsave').onclick = () => save();
+    { const ok = $('#cq-qrok'), no = $('#cq-qrno');   /* v406: senha do Data Book no QR */
+      const roda = async (q, msg) => {
+        await DB.db.doc('cfg/main').update({ certq: { jpQr: q } }); DB.cfg = DB.cfg || {}; DB.cfg.certq = Object.assign({}, DB.cfg.certq || {}, { jpQr: q });
+        const n = await jpQrRegrava((a, t) => toast(`Atualizando as páginas do QR… ${a} de ${t}`));
+        logEntry('GERAL', 'cfg', 'alterado', msg + (n ? ` (${n} etiqueta(s) atualizada(s))` : ''), null); toast(msg + (n ? ` · ${n} etiqueta(s) atualizada(s).` : '.')); setTimeout(render, 300);
+      };
+      if (ok) ok.onclick = async () => {
+        const v = String(($('#cq-qrs') || {}).value || ''); if (v.length < 4) { toast('A senha precisa ter pelo menos 4 caracteres.', true); return; }
+        if (!window.crypto || !crypto.subtle) { toast('Este navegador não consegue gravar a senha.', true); return; }
+        ok.disabled = true; ok.textContent = 'Gravando…';
+        try { const salt = crypto.getRandomValues(new Uint8Array(16)), k = await jpQrDeriva(v, salt); await roda({ s: qrB64e(salt), k: qrB64e(k), it: QR_IT, at: Date.now(), by: DB.me || null, nome: cqMeNome() }, `Senha do Data Book no QR (${jpTitulo()}) ${jpQr() ? 'trocada' : 'gravada'}`); }
+        catch (err) { cqErr(err); ok.disabled = false; ok.textContent = 'Gravar a senha'; }
+      };
+      if (no) no.onclick = () => confirmBox('Tirar a senha', `O Data Book da ${jpTitulo()} volta a abrir direto pelo QR, sem senha. As etiquetas já impressas também.`, 'Tirar a senha', async () => { try { await roda(null, `Senha do Data Book no QR (${jpTitulo()}) retirada`); } catch (err) { cqErr(err); } }, true);
+    }
     $$('[data-cqrdel]').forEach((b) => { b.onclick = () => { b.closest('tr').remove(); }; });
     $('#cq-rgadd').onclick = () => {
       const tb = $('#cq-rg tbody'), none = tb.querySelector('.none'); if (none) none.remove();
