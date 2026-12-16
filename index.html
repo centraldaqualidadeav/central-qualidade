@@ -2300,6 +2300,16 @@ body.tabmode .main { padding: 0 !important; }
 .jpcol > header b { font: 700 17px var(--f-display); text-transform: uppercase; letter-spacing: .03em; } .jpcol > header b { white-space: nowrap; } .jpcol > header small { font-size: 11.5px; color: var(--ink-3); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jpn { margin-left: auto; font: 700 12px var(--f-mono); background: var(--k); color: #111; border-radius: 10px; padding: 1px 8px; }
 .jpvz { color: var(--ink-3); font-size: 13px; padding: 14px 6px; text-align: center; border: 1px dashed var(--line-2); border-radius: 8px; }
+.jpnb { margin-left: auto; border: 0; background: none; cursor: pointer; font-size: 15px; padding: 0 4px; opacity: .55; } .jpnb:hover { opacity: 1; } .jpnb + .cqmenu { margin-left: 4px; }   /* v405: nota adesiva */
+.jppost { position: relative; margin: 4px 6px 2px; padding: 12px 10px 8px; background: var(--pb); color: var(--pt); transform: rotate(-1.2deg); box-shadow: 0 5px 12px rgba(0,0,0,.16); display: grid; gap: 5px; font: 500 13px/1.3 "Segoe Print", "Comic Sans MS", cursive; cursor: default; }
+.jppost[data-act] { cursor: pointer; }
+.jppost::before { content: ""; position: absolute; top: -7px; left: 50%; width: 44px; height: 14px; margin-left: -22px; background: rgba(255,255,255,.55); border: 1px solid rgba(0,0,0,.06); transform: rotate(3deg); }
+.jppl { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; align-items: start; } .jppl span:last-child { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.jppm { font: 500 10.5px var(--f-body); opacity: .75; }
+.jpsg { width: 22px; height: 22px; border-radius: 50%; background: var(--g); color: #fff; display: inline-grid; place-items: center; font: 700 10px/1 var(--f-body); letter-spacing: 0; box-shadow: 0 0 0 1.5px rgba(255,255,255,.7); cursor: help; }
+.jpnm { background: var(--pb); color: var(--pt); border-radius: 6px; padding: 10px 12px; display: grid; gap: 10px; max-height: 300px; overflow: auto; }
+.jpnr { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: start; } .jpnr .jpsg { width: 26px; height: 26px; font-size: 11px; } .jpnr p { margin: 2px 0 0; overflow-wrap: anywhere; font-size: 13.5px; } .jpnr small { opacity: .7; } .jpna { white-space: nowrap; }
+.jpncor { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 10px 0 4px; } .jpncor button { width: 24px; height: 24px; border-radius: 5px; border: 1px solid rgba(0,0,0,.15); cursor: pointer; } .jpncor button[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 1px; }
 .jpc { gap: 7px; } .jpc.jpdv { border-color: color-mix(in srgb, var(--crit) 55%, var(--line)); }
 .jpfb { margin: -9px -10px 3px; height: 24px; border-radius: 7px 7px 0 0; background: repeating-linear-gradient(-45deg, #9aa39f 0 10px, #111 10px 20px); display: flex; align-items: center; justify-content: center; }
 .jpfb span { background: #111; color: #e6eae7; font: 700 10.5px/1 var(--f-body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 3px; white-space: nowrap; }
@@ -7768,7 +7778,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 404; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 405; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -20785,9 +20795,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (linkBtn) acts += `<button class="btn small" type="button" data-act="jp-link" data-key="${esc(c.k)}" title="O PDF já está no Google Drive mas o pedido ficou sem o link">🔗 Colar o link do Drive</button>`;   /* v387 */   /* v362: a análise abre numa tela própria */
     if (et === 'lib' || et === 'conc') acts = dbl + (a.st === 'lib' && ((c.dbDrv && c.dbDrv.url) || (c.etq && c.etq.pdf)) ? `<button class="btn small" type="button" data-act="jp-marcas" data-key="${esc(c.k)}" title="Ver o Data Book com as marcações e o carimbo da análise">🔍 Ver a análise</button>` : '') + `<button class="btn small" type="button" data-act="cq-ver" data-key="${esc(c.k)}">Abrir</button>${w && PUB() ? `<button class="btn small cqgo" type="button" data-act="cq-etq" data-key="${esc(c.k)}">${a.etq ? 'Reimprimir etiqueta' : 'Etiqueta QR'}</button>` : ''}`;
     return `<div class="cqc jpc${zb ? ' zc' : ''}${dev ? ' jpdv' : ''}">${zb ? cqFita(c, fita) : `<div class="jpfb"><span>★ ${esc(cqCliCurto(c.cli))} · ${esc(fita)}</span></div>`}
-      <div class="cqh"><b class="cqpv">${esc(cqNum(c))}</b>${c.jpPux ? '<span class="cqtag" title="Pedido antigo puxado para o módulo">puxado</span>' : ''}${ana ? `<button type="button" class="cqmenu" data-act="jp-menu" data-key="${esc(c.k)}" title="Mais ações" aria-label="Mais ações">⋯</button>` : ''}</div>
+      <div class="cqh"><b class="cqpv">${esc(cqNum(c))}</b>${c.jpPux ? '<span class="cqtag" title="Pedido antigo puxado para o módulo">puxado</span>' : ''}${w && !jpNotas(c).length ? `<button type="button" class="jpnb" data-act="jp-nota" data-key="${esc(c.k)}" title="Colar uma nota adesiva neste pedido" aria-label="Nota adesiva">📝</button>` : ''}${ana ? `<button type="button" class="cqmenu" data-act="jp-menu" data-key="${esc(c.k)}" title="Mais ações" aria-label="Mais ações">⋯</button>` : ''}</div>
       <div class="cqs">${c.nf ? `<span class="cqnf mono">NF ${esc(c.nf)}</span>` : ''}${c.fat ? `<span class="muted">fat. ${esc(cqDH(c.fat))}</span>` : ''}</div>
       <div class="cqcli" title="${esc(c.cli)}">${esc(c.cli || '—')}</div>
+      ${jpNotaHTML(c, w)}
       <div class="jpsts">${steps}</div>
       ${(et === 'lib' || et === 'conc') && a.st === 'lib' ? `<div class="jpcar">${esc(jpCarimbo(a))}</div>` : ''}
       ${et === 'lib' && a.st === 'lib' ? jpArqHTML(c, w) : ''}
@@ -20917,6 +20928,42 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       } else { const u = URL.createObjectURL(blob), aa = document.createElement('a'); aa.href = u; aa.download = nome; document.body.appendChild(aa); aa.click(); aa.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); }
       await jpArqMarca(c, ['db'], 'Salvo na rede: Data Book (depois da Análise do Data Book)'); toast(`Data Book do pedido ${cqNum(c)} salvo.`);
     } catch (e) { toast('Não foi possível salvar: ' + ((e && e.message) || e), true); }
+  }
+  /* v405: nota adesiva (post-it) nos cartões Jurong / Polar1: quem lança em Certificados escreve recados no mesmo post-it;
+     cada recado leva a sigla de quem escreveu (o nome completo e a hora aparecem ao passar o mouse). Guardado no próprio pedido (jpNota). */
+  const JP_NCOR = { am: ['#fff59d', '#3a3410'], rs: ['#ffd1dc', '#4a1f2a'], vd: ['#c8f0d0', '#173b22'], az: ['#cfe3ff', '#142c4d'] };
+  const JP_NMAX = 30, JP_NTXT = 280;
+  const jpNotas = (c) => { const r = (c && c.jpNota && c.jpNota.r) || {}; return Object.keys(r).filter((k) => r[k] && r[k].t).map((k) => Object.assign({ id: k }, r[k])).sort((a, b) => a.at - b.at); };
+  const jpSigla = (n) => { const p = String(n || '?').trim().split(/\s+/).filter((x) => x && !/^(da|de|do|das|dos|e)$/i.test(x)); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
+  const jpSigCor = (n) => { const P = ['#7b417a', '#2f6fb3', '#1f7a4d', '#b3380f', '#8a6a00', '#33428f', '#7b241c', '#2a7d7d']; let h = 0; String(n || '').split('').forEach((ch) => { h = (h * 31 + ch.charCodeAt(0)) >>> 0; }); return P[h % P.length]; };
+  const jpSigHTML = (o) => `<span class="jpsg" style="--g:${jpSigCor(o.nome)}" title="${esc((o.nome || 'sem nome') + ' · ' + cqDH(o.at) + (o.ed ? ' (editado)' : ''))}">${esc(jpSigla(o.nome))}</span>`;
+  function jpNotaHTML(c, w) {
+    const L = jpNotas(c); if (!L.length) return '';
+    const cor = JP_NCOR[(c.jpNota && c.jpNota.cor) || 'am'] || JP_NCOR.am, ult = L.slice(-3), mais = L.length - ult.length;
+    return `<div class="jppost" style="--pb:${cor[0]};--pt:${cor[1]}" ${w ? `data-act="jp-nota" data-key="${esc(c.k)}" role="button" tabindex="0" title="Abrir a nota (escrever, editar)"` : 'title="Nota adesiva"'}>${mais ? `<small class="jppm">+${mais} recado${mais > 1 ? 's' : ''} antes</small>` : ''}${ult.map((o) => `<div class="jppl">${jpSigHTML(o)}<span>${esc(o.t)}</span></div>`).join('')}</div>`;
+  }
+  function jpNotaAbre(c) {
+    if (!cw('certq')) return;
+    const draw = () => {
+      const c2 = cqFind(c.k) || c, L = jpNotas(c2), corAt = (c2.jpNota && c2.jpNota.cor) || 'am', cor = JP_NCOR[corAt] || JP_NCOR.am;
+      openModal('Nota adesiva · ' + cqNum(c2), `<div class="jpnm" style="--pb:${cor[0]};--pt:${cor[1]}">${L.length ? L.map((o) => `<div class="jpnr">${jpSigHTML(o)}<div><b>${esc(o.nome || 'sem nome')}</b> <small>${esc(cqDH(o.at))}${o.ed ? ' · editado' : ''}</small><p>${esc(o.t)}</p></div>${o.by === DB.me || DB.owner ? `<span class="jpna"><button class="linkbtn" type="button" data-jned="${esc(o.id)}">editar</button> <button class="linkbtn" type="button" data-jnde="${esc(o.id)}" style="color:var(--crit)">apagar</button></span>` : ''}</div>`).join('') : '<p class="muted" style="margin:0">Ainda não tem recado neste pedido.</p>'}</div>
+        <div class="jpncor">Cor do post-it: ${Object.keys(JP_NCOR).map((k) => `<button type="button" data-jncor="${k}" style="background:${JP_NCOR[k][0]}" aria-pressed="${k === corAt}" title="${{ am: 'amarelo', rs: 'rosa', vd: 'verde', az: 'azul' }[k]}"></button>`).join('')}</div>
+        <label class="field"><span>Novo recado <small class="muted">(aparece com a sua sigla: ${esc(jpSigla(cqMeNome()))})</small></span><textarea id="jpn-t" class="inp" rows="3" style="height:84px;min-height:84px" maxlength="${JP_NTXT}" placeholder="ex.: cliente pediu o Data Book até sexta"></textarea></label>
+        <div class="formfoot"><button class="btn" type="button" data-act="close">Fechar</button><button class="btn primary" type="button" id="jpn-ok">Colar recado</button></div>`);
+      setTimeout(() => { const t = $('#jpn-t'); if (t) t.focus(); }, 50);
+      const grava = (patch, label) => cqPatch(cqFind(c.k) || c, { jpNota: patch }, label).then(() => { render(); draw(); }).catch(cqErr);
+      $('#jpn-ok').onclick = () => {
+        const t = String(($('#jpn-t') || {}).value || '').trim().slice(0, JP_NTXT); if (!t) { toast('Escreva o recado.', true); return; }
+        if (L.length >= JP_NMAX) { toast(`Esta nota já tem ${JP_NMAX} recados: apague os antigos antes.`, true); return; }
+        const id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        $('#jpn-ok').disabled = true;
+        grava({ r: { [id]: { t, at: Date.now(), by: DB.me || null, nome: cqMeNome() } } }, `Nota adesiva: ${t.slice(0, 80)}${t.length > 80 ? '…' : ''}`);
+      };
+      $$('#layer [data-jncor]').forEach((b) => { b.onclick = () => grava({ cor: b.dataset.jncor }, null); });
+      $$('#layer [data-jned]').forEach((b) => { b.onclick = () => { const o = L.find((x) => x.id === b.dataset.jned); if (!o) return; const t0 = prompt('Editar o recado:', o.t); if (t0 == null) return; const t = t0.trim().slice(0, JP_NTXT); if (!t) return; grava({ r: { [o.id]: { t, ed: Date.now() } } }, `Nota adesiva editada: ${t.slice(0, 80)}`); }; });
+      $$('#layer [data-jnde]').forEach((b) => { b.onclick = () => { const o = L.find((x) => x.id === b.dataset.jnde); if (!o) return; confirmBox('Apagar recado', `Apagar o recado "${o.t.slice(0, 60)}${o.t.length > 60 ? '…' : ''}" de ${o.nome || 'sem nome'}?`, 'Apagar', () => grava({ r: { [o.id]: null } }, `Nota adesiva: recado apagado (${o.nome || 'sem nome'})`), true); }; });
+    };
+    draw();
   }
   function jpLinkDrive(c, depois) {
     openModal('Colar o link do Drive · ' + cqNum(c), `<p style="margin:0">Use quando o PDF do Data Book <b>já está no Google Drive</b> (pasta certificados-qualidade, arquivo <b class="mono">${esc(fileBase(cqNum(c)))}.pdf</b>) mas o pedido ficou sem o link.</p>
@@ -21408,9 +21455,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const w = cw('certq'), np = c.npend || {}, naAba = !CQ_ABA && abaTem(c.k);
     const zb = crit && cqZeb(c);
     return `<div class="cqc on${zb ? ' zc' : crit ? ' crit' : ''}${cqFotoCls(c)}" style="--q:${cqTom(c.porEm || np.by)}">${zb ? cqFita(c, 'certificado pronto') : ''}
-      <div class="cqh"><b class="cqpv">${esc(cqNum(c))}</b>${zb ? cqStarDB(c) : ''}<span class="cqtag pronto">${crit && !zb ? '★ ' : ''}certificado pronto</span>${w ? `<button type="button" class="cqmenu" data-act="cq-menu" data-key="${esc(c.k)}" title="Outras ações" aria-label="Outras ações">⋯</button>` : ''}</div>
+      <div class="cqh"><b class="cqpv">${esc(cqNum(c))}</b>${zb ? cqStarDB(c) : ''}<span class="cqtag pronto">${crit && !zb ? '★ ' : ''}certificado pronto</span>${w && cqJP(c) && !jpNotas(c).length ? `<button type="button" class="jpnb" data-act="jp-nota" data-key="${esc(c.k)}" title="Colar uma nota adesiva neste pedido" aria-label="Nota adesiva">📝</button>` : ''}${w ? `<button type="button" class="cqmenu" data-act="cq-menu" data-key="${esc(c.k)}" title="Outras ações" aria-label="Outras ações">⋯</button>` : ''}</div>
       <div class="cqs"><span class="chip warn" title="Conclui sozinho quando a NF chegar na atualização do Omie">Aguardando NF</span>${c.seq ? `<span class="cqparc">parte ${c.seq}</span>` : ''}<span class="muted">pronto ${esc(cqDH(np.at))}</span></div>
       <div class="cqcli" title="${esc(c.cli)}">${esc(c.cli || '—')}</div>
+      ${cqJP(c) ? jpNotaHTML(c, w) : ''}
       <div class="cqf">${c.porEm ? cqWho(c) : '<span class="muted">' + esc(np.nome || '') + '</span>'}${w ? (naAba ? `<button class="btn small cqgo" type="button" data-act="cq-iraba" data-key="${esc(c.k)}">Ir para a aba</button>` : `<button class="btn small cqgo" type="button" data-act="cq-fazer" data-key="${esc(c.k)}">Abrir certificado</button>`) : ''}</div></div>`;
   }
   function cqCardHTML(c) {
@@ -21423,9 +21471,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const foot = c.porEm ? cqWho(c) : (w ? `<button class="btn small" type="button" data-act="cq-pegar" data-key="${esc(c.k)}">Pegar</button>` : '<span class="muted">livre</span>');
     const naAba = !CQ_ABA && abaTem(c.k);
     return `<div class="cqc${p ? ' pd' : c.porEm ? ' on' : ''}${cheg ? ' cheg' : ''}${zb ? ' zc' : crit ? ' crit' : ''}${cqFotoCls(c)}"${c.porEm ? ` style="--q:${cqTom(c.porEm)}"` : ''}>${zb ? cqFita(c) : ''}
-      <div class="cqh"><b class="cqpv">${esc(cqNum(c))}</b>${tag}${naAba ? `<span class="cqtag aba" title="Aberto na aba de certificados">${tag ? 'na aba' : 'na aba de certificados'}</span>` : ''}${w ? `<button type="button" class="cqmenu" data-act="cq-menu" data-key="${esc(c.k)}" title="Pendência e outras ações" aria-label="Pendência e outras ações">⋯</button>` : ''}</div>
+      <div class="cqh"><b class="cqpv">${esc(cqNum(c))}</b>${tag}${naAba ? `<span class="cqtag aba" title="Aberto na aba de certificados">${tag ? 'na aba' : 'na aba de certificados'}</span>` : ''}${w && cqJP(c) && !jpNotas(c).length ? `<button type="button" class="jpnb" data-act="jp-nota" data-key="${esc(c.k)}" title="Colar uma nota adesiva neste pedido" aria-label="Nota adesiva">📝</button>` : ''}${w ? `<button type="button" class="cqmenu" data-act="cq-menu" data-key="${esc(c.k)}" title="Pendência e outras ações" aria-label="Pendência e outras ações">⋯</button>` : ''}</div>
       <div class="cqs">${c.nf ? `<span class="cqnf mono">NF ${esc(c.nf)}</span>` : '<span class="chip warn" title="Pedido a faturar: o prazo começa quando a NF entrar numa importação do Omie">Aguardando NF</span>'}${c.seq ? `<span class="cqparc">parte ${c.seq}</span>` : ''}${c.fat ? `<span class="muted">fat. ${esc(cqDH(c.fat))}</span>` : ''}</div>
       <div class="cqcli" title="${esc(c.cli)}">${esc(c.cli || '—')}</div>
+      ${cqJP(c) ? jpNotaHTML(c, w) : ''}
       ${pb}${c.rasc ? `<div class="cqras">rascunho salvo ${esc(cqDH(c.rasc))}</div>` : ''}
       <div class="cqf">${foot}${w ? (naAba ? `<button class="btn small cqgo" type="button" data-act="cq-iraba" data-key="${esc(c.k)}">Ir para a aba</button>` : `<button class="btn small cqgo" type="button" data-act="cq-fazer" data-key="${esc(c.k)}">${p ? 'Abrir certificado' : c.rasc ? 'Continuar' : 'Fazer certificado'}</button>`) : ''}</div></div>`;
   }
@@ -22541,6 +22590,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'jp-ana') { jpAnalisar(c); return true; }
     if (a === 'jp-marcas') { jpAnalisar(c, true); return true; }
     if (a === 'jp-link') { jpLinkDrive(c); return true; }   /* v387 */
+    if (a === 'jp-nota') { jpNotaAbre(c); return true; }   /* v405 */
     if (a === 'jp-dbsalva') { jpDbSalva(c); return true; }   /* v399 */
     if (a === 'jp-arqok') { confirmBox('Já salvei na rede', `Marcar que o Excel, o PDF e o Data Book do pedido ${cqNum(c)} já estão salvos na rede? O aviso some do cartão e fica registrado no Histórico com o seu nome.`, 'Marcar como salvo', () => { cqPatch(cqFind(c.k) || c, { jpArq: { ok: { at: Date.now(), by: DB.me || null, nome: cqMeNome() } } }, 'Marcado à mão: Excel, PDF e Data Book salvos na rede').then(() => render()).catch(cqErr); }); return true; }   /* v399 */
     if (a === 'cq-gopen') { cqgAbrir(c); return true; }
