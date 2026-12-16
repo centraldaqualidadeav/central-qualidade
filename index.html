@@ -7822,7 +7822,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 417; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 418; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -8872,7 +8872,7 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
       const o = {}; snap.docs.forEach((d) => { o[d.id] = d.data(); }); CQF.docs = o; CQF.ready = true; CQF.ver++;
       if (!S.model) return;
       updateChrome();
-      if (S.view === 'certq' || S.view === 'painel') { if (S.view === 'certq' && S.cqSub === 'ed') { cqPanelSync(); if (CQ_ABA) abaFila(); else if (!S.cqEd) render(); return; } const ae = document.activeElement; if ($('#layer').innerHTML || (ae && ae.closest && ae.closest('#main') && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) S.stale = true; else render(); }
+      if (S.view === 'certq' || S.view === 'painel' || S.view === 'jur') { if (S.view === 'certq' && S.cqSub === 'ed') { cqPanelSync(); if (CQ_ABA) abaFila(); else if (!S.cqEd) render(); return; } const ae = document.activeElement; if ($('#layer').innerHTML || (ae && ae.closest && ae.closest('#main') && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) S.stale = true; else render(); }
     }, (e) => { anotaErro('certq', e);  CQF.ready = true; });
     if (QC_MINI || (accBanco('rif') === 'nao' && accBanco('certq') === 'nao' && accBanco('rncc') === 'nao')) { RFI.ped = {}; RFI.pedReady = true; } else db.collection('rifp').onSnapshot((snap) => {   /* v71: só quem pode ler (regras) */
       const o = {}; snap.docs.forEach((d) => { o[d.id] = d.data(); }); RFI.ped = o; RFI.pedReady = true;
@@ -21289,7 +21289,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         <label class="field"><span>Novo recado <small class="muted">(aparece com a sua sigla: ${esc(jpSigla(cqMeNome()))})</small></span><textarea id="jpn-t" class="inp" rows="3" style="height:84px;min-height:84px" maxlength="${JP_NTXT}" placeholder="ex.: cliente pediu o Data Book até sexta"></textarea></label>
         <div class="formfoot"><button class="btn" type="button" data-act="close">Fechar</button><button class="btn primary" type="button" id="jpn-ok">Colar recado</button></div>`);
       setTimeout(() => { const t = $('#jpn-t'); if (t) t.focus(); }, 50);
-      const grava = (patch, label) => cqPatch(cqFind(c.k) || c, { jpNota: patch }, label).then(() => { render(); draw(); }).catch(cqErr);
+      /* v418: a nota aparece (e some) na hora, sem precisar de F5: aplica no pedido aqui e depois grava no banco */
+      const local = (patch) => { const c3 = cqFind(c.k) || c, d = CQF.docs[c3.doc]; if (d && d.items && d.items[c3.k]) { const mg = (a, b) => { const o = a && typeof a === 'object' && !Array.isArray(a) ? Object.assign({}, a) : {}; Object.keys(b).forEach((k) => { const v = b[k]; o[k] = v && typeof v === 'object' && !Array.isArray(v) && o[k] && typeof o[k] === 'object' ? mg(o[k], v) : v; }); return o; }; d.items[c3.k] = mg(d.items[c3.k], { jpNota: patch }); CQF.ver++; } };
+      const grava = (patch, label) => { local(patch); render(); return cqPatch(cqFind(c.k) || c, { jpNota: patch }, label).then(() => { render(); draw(); }).catch(cqErr); };
       $('#jpn-ok').onclick = () => {
         const t = String(($('#jpn-t') || {}).value || '').trim().slice(0, JP_NTXT); if (!t) { toast('Escreva o recado.', true); return; }
         if (L.length >= JP_NMAX) { toast(`Esta nota já tem ${JP_NMAX} recados: apague os antigos antes.`, true); return; }
