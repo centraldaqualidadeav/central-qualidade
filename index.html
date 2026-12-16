@@ -2301,6 +2301,7 @@ body.tabmode .main { padding: 0 !important; }
 .jpn { margin-left: auto; font: 700 12px var(--f-mono); background: var(--k); color: #111; border-radius: 10px; padding: 1px 8px; }
 .jpvz { color: var(--ink-3); font-size: 13px; padding: 14px 6px; text-align: center; border: 1px dashed var(--line-2); border-radius: 8px; }
 .jpqr { display: grid; gap: 6px; margin-top: 10px; } .jpqrf { display: flex; gap: 6px; flex-wrap: wrap; } .jpqrf .inp { max-width: 240px; } .jpqrs .ok { color: var(--ok); }   /* v406 */
+.cepc { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; } .cepc table { width: 100%; } .cepc td, .cepc th { padding: 5px 6px; vertical-align: middle; }   /* v408 */
 .jpnb { margin-left: auto; border: 0; background: none; cursor: pointer; font-size: 15px; padding: 0 4px; opacity: .55; } .jpnb:hover { opacity: 1; } .jpnb + .cqmenu { margin-left: 4px; }   /* v405: nota adesiva */
 .jppost { position: relative; margin: 4px 6px 2px; padding: 12px 10px 8px; background: var(--pb); color: var(--pt); transform: rotate(-1.2deg); box-shadow: 0 5px 12px rgba(0,0,0,.16); display: grid; gap: 5px; font: 500 13px/1.3 "Segoe Print", "Comic Sans MS", cursive; cursor: default; }
 .jppost[data-act] { cursor: pointer; }
@@ -7779,7 +7780,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 406; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 408; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -20913,10 +20914,22 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (L.some((t) => /\.pdf$/i.test(t) && dbn(t))) T.push('db');
     if (T.length) jpArqMarca(c, T, `Salvo na rede: ${T.map((t) => ({ pdf: 'PDF', xlsx: 'Excel', db: 'Data Book' }[t])).join(', ')} (depois da Análise do Data Book)`).catch(() => {});
   }
+  /* v407: nome do Data Book no padrão de sempre: "NF 54422 - POB302002826 - CQ 27973-5 Documentação completa Jurong - Aços Vital.pdf".
+     Usa o nome com que foi montado (guardado no pedido a partir desta versão); nos antigos, monta pelos dados da etiqueta. */
+  function jpDbNomeArq(c) {
+    const lim = (t) => String(t || '').replace(/[\\/:]/g, '-').replace(/["*?<>|]/g, '').replace(/[\r\n\t]/g, ' ').replace(/ {2,}/g, ' ').trim().slice(0, 120).trim();
+    const a = c.db && c.db.arq; if (a && /\.pdf$/i.test(a)) return lim(a.replace(/\.pdf$/i, '')) + '.pdf';
+    const e = c.etq || {}, STOP = new Set(['ESTALEIRO', 'ESTALEIROS', 'COMERCIO', 'COMÉRCIO', 'INDUSTRIA', 'INDÚSTRIA', 'CIA', 'COMPANHIA', 'CONSTRUCAO', 'CONSTRUÇÃO', 'CONSTRUTORA', 'EMPRESA', 'GRUPO', 'DE', 'DA', 'DO', 'DOS', 'DAS', 'E', 'THE', 'A', 'O']);
+    const nf = String(e.nf || c.nf || '').replace(/\D+/g, ''), oc = lim(String(e.oc || '').replace(/\s*[-–—]\s*/g, ' - ')), num = lim(e.num || cqNum(c));
+    const P = String(e.cli || c.cli || '').toUpperCase().replace(/[^\wÀ-Ú0-9 ]+/g, ' ').split(/\s+/).filter(Boolean), i = P.findIndex((w) => !STOP.has(w));
+    const cli = i < 0 ? '' : P[i] + (P[i + 1] && /^\d+$/.test(P[i + 1]) ? P[i + 1] : ''), cliT = cli ? cli.charAt(0) + cli.slice(1).toLowerCase() : '';
+    const partes = [nf ? `NF ${nf}` : '', oc, num ? `CQ ${num}` : ''].filter(Boolean);
+    return lim(`${partes.length ? partes.join(' - ') + ' ' : ''}Documentação completa${cliT ? ' ' + cliT : ''} - Aços Vital`) + '.pdf';
+  }
   async function jpDbSalva(c) {
     const url = (c.dbDrv && c.dbDrv.ok && c.dbDrv.url) || (c.etq && c.etq.pdf) || (c.dbDrv && c.dbDrv.url); if (!url) { toast('O pedido está sem o link do Data Book no Drive.', true); return; }
     if (!DRIVE_URL()) { window.open(url, '_blank', 'noopener'); toast('Abri o Data Book no Drive: baixe por lá e depois toque em “Já salvei”.'); return; }
-    const nome = `${fileBase(cqNum(c))} - Data Book.pdf`;
+    const nome = jpDbNomeArq(c);   /* v407: o mesmo nome do Data Book montado (padrão NF - O.C. - CQ … Documentação completa …) */
     let bytes;
     try { toast('Baixando o Data Book do Drive…'); bytes = await driveBaixa(url, (a, t) => toast(`Baixando o Data Book do Drive… ${Math.round((a / t) * 100)}%`)); }
     catch (e) { if (e && e.antigo) { window.open(url, '_blank', 'noopener'); toast('Abri o Data Book no Drive: baixe por lá e depois toque em “Já salvei”.'); return; } toast('Não consegui baixar o Data Book: ' + ((e && e.message) || e), true); return; }
@@ -21825,6 +21838,34 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   const CQ_ETQ_CSS = `.lab.ce{gap:4mm;padding:3mm 4mm}.lab.ce .tx{gap:1mm}.lab.ce .k{font-size:2.8mm;letter-spacing:.1em;font-weight:700}.lab.ce .rw{display:flex;align-items:baseline;gap:2mm;white-space:nowrap;overflow:hidden}.lab.ce .rw span{font-size:3.6mm;font-weight:700;width:6.5mm;flex:none}.lab.ce .rw b{font-size:7.5mm;font-weight:800;line-height:1}
     .lab.ce .mini{font-size:2.9mm;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lab.ce.v{flex-direction:column;align-items:stretch;justify-content:space-between;padding:8mm 5mm}.lab.ce .c{text-align:center;align-self:center}
     .lab.ce .bx{border:.5mm solid #000;border-radius:1.5mm;padding:2mm 3mm;display:grid;gap:.6mm}.lab.ce .bx span{font-size:2.8mm;letter-spacing:.1em;font-weight:700}.lab.ce .bx b{font-weight:800;line-height:1.05;overflow-wrap:anywhere}`;
+  /* v408: Jurong / Polar1: etiqueta por peça (um por unidade, separada por item da O.C.); metro/kg: uma por item */
+  const ETQ_PECA = /^(PC|PÇ|PCS|PÇS|PECA|PEÇA|PECAS|PEÇAS|UN|UND|UNID|UNIDADE|UNIDADES|CJ|JG)?$/;
+  function etqItens(e) {
+    let L = []; try { L = JSON.parse(e && e.it || '[]') || []; } catch (er) { L = []; }
+    return L.filter((i) => i && (i.desc || i.qtd)).map((i, k) => {
+      const m = /^\s*(\d[\d.,]*)\s*([^\d\s.,]*)/.exec(String(i.qtd || '')), raw = m ? m[1] : '', un = m ? m[2].toUpperCase() : '';
+      const qn = raw ? Number(/,/.test(raw) ? raw.replace(/\./g, '').replace(',', '.') : raw.replace(/\.(?=\d{3}(\D|$))/g, '')) : null;
+      const peca = qn != null && qn > 0 && Number.isInteger(qn) && ETQ_PECA.test(un);
+      return { k, n: i.n, oc: i.oc || '', desc: i.desc || '', mat: i.mat || '', cor: i.cor || '', qtd: i.qtd || '', qn, un, peca, sug: peca ? Math.min(qn, 500) : 1 };
+    });
+  }
+  function cqEtqPecaHTML(e, it, i, n, W, H) {
+    const url = pubUrl(e.tok), cli = cqCliCurto(e.cli || '') || e.cli || '', pv = e.pv || '', itl = it.oc ? 'ITEM O.C. ' + it.oc : 'ITEM ' + (it.n || '');
+    const pc = it.peca ? `peça ${i} de ${n}` : n > 1 ? `etiqueta ${i} de ${n}` : (it.qtd || '');
+    if (H > W) {
+      const q = Math.min(W - 12, 56), bx = (l, v, fs) => `<div class="bx"><span>${esc(l)}</span><b style="font-size:${fs}mm">${esc(v || '—')}</b></div>`;
+      return `<div class="lab ce v pc" style="width:${W}mm;height:${H}mm"><div class="k c">CERTIFICADO DE QUALIDADE</div><div class="qr c">${qrSvg(url, q, 'L')}</div>
+        ${bx('NF · PEDIDO DE VENDA', (e.nf || '—') + ' · ' + pv, 7)}${bx(itl, pc, 7)}${bx('DESCRIÇÃO', it.desc, 4.2)}${bx('MATERIAL · CORRIDA', [it.mat, it.cor].filter(Boolean).join(' · '), 4.2)}${bx('CLIENTE', [cli, e.oc ? 'O.C. ' + e.oc : ''].filter(Boolean).join(' · '), 3.8)}</div>`;
+    }
+    const q = Math.min(H - 6, 29);
+    return `<div class="lab ce pc" style="width:${W}mm;height:${H}mm"><div class="qr">${qrSvg(url, q, 'L')}</div><div class="tx"><div class="k">CERTIFICADO DE QUALIDADE</div>
+      <div class="rw2"><span>NF</span><b>${esc(e.nf || '—')}</b><span>PV</span><b>${esc(pv)}</b></div>
+      <div class="itl"><b>${esc(itl)}</b><i>${esc(pc)}</i></div><div class="ds">${esc(it.desc)}</div>
+      <div class="mini">${esc([it.mat, it.cor ? 'corrida ' + it.cor : ''].filter(Boolean).join(' · '))}</div><div class="mini sm">${esc([cli, e.oc ? 'O.C. ' + e.oc : ''].filter(Boolean).join(' · '))}</div></div></div>`;
+  }
+  const CQ_ETQ_PC_CSS = `.lab.ce.pc .tx{gap:.5mm;min-width:0}.lab.ce.pc .rw2{display:flex;align-items:baseline;gap:1.5mm;white-space:nowrap;overflow:hidden}.lab.ce.pc .rw2 span{font-size:2.8mm;font-weight:700}.lab.ce.pc .rw2 b{font-size:5.2mm;font-weight:800;line-height:1;margin-right:2mm}
+    .lab.ce.pc .itl{display:flex;justify-content:space-between;align-items:center;gap:2mm;border-top:.4mm solid #000;padding-top:.6mm;white-space:nowrap}.lab.ce.pc .itl b{font-size:3.3mm;font-weight:800;overflow:hidden;text-overflow:ellipsis}.lab.ce.pc .itl i{font-style:normal;font-size:2.9mm;font-weight:800;background:#000;color:#fff;padding:.2mm 1.2mm;border-radius:.8mm;flex:none}
+    .lab.ce.pc .ds{font-size:2.9mm;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lab.ce.pc .mini.sm{font-size:2.4mm}`;
   async function cqEtqDialog(c, dados) {
     if (!c) return;
     if (!PUB()) { toast('A página do QR precisa do banco online.', true); return; }
@@ -21833,14 +21874,23 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     catch (err) { toast('Não consegui criar a página do QR: ' + ((err && (err.message || err.code)) || err), true); return; }
     e = Object.assign({ pv: cqNum(c) }, e);
     const cur = lsGet('cq-etqc', '100x35'), dims = () => ($('#ce-size').value === '74x210' ? [74, 210] : [100, 35]);
+    const IT = cqJP(c) ? etqItens(e) : [], porPeca = IT.length > 0;   /* v408 */
+    const qtdHTML = porPeca ? `<div class="cepc"><table class="t"><thead><tr><th></th><th>Item O.C.</th><th>Descrição</th><th>Qtd</th><th>Etiquetas</th></tr></thead><tbody>${IT.map((i) => `<tr><td><input type="checkbox" data-cek="${i.k}" checked></td><td class="mono"><b>${esc(i.oc || i.n || '')}</b></td><td>${esc(i.desc)}${i.cor ? `<small class="muted"> · corrida ${esc(i.cor)}</small>` : ''}</td><td class="nw">${esc(i.qtd)}</td><td><input class="inp" type="number" min="1" max="500" data-cen="${i.k}" value="${i.sug}" style="width:72px"></td></tr>`).join('')}</tbody></table></div>
+        <p class="muted" style="margin:0;font-size:12px">Peças (PC/UN): uma etiqueta por peça, já com a quantidade. Metro e kg: uma etiqueta para o item (dá para mudar o número).</p>` : '';
     openModal(`Etiqueta do certificado · ${cqNum(c)}`, `<div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label class="field"><span>Tamanho</span><select id="ce-size">${CQ_ETQ_TAM.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-        <label class="field"><span>Cópias</span><input id="ce-n" type="number" min="1" max="50" value="1"></label></div>
-      <div class="lbprev" id="ce-prev"></div>
+        ${porPeca ? '<div class="field"><span>Total</span><b id="ce-tot" style="font-size:18px;padding-top:6px"></b></div>' : '<label class="field"><span>Cópias</span><input id="ce-n" type="number" min="1" max="50" value="1"></label>'}</div>
+      ${qtdHTML}<div class="lbprev" id="ce-prev"></div>
       <div class="cqbox" id="ce-pdfb" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px">${e.pdf ? '<b>✓ A página do QR já abre o Data Book.</b> Para trocar, envie o PDF novo.' : '<b>A página do QR ainda está sem o Data Book.</b> Envie o PDF do Data Book que você salvou (o arquivo do Documento completo).'}</span><button class="btn small" type="button" id="ce-pdf">${e.pdf ? 'Trocar o Data Book (PDF)…' : 'Enviar o Data Book (PDF)…'}</button></div>
       <p class="muted" style="margin:0;font-size:12.5px">O QR abre uma página só de consulta com NF, pedido, cliente e itens, e o botão do Data Book em PDF. Salvar o Documento completo deste certificado também envia o PDF sozinho.</p>
       <div class="formfoot"><button class="btn primary" type="button" id="ce-print">Imprimir</button><button class="btn" type="button" data-act="close">Fechar</button></div>`);
-    const draw = () => { const [W, H] = dims(); $('#ce-prev').classList.toggle('chp', H > W); $('#ce-prev').innerHTML = `<style>${LABEL_CSS(W, H).replace(/@page[^}]*}/, '').replace(/html,body\{[^}]*\}/, '').replace(/body\{[^}]*\}/, '')}${CQ_ETQ_CSS}</style><div class="lbsheet">${cqEtqHTML(e, W, H)}</div>`; };
-    $('#ce-size').addEventListener('input', draw); draw();
+    const plano = () => (porPeca ? IT.map((i) => { const ck = $(`[data-cek="${i.k}"]`), nn = $(`[data-cen="${i.k}"]`); return { it: i, n: ck && ck.checked ? Math.max(0, Math.min(500, Math.floor(+(nn && nn.value) || 0))) : 0 }; }).filter((x) => x.n > 0) : []);
+    const labs = (W, H, so) => { const out = []; plano().forEach(({ it, n }) => { for (let k = 1; k <= n && (!so || out.length < so); k++) out.push(cqEtqPecaHTML(e, it, k, n, W, H)); }); return out; };
+    const draw = () => { const [W, H] = dims(); $('#ce-prev').classList.toggle('chp', H > W);
+      const tot = porPeca ? plano().reduce((a, x) => a + x.n, 0) : 0; if (porPeca) { $('#ce-tot').textContent = `${tot} etiqueta${tot === 1 ? '' : 's'}`; $('#ce-print').textContent = tot ? `Imprimir ${tot} etiqueta${tot === 1 ? '' : 's'}` : 'Imprimir'; $('#ce-print').disabled = !tot; }
+      $('#ce-prev').innerHTML = `<style>${LABEL_CSS(W, H).replace(/@page[^}]*}/, '').replace(/html,body\{[^}]*\}/, '').replace(/body\{[^}]*\}/, '')}${CQ_ETQ_CSS}${CQ_ETQ_PC_CSS}</style><div class="lbsheet">${porPeca ? (labs(W, H, 1)[0] || '<span class="muted">Marque pelo menos um item.</span>') : cqEtqHTML(e, W, H)}</div>`; };
+    $('#ce-size').addEventListener('input', draw);
+    if (porPeca) $$('#layer [data-cek], #layer [data-cen]').forEach((x) => x.addEventListener('input', draw));
+    draw();
     $('#ce-pdf').onclick = () => {   /* v326: Data Book já salvo no computador → página do QR */
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.pdf,application/pdf';
       inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; const b = $('#ce-pdf'); if (b) { b.disabled = true; b.textContent = 'Enviando…'; }
@@ -21849,9 +21899,16 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       inp.click();
     };
     $('#ce-print').onclick = () => {
-      const [W, H] = dims(), n = Math.max(1, Math.min(50, +$('#ce-n').value || 1)); lsSet('cq-etqc', $('#ce-size').value);
-      printHTML(`<!doctype html><html><head><meta charset="utf-8"><title>Etiqueta ${esc(cqNum(c))}</title><style>${LABEL_CSS(W, H)}${CQ_ETQ_CSS}</style></head><body>${Array.from({ length: n }, () => cqEtqHTML(e, W, H)).join('')}</body></html>`, { semRodape: true });
-      logEntry('CERTQ', cqNum(c), 'alterado', `Etiqueta do certificado impressa (${n} cópia${n > 1 ? 's' : ''}, ${W} × ${H} mm)`, null);
+      const [W, H] = dims(); lsSet('cq-etqc', $('#ce-size').value);
+      if (porPeca) {   /* v408: uma etiqueta por peça */
+        const L = labs(W, H, 1000); if (!L.length) { toast('Marque pelo menos um item.', true); return; }
+        printHTML(`<!doctype html><html><head><meta charset="utf-8"><title>Etiquetas ${esc(cqNum(c))}</title><style>${LABEL_CSS(W, H)}${CQ_ETQ_CSS}${CQ_ETQ_PC_CSS}</style></head><body>${L.join('')}</body></html>`, { semRodape: true });
+        logEntry('CERTQ', cqNum(c), 'alterado', `Etiquetas por peça impressas: ${L.length} (${plano().map((x) => (x.it.oc || x.it.n) + ': ' + x.n).join(', ')}) · ${W} × ${H} mm`, null);
+      } else {
+        const n = Math.max(1, Math.min(50, +$('#ce-n').value || 1));
+        printHTML(`<!doctype html><html><head><meta charset="utf-8"><title>Etiqueta ${esc(cqNum(c))}</title><style>${LABEL_CSS(W, H)}${CQ_ETQ_CSS}</style></head><body>${Array.from({ length: n }, () => cqEtqHTML(e, W, H)).join('')}</body></html>`, { semRodape: true });
+        logEntry('CERTQ', cqNum(c), 'alterado', `Etiqueta do certificado impressa (${n} cópia${n > 1 ? 's' : ''}, ${W} × ${H} mm)`, null);
+      }
       const c2 = cqFind(c.k) || c; if (cqJP(c2) && c2.jpA && c2.jpA.st === 'lib' && !c2.jpA.etq) cqPatch(c2, { jpA: Object.assign({}, c2.jpA, { etq: Date.now() }) }, null).then(() => render()).catch(() => {});   /* v342: Liberado → Concluídos */
     };
   }
@@ -22265,7 +22322,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (k === 'tipo') { cqTrocarTipo(v); return; }
     if (k === 'zerar') { cqLimpar(); return; }
     if (k === 'log') { if (c && cw('certq')) { logEntry('CERTQ', cqNum(c), 'alterado', String(v || '').slice(0, 300), null); if (/^Documento completo/i.test(String(v || ''))) { const tx = String(v), nm = (re) => { const m = re.exec(tx); return m ? +m[1] : null; };   /* v131: guarda os números do Data Book para os indicadores */
-        cqPatch(c, { db: clean(Object.assign({ at: Date.now(), by: DB.me || null, nome: cqMeNome() }, jpDbDono(c), { pags: nm(/(\d+) página/), orig: nm(/(\d+) certificado\(s\) de origem/), etq: nm(/(\d+) etiqueta/), nf: /com a NF/.test(tx) ? true : /sem a NF/.test(tx) ? false : null })) }, null).catch(() => {}); }; } return; }   /* v85: documento completo salvo; v113: marca o pedido (Data Book) */
+        cqPatch(c, { db: clean(Object.assign({ at: Date.now(), by: DB.me || null, nome: cqMeNome() }, jpDbDono(c), { arq: (/^Documento completo salvo:\s*(.+?\.pdf)\s*·/i.exec(tx) || [])[1] || null, pags: nm(/(\d+) página/), orig: nm(/(\d+) certificado\(s\) de origem/), etq: nm(/(\d+) etiqueta/), nf: /com a NF/.test(tx) ? true : /sem a NF/.test(tx) ? false : null })) }, null).catch(() => {}); }; } return; }   /* v85: documento completo salvo; v113: marca o pedido (Data Book) */
     if (k === 'voltar') { cqAct('cq-voltar'); return; }
     if (k === 'etqPdf') { if (c && v && v.bytes) cqEtqPdf(c, v.bytes, v.nome, cqApp()); return; }
     if (k === 'etqDB') { if (c && v && v.bytes) cqEtqDepoisDB(c, v.bytes, v.nome, v.leve); return; }
