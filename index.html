@@ -7780,7 +7780,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 409; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 412; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -20908,8 +20908,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
      A Central só sabe que o arquivo foi salvo/baixado por ela (não em qual pasta); "Já salvei" marca à mão. */
   const JP_ARQ = [['xlsx', 'Excel'], ['pdf', 'PDF'], ['db', 'Data Book']];
   const jpArqFalta = (c) => { const q = c.jpArq || {}; return q.ok ? [] : JP_ARQ.filter(([k]) => !(q[k] && q[k].at)).map(([k, l]) => [k, l]); };
-  function jpArqMarca(c, tipos, label) {
-    const q = { at: Date.now(), by: DB.me || null, nome: cqMeNome() }, p = {}; tipos.forEach((t) => { p[t] = q; });
+  function jpArqMarca(c, tipos, label, h) {
+    const q = clean({ at: Date.now(), by: DB.me || null, nome: cqMeNome(), h: h || null }), p = {}; tipos.forEach((t) => { p[t] = q; });
     return cqPatch(cqFind(c.k) || c, { jpArq: p }, label).then(() => { if (S.view === 'certq' || S.view === 'jur') render(); });
   }
   function jpArqHTML(c, w) {
@@ -20921,15 +20921,52 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       ${w ? `<div class="jparqb">${fdb && temDb ? `<button class="btn small" type="button" data-act="jp-dbsalva" data-key="${esc(c.k)}">💾 Salvar Data Book</button>` : ''}<button class="btn small ghost" type="button" data-act="jp-arqok" data-key="${esc(c.k)}" title="Marcar que o Excel, o PDF e o Data Book já estão na rede">Já salvei</button></div>` : ''}</div>`;
   }
   /* o certificado salvo pela tela do certificado (nomes dos arquivos): PDF, Excel e Data Book ("Documentação completa") */
-  function jpMarcaArq(nome) {
+  /* v411: o PDF e o Excel contam também antes da análise (com a "impressão digital" do certificado, para saber se mudou depois); o Data Book só depois */
+  function jpDocH() {
+    const app = cqApp(); if (!app || !app.doc) return null;
+    let t = ''; try { t = JSON.stringify(app.doc.certs || []); } catch (e) { return null; }
+    let h1 = 0x811c9dc5, h2 = 0x01000193; for (let i = 0; i < t.length; i++) { const x = t.charCodeAt(i); h1 = Math.imul(h1 ^ x, 16777619); h2 = Math.imul(h2 + x, 2654435761) ^ (h2 >>> 13); }
+    return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36) + t.length.toString(36);
+  }
+  function jpArqEst() {
     const ed = S.cqEd, c = ed && ed.k ? cqFind(ed.k) : null;
-    if (!c || !cqJP(c) || jpTrava(c) || !cw('certq') || !['lib', 'conc'].includes(jpEtapa(c))) return;
-    const L = String(nome || '').split(/ e (?=[^ ])/).map((t) => t.trim()).filter(Boolean), dbn = (t) => /documenta[çc][ãa]o completa|data ?book/i.test(t);
+    if (!c || !cqJP(c) || !jpTrava(c)) return null;
+    const q = c.jpArq || {}, h = jpDocH(), um = (x) => (x && x.at ? { at: x.at, ok: !x.h || !h || x.h === h } : null);
+    return { pdf: um(q.pdf), xlsx: um(q.xlsx) };
+  }
+  /* v412: revisão do certificado: por nº de certificado (folha), guarda a "impressão digital" do que foi salvo.
+     Mudou e salvou de novo: Rev. +1 com a data. Certificado avulso (fora da fila) não tem onde guardar: sai Rev. 00. */
+  function cqRevVer(k, h) {
+    const ed = S.cqEd, c = ed && ed.k ? cqFind(ed.k) : null; if (!c || !k) return null;
+    const x = (c.cqRev || {})[k];
+    if (!x || !x.h) return { n: 0, at: Date.now() };
+    if (x.h === h) return { n: x.n || 0, at: x.at };
+    return { n: (x.n || 0) + 1, at: Date.now() };
+  }
+  function cqRevGrava(L) {
+    const ed = S.cqEd, c = ed && ed.k ? cqFind(ed.k) : null; if (!c || !cw('certq') || !Array.isArray(L)) return;
+    const p = {}, sub = [];
+    Array.from(L).forEach((it) => {
+      const k = String((it && it.k) || ''), h = String((it && it.h) || ''); if (!k || !h) return;
+      const r = cqRevVer(k, h), x = (c.cqRev || {})[k];
+      if (x && x.h === h) return;
+      p[k] = { n: r.n, h, at: r.at, by: DB.me || null, nome: cqMeNome() };
+      if (r.n > 0) sub.push(`${String(it.num || k)} Rev. ${String(r.n).padStart(2, '0')}`);
+    });
+    if (!Object.keys(p).length) return;
+    c.cqRev = Object.assign({}, c.cqRev || {}, p);   /* já vale para o próximo arquivo, antes do Firestore responder */
+    cqPatch(c, { cqRev: p }, sub.length ? 'Certificado revisado: ' + sub.join(', ') : null).catch(() => {});
+  }
+  function jpMarcaArq(nome, ehDb) {
+    const ed = S.cqEd, c = ed && ed.k ? cqFind(ed.k) : null;
+    if (!c || !cqJP(c) || !cw('certq')) return;
+    const pos = !jpTrava(c) && ['lib', 'conc'].includes(jpEtapa(c));
+    const L = String(nome || '').split(/ e (?=[^ ])/).map((t) => t.trim()).filter(Boolean), dbn = (t) => /documenta[çc][ãa]o completa|data ?book|certificados da usina/i.test(t);
     const T = [];
-    if (L.some((t) => /\.pdf$/i.test(t) && !dbn(t))) T.push('pdf');
-    if (L.some((t) => /\.xls[xm]?$/i.test(t))) T.push('xlsx');
-    if (L.some((t) => /\.pdf$/i.test(t) && dbn(t))) T.push('db');
-    if (T.length) jpArqMarca(c, T, `Salvo na rede: ${T.map((t) => ({ pdf: 'PDF', xlsx: 'Excel', db: 'Data Book' }[t])).join(', ')} (depois da Análise do Data Book)`).catch(() => {});
+    if (!ehDb && L.some((t) => /\.pdf$/i.test(t) && !dbn(t))) T.push('pdf');
+    if (!ehDb && L.some((t) => /\.xls[xm]?$/i.test(t))) T.push('xlsx');
+    if (pos && L.some((t) => /\.pdf$/i.test(t) && (ehDb || dbn(t)))) T.push('db');
+    if (T.length) jpArqMarca(c, T, `Salvo na rede: ${T.map((t) => ({ pdf: 'PDF', xlsx: 'Excel', db: 'Data Book' }[t])).join(', ')} (${pos ? 'depois' : 'antes'} da Análise do Data Book)`, jpDocH()).catch(() => {});
   }
   /* v407: nome do Data Book no padrão de sempre: "NF 54422 - POB302002826 - CQ 27973-5 Documentação completa Jurong - Aços Vital.pdf".
      Usa o nome com que foi montado (guardado no pedido a partir desta versão); nos antigos, monta pelos dados da etiqueta. */
@@ -21898,8 +21935,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     openModal(`Etiqueta do certificado · ${cqNum(c)}`, `<div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label class="field"><span>Tamanho</span><select id="ce-size">${CQ_ETQ_TAM.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         ${porPeca ? '<div class="field"><span>Total</span><b id="ce-tot" style="font-size:18px;padding-top:6px"></b></div>' : '<label class="field"><span>Cópias</span><input id="ce-n" type="number" min="1" max="50" value="1"></label>'}</div>
       ${qtdHTML}<div class="lbprev" id="ce-prev"></div>
-      <div class="cqbox" id="ce-pdfb" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px">${e.pdf ? '<b>✓ A página do QR já abre o Data Book.</b> Para trocar, envie o PDF novo.' : '<b>A página do QR ainda está sem o Data Book.</b> Envie o PDF do Data Book que você salvou (o arquivo do Documento completo).'}</span><button class="btn small" type="button" id="ce-pdf">${e.pdf ? 'Trocar o Data Book (PDF)…' : 'Enviar o Data Book (PDF)…'}</button></div>
-      <p class="muted" style="margin:0;font-size:12.5px">O QR abre uma página só de consulta com NF, pedido, cliente e itens, e o botão do Data Book em PDF. Salvar o Documento completo deste certificado também envia o PDF sozinho.</p>
+      ${cqJP(c) ? `<div class="cqbox" id="ce-pdfb" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px">${e.pdf ? '<b>✓ A página do QR já abre o Data Book.</b> Para trocar, envie o PDF novo.' : '<b>A página do QR ainda está sem o Data Book.</b> Envie o PDF do Data Book que você salvou (o arquivo do Documento completo).'}</span><button class="btn small" type="button" id="ce-pdf">${e.pdf ? 'Trocar o Data Book (PDF)…' : 'Enviar o Data Book (PDF)…'}</button></div>
+      <p class="muted" style="margin:0;font-size:12.5px">O QR abre uma página só de consulta com NF, pedido, cliente e itens, e o botão do Data Book em PDF. Salvar o Documento completo deste certificado também envia o PDF sozinho.</p>` : '<p class="muted" style="margin:0;font-size:12.5px">O QR abre uma página só de consulta com NF, pedido, cliente e itens. O Data Book em PDF fica só no QR da Jurong e da Polar1.</p>'}
       <div class="formfoot"><button class="btn primary" type="button" id="ce-print">Imprimir</button><button class="btn" type="button" data-act="close">Fechar</button></div>`);
     const plano = () => (porPeca ? IT.map((i) => { const ck = $(`[data-cek="${i.k}"]`), nn = $(`[data-cen="${i.k}"]`); return { it: i, n: ck && ck.checked ? Math.max(0, Math.min(500, Math.floor(+(nn && nn.value) || 0))) : 0 }; }).filter((x) => x.n > 0) : []);
     const labs = (W, H, so) => { const out = []; plano().forEach(({ it, n }) => { for (let k = 1; k <= n && (!so || out.length < so); k++) out.push(cqEtqPecaHTML(e, it, k, n, W, H)); }); return out; };
@@ -21909,7 +21946,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     $('#ce-size').addEventListener('input', draw);
     if (porPeca) $$('#layer [data-cek], #layer [data-cen]').forEach((x) => x.addEventListener('input', draw));
     draw();
-    $('#ce-pdf').onclick = () => {   /* v326: Data Book já salvo no computador → página do QR */
+    if ($('#ce-pdf')) $('#ce-pdf').onclick = () => {   /* v326: Data Book já salvo no computador → página do QR */
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.pdf,application/pdf';
       inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; const b = $('#ce-pdf'); if (b) { b.disabled = true; b.textContent = 'Enviando…'; }
         const ok = await cqEtqPdf(c, new Uint8Array(await f.arrayBuffer()), f.name, null, true);
@@ -21945,6 +21982,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   async function cqEtqPdf(c, bytes, nome, app, forca, leve) {
     if (!c || !(forca || cqEtqQuer(c))) return false;
+    if (!cqJP(c)) return false;   /* v410: só Jurong / Polar1 guardam o Data Book no Google Drive; os outros clientes: QR sem o PDF */
     const falhou = async (m) => {
       const mot = cqDrvMotivo(m);
       try { await cqPatch(c, { dbDrv: clean({ ok: false, erro: mot, at: Date.now(), nome: cqMeNome(), enviando: false }) }, 'Data Book não foi para o Google Drive: ' + mot); } catch (e) { /* o aviso abaixo basta */ }
@@ -21987,7 +22025,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (jpTrava(c)) { cqEtqPdf(c, bytes, nome, app, true, leve).then((ok) => { if (ok) toast(`Data Book do pedido ${cqNum(c)} enviado para a Análise do Data Book.`); }); return; }   /* v350: vai para a análise, sem etiqueta ainda */
     if (tinha) cqEtqPdf(c, bytes, nome, app);   /* já tem etiqueta: só atualiza o PDF da página */
     openModal('Data Book salvo', `<div class="cqdlg"><b class="cqpv">${esc(cqNum(c))}</b><span class="cqnf mono">NF ${esc(c.nf || '—')}</span><span>${esc(c.cli || '')}</span></div>
-      <p style="margin:0">${tinha ? 'Quer <b>reimprimir</b> a etiqueta do certificado? O QR continua o mesmo e já abre o PDF novo.' : 'Quer imprimir a <b>etiqueta do certificado</b> (QR)? O QR abre a página do certificado com este Data Book em PDF.'}</p>
+      <p style="margin:0">${tinha ? `Quer <b>reimprimir</b> a etiqueta do certificado? O QR continua o mesmo${cqJP(c) ? ' e já abre o PDF novo' : ''}.` : !cqJP(c) ? 'Quer imprimir a <b>etiqueta do certificado</b> (QR)? O QR abre a página do certificado com NF, pedido, cliente e itens.' : 'Quer imprimir a <b>etiqueta do certificado</b> (QR)? O QR abre a página do certificado com este Data Book em PDF.'}</p>
       <div class="formfoot"><button class="btn primary" type="button" id="db-etq">${tinha ? 'Reimprimir a etiqueta' : 'Imprimir a etiqueta'}</button><button class="btn" type="button" id="db-nao">Agora não</button></div>`);
     $('#db-etq').onclick = async () => { closeLayer(); await cqEtqDialog(c, dados); if (!tinha && c.etq) cqEtqPdf(Object.assign(c, {}), bytes, nome, app); };
     $('#db-nao').onclick = () => { closeLayer(); if (!tinha && cqEtqCli(c)) cqEtqPdf(c, bytes, nome, app); };   /* cliente marcado: a página do QR já fica com o PDF para quando imprimir */
@@ -22074,7 +22112,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const lots = c && S.model ? S.model.av.filter((x) => docMatch(x.pv, c.pv)).sort((a, b) => cmp(a.id, b.id)) : [];
     const lotRow = (x) => { const av = lotCertAviso(x); return `<label class="cqlot"><input type="checkbox" data-lot="${esc(x.id)}" ${ed.lotes.includes(x.id) ? 'checked' : ''}><span><b class="mono">${esc(x.id)}</b>${av ? ` <em class="chip ${av.crit ? 'crit' : 'warn'}" style="font-style:normal"><i>${av.crit ? '🔒' : '!'}</i>${esc(av.t)}</em>` : ''} · ${esc([x.desc, x.diam].filter(E.filled).join(' '))}<small>corrida <b class="mono">${esc(E.filled(x.corrida) ? x.corrida : '—')}</b> · ${esc([x.liga, x.norma].filter(E.filled).join(' · ') || '—')}${E.filled(x.cert) ? ' · cert. ' + esc(x.cert) : ''}</small></span></label>`; };
     window.CQ_CERT_HOST = {
-      salvo: (nome) => cqOnSalvo(nome),
+      salvo: (nome, db) => cqOnSalvo(nome, db),   /* v411: db = o arquivo é o Data Book (não conta como PDF do certificado) */
+      jpArqEst: () => jpArqEst(),   /* v411 */
+      revVer: (k, h) => cqRevVer(k, h),   /* v412: revisão do certificado (rodapé) */
+      revGrava: (L) => cqRevGrava(L),
       pv: () => { const e = S.cqEd, cc = e && e.k ? cqFind(e.k) : null; return cc ? cqNum(cc) : ''; },
       /* v41: área de trabalho do certificado (imagens G1 a G6) — o que antes ficava no painel da direita vem por aqui */
       info: () => { const e = S.cqEd, cc = e && e.k ? cqFind(e.k) : null; return { lotes: e && e.lotes ? e.lotes.length : 0, pv: cc ? cqNum(cc) : '' }; },
@@ -22562,7 +22603,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   const cqParseNum = (s) => { const m = /^\s*([\d.]+)\s*(?:\/\s*(\d+))?\s*[A-Za-z]{0,2}\s*$/.exec(String(s || '')); return m ? { pv: cqDig(m[1]), seq: m[2] ? +m[2] : null } : null; };
   let cqSalvoT = null;
-  function cqOnSalvo(nome) { try { jpMarcaArq(nome); } catch (e) { /* só o aviso do cartão */ } clearTimeout(cqSalvoT); cqSalvoT = setTimeout(() => cqAposSalvar(nome), 250); }
+  function cqOnSalvo(nome, db) { try { jpMarcaArq(nome, db); } catch (e) { /* só o aviso do cartão */ } clearTimeout(cqSalvoT); cqSalvoT = setTimeout(() => cqAposSalvar(nome), 250); }
   async function cqAposSalvar(nome) {
     const app = cqApp(), ed = S.cqEd; if (!app || !ed || !cw('certq')) return;
     await cqDraft(true);
