@@ -4463,7 +4463,7 @@ body.tabmode .avtopo, body.tvmode .avtopo, body.qcmini .avtopo, body.cqaba .avto
 .modal.rxmodal > h2 { display: none; }
 .modal.rxmodal .rxwz { width: auto; border: 0; box-shadow: none; border-radius: 0; }
 .jm .rxwh .x { margin-left: 12px; width: 32px; height: 32px; border-radius: 8px; border: 0; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
-.jm .rxwb { max-height: calc(100vh - 230px); overflow: auto; }
+.jm .rxwb { max-height: calc(100vh / var(--cqz, 1) - 230px); overflow: auto; }   /* v416: com a Central ampliada, o rodapé (Registrar RDFA) fica na tela */
 .jm .rxti button { border: 1.5px solid var(--line-2); border-radius: 12px; padding: 12px 8px 10px; display: grid; justify-items: center; align-content: center; gap: 6px; font: 600 12.5px var(--f-body); color: var(--ink-2); text-align: center; background: var(--surface); height: 92px; cursor: pointer; }
 .jm .rxti button i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-style: normal; font: 800 15px var(--f-body); background: color-mix(in srgb, var(--k) 14%, var(--surface)); color: var(--k); }
 .jm .rxti button.on { border-color: #e74516; background: color-mix(in srgb, #e74516 7%, var(--surface)); color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, #e74516 15%, transparent); }
@@ -7822,7 +7822,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 415; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 417; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -21027,7 +21027,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (et === 'fazer' && w) acts = `<button class="btn small cqgo" type="button" data-act="cq-fazer" data-key="${esc(c.k)}">${c.st === 'p' ? 'Fazer certificado' : 'Abrir o certificado · montar o Data Book'}</button>`;
     const dbl = c.etq && c.etq.pdf ? `<a class="btn small" href="${esc(c.etq.pdf)}" target="_blank" rel="noopener">📄 ${et === 'anal' ? 'Abrir Data Book' : 'Data Book (PDF)'}</a>` : '';
     if (et === 'anal') acts = `<button class="btn small jpok" type="button" data-act="jp-ana" data-key="${esc(c.k)}">${ana ? '🔍 Analisar o Data Book' : '🔍 Ver o Data Book'}</button>` + (ana ? '' : '<span class="jplock">🔒 Só quem analisa aprova</span>');
-    const linkBtn = jpPodeLink(c) && !(c.dbDrv && c.dbDrv.enviando && Date.now() - (c.dbDrv.ini || 0) < 20 * 60e3);   /* v399: separado do if/else abaixo */
+    const linkBtn = jpPodeLink(c) && !jpEnvVivo(c.dbDrv);   /* v399: separado do if/else abaixo */
     if (linkBtn) acts += `<button class="btn small" type="button" data-act="jp-link" data-key="${esc(c.k)}" title="O PDF já está no Google Drive mas o pedido ficou sem o link">🔗 Colar o link do Drive</button>`;   /* v387 */   /* v362: a análise abre numa tela própria */
     if (et === 'lib' || et === 'conc') acts = dbl + (a.st === 'lib' && ((c.dbDrv && c.dbDrv.url) || (c.etq && c.etq.pdf)) ? `<button class="btn small" type="button" data-act="jp-marcas" data-key="${esc(c.k)}" title="Ver o Data Book com as marcações e o carimbo da análise">🔍 Ver a análise</button>` : '') + `<button class="btn small" type="button" data-act="cq-ver" data-key="${esc(c.k)}">Abrir</button>${w && PUB() ? `<button class="btn small cqgo" type="button" data-act="cq-etq" data-key="${esc(c.k)}">${a.etq ? 'Reimprimir etiqueta' : 'Etiqueta QR'}</button>` : ''}`;
     return `<div class="cqc jpc${zb ? ' zc' : ''}${dev ? ' jpdv' : ''}">${zb ? cqFita(c, fita) : `<div class="jpfb"><span>★ ${esc(cqCliCurto(c.cli))} · ${esc(fita)}</span></div>`}
@@ -21039,7 +21039,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       ${(et === 'lib' || et === 'conc') && a.st === 'lib' ? `<div class="jpcar">${esc(jpCarimbo(a))}</div>` : ''}
       ${et === 'lib' && a.st === 'lib' ? jpArqHTML(c, w) : ''}
       ${dev && a.motivo ? `<div class="jpmot"><b>Motivo da devolução</b>${esc(a.motivo)}${c.jpM ? `<button class="btn small" type="button" data-act="jp-marcas" data-key="${esc(c.k)}" style="margin-top:6px">🖍 Ver as marcações da análise</button>` : ''}</div>` : ''}
-      ${(et === 'anal' || et === 'fazer') && c.dbDrv && c.dbDrv.enviando ? `<div class="jpmot jpdrv"><b>${Date.now() - (c.dbDrv.ini || 0) < 20 * 60e3 ? '⏳ Data Book indo para o Google Drive' : '⚠ O envio do Data Book ao Drive não terminou'}</b>começou às ${esc(cqDH(c.dbDrv.ini))}${c.dbDrv.nome ? ' · ' + esc(c.dbDrv.nome) : ''}${Date.now() - (c.dbDrv.ini || 0) < 20 * 60e3 ? '' : ' · envie de novo (Montar Data Book › 3)'}</div>` : ''}
+      ${(et === 'anal' || et === 'fazer') && c.dbDrv && c.dbDrv.enviando ? `<div class="jpmot jpdrv"><b>${jpEnvVivo(c.dbDrv) ? '⏳ Data Book indo para o Google Drive' : '⚠ O envio do Data Book ao Drive não terminou'}</b>começou às ${esc(cqDH(c.dbDrv.ini))}${c.dbDrv.nome ? ' · ' + esc(c.dbDrv.nome) : ''}${esc(jpEnvPct(c.dbDrv))}${jpEnvVivo(c.dbDrv) ? '' : ' · veja se o arquivo chegou no Drive (botão “Colar o link do Drive”) ou envie de novo (Montar Data Book › 3)'}</div>` : ''}
       ${(et === 'anal' || et === 'fazer') && c.dbDrv && c.dbDrv.ok === false && !c.dbDrv.enviando ? `<div class="jpmot jpdrv"><b>⚠ O Data Book não foi para o Google Drive</b>${esc(c.dbDrv.erro)}</div>` : ''}
       ${c.porNome || (c.conc && c.conc.nome) ? `<div class="jpwho">feito por <b>${esc(c.porNome || c.conc.nome)}</b></div>` : ''}
       <div class="cqf">${acts}</div></div>`;
@@ -21157,10 +21157,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const n = Array.isArray(a.chk) ? a.chk.length : null, tot = JP_CK.reduce((k, g) => k + g[2].length, 0), m = a.dur ? Math.max(1, Math.round(a.dur / 60e3)) : 0;
     return `✓ Analisado por ${a.nome || '—'} · ${cqDH(a.at)}${n != null ? ` · ${n}/${tot} pontos` : ''}${m ? ` · ${m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' min'} de análise` : ''}`;
   }
+  /* v416: o envio ao Drive grava o andamento (pct, upd); parado há mais de 4 min (ou 20 min sem andamento) = não terminou */
+  const jpEnvVivo = (dv) => !!(dv && dv.enviando) && (dv.upd ? Date.now() - dv.upd < 4 * 60e3 : Date.now() - (dv.ini || dv.at || 0) < 20 * 60e3);
+  const jpEnvPct = (dv) => (dv && dv.pct != null ? ` · ${dv.pct}% enviado` : '');
   function jpAnaAviso(x) {
     const db = x.db || {}, dv = x.dbDrv || {}, cc = x.conc || {}, hr = (t) => cqDH(t);
     const tem = !!((dv.ok && dv.url) || (x.etq && x.etq.pdf)), tPdf = dv.ok && dv.url ? dv.at || 0 : x.etq && x.etq.pdf ? x.etq.at || 0 : 0;
-    if (dv.enviando && Date.now() - (dv.ini || dv.at || 0) < 20 * 60e3) return { bloq: true, t: `O Data Book ainda está sendo enviado ao Google Drive (começou às ${hr(dv.ini || dv.at)}). Espere terminar e abra de novo.` };
+    if (jpEnvVivo(dv)) return { bloq: true, env: true, t: `O Data Book ainda está sendo enviado ao Google Drive (começou às ${hr(dv.ini || dv.at)}${jpEnvPct(dv)}). Esta tela abre sozinha quando terminar.` };
     if (dv.enviando) return { bloq: true, t: `O envio do Data Book ao Drive começou às ${hr(dv.ini || dv.at)} e não terminou (a Central foi fechada ou a internet caiu no meio). ${tem ? 'O PDF que aparece aqui é o anterior. ' : ''}Peça para ${x.porNome || 'quem montou'} enviar de novo (Montar Data Book › 3 · Conferir e enviar) ou devolva.` };
     if (dv.ok === false) return { bloq: true, t: `O último envio do Data Book ao Drive falhou (${hr(dv.at)}): ${dv.erro || 'sem motivo'}. ${tem ? 'O PDF que aparece aqui é o anterior. ' : ''}Peça para enviar de novo ou devolva.` };
     if (!tem) return { bloq: true, t: `O PDF do Data Book não está no Google Drive. Peça para ${x.porNome || 'quem montou'} abrir o certificado e enviar (Montar Data Book › 3 · Conferir e enviar), ou devolva.` };
@@ -21336,7 +21339,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     /* v386: o que vem da tela de análise (iframe) é de outra janela: o Firestore recusa Array de outra janela ("custom Array object"). Copia para uma lista desta janela. */
     const lst = (v) => (Array.isArray(v) ? Array.from(v, (x) => String(x)) : []);
     window.CQ_ANA_HOST = {
-      info: () => { const x = cur(), a = x.jpA || {}, av = jpAnaAviso(x); return { aviso: av.t, bloq: av.bloq, num: cqNum(x), nf: x.nf || '', cli: x.cli || '', por: x.porNome || '', pags: x.db && x.db.pags, ana: podeAna, ck: JP_CK, chk: Array.isArray(x.jpChk) ? x.jpChk : [], obs: '', motivo: a.st === 'dev' ? a.motivo || '' : '', marcas: x.jpM || '',
+      info: () => { const x = cur(), a = x.jpA || {}, av = jpAnaAviso(x); return { aviso: av.t, bloq: av.bloq, env: !!av.env, num: cqNum(x), nf: x.nf || '', cli: x.cli || '', por: x.porNome || '', pags: x.db && x.db.pags, ana: podeAna, ck: JP_CK, chk: Array.isArray(x.jpChk) ? x.jpChk : [], obs: '', motivo: a.st === 'dev' ? a.motivo || '' : '', marcas: x.jpM || '',
         carimbo: jpCarimbo(a), lock: a.st === 'lib' ? jpCarimbo(a) : soVer ? 'Marcações de quem analisou o Data Book (só para ver).' : jpAnaPode() && !cw('certq') ? `Você (${cqMe() || 'login sem e-mail'}) está na lista de quem analisa, mas o seu acesso a Certificados é "só consulta". Para analisar, um administrador precisa mudar Certificados para "Lança" em Usuários.` : `Você entrou com o e-mail ${cqMe() || '(sem e-mail)'}, que não está na lista de "Quem analisa o Data Book". Para analisar, um administrador precisa marcar este e-mail em Configurações › Certificados › Módulo ${jpTitulo()} (o e-mail da lista tem que ser o mesmo do login na Central).` }; },
       itens: () => cqEtqDeRev(cur()).catch(() => null),
       pdf: async (prog, novo) => {   /* v409: novo = "Baixar de novo do Drive" (esquece a cópia guardada neste computador) */
@@ -21360,6 +21363,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const w = document.createElement('div'); w.id = 'jpaw'; w.className = 'jpaw';
     w.innerHTML = `<iframe src="analise.html?v=${window.CQ_V || 1}&k=${encodeURIComponent(k)}" title="Análise do Data Book ${esc(cqNum(c))}"></iframe>`;
     document.body.appendChild(w); document.body.style.overflow = 'hidden';
+    { const ini = jpEnvVivo((cur() || {}).dbDrv), tm = setInterval(() => { const ww = document.getElementById('jpaw'); if (!ww || ww !== w) { clearInterval(tm); return; } const x = cur(), dv = x.dbDrv || {}; if (ini && !dv.enviando && (dv.ok || dv.ok === false)) { clearInterval(tm); delete JP_PDF[k]; const f = w.querySelector('iframe'); if (f) f.src = f.src; } }, 5000); }   /* v416: estava enviando ao Drive: quando termina, a análise recarrega sozinha */
   }
   /* v413: tudo da Jurong / Polar1 fica no módulo (aba Certificados e Data Book) */
   function jpIrModulo(q) { S.jpVer = 'quadro'; S.jpFlt = 'todos'; S.jpQ = q || ''; JR.tab = 'cert'; JR.ped = null; if (S.view !== 'jur') go('jur'); else render(); }
@@ -22270,7 +22274,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     try { await cqPatch(c, { dbDrv: clean({ ok: (c.dbDrv && c.dbDrv.ok) || false, url: (c.dbDrv && c.dbDrv.url) || null, at: (c.dbDrv && c.dbDrv.at) || null, enviando: true, ini: Date.now(), nome: cqMeNome() }) }); } catch (e) { /* segue: o envio é o que importa */ }
     try {
       const mk = (b) => new File([b], String(nome || cqNum(c)).replace(/\.pdf$/i, '') + ' - Data Book.pdf', { type: 'application/pdf' }), ex = { pasta: 'certificados-qualidade', arquivo: fileBase(cqNum(c)) };
-      let j = null, b = bytes, e9 = null;
+      let j = null, b = bytes, e9 = null, envUlt = 0;   /* v416: o andamento do envio fica no pedido (o cartão e a análise mostram) */
       for (const alvo of [0, 20, 12]) {   /* v366: sempre o original, em partes; só se o Google recusar pelo tamanho vai uma cópia mais leve */
         if (alvo) {
           if (typeof leve !== 'function') break;
@@ -22278,7 +22282,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
           const r = await leve(alvo * 1024 * 1024).catch(() => null); if (!r || !r.bytes) break;
           b = r.bytes;
         } else toast(`Enviando o Data Book (${fmtTam(b.length)}) para o Google Drive…`);
-        try { j = await driveEnvia(mk(b), Object.assign({ progresso: (a, t) => toast(`Enviando o Data Book para o Google Drive… ${Math.round((a / t) * 100)}%`) }, ex)); break; } catch (e1) { e9 = e1; const m1 = String((e1 && e1.message) || e1); if (!leve || !/MB|size|tamanho|grande|limit/i.test(m1) || /Faltou o código/.test(m1)) throw e1; if (alvo === 12) throw e1; }
+        try { j = await driveEnvia(mk(b), Object.assign({ progresso: (a, t) => { const pc = Math.round((a / t) * 100); toast(`Enviando o Data Book para o Google Drive… ${pc}%`); if (Date.now() - envUlt > 10e3) { envUlt = Date.now(); cqPatch(cqFind(c.k) || c, { dbDrv: { pct: pc, upd: envUlt } }).catch(() => {}); } } }, ex)); break; } catch (e1) { e9 = e1; const m1 = String((e1 && e1.message) || e1); if (!leve || !/MB|size|tamanho|grande|limit/i.test(m1) || /Faltou o código/.test(m1)) throw e1; if (alvo === 12) throw e1; }
       }
       if (!j) throw e9 || new Error('O script não respondeu. Confira o endereço em Configurações.');
       await cqEtqPub(c, app ? cqEtqDados(c, app) : null, j.url);
@@ -22651,7 +22655,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (k === 'tipo') { cqTrocarTipo(v); return; }
     if (k === 'zerar') { cqLimpar(); return; }
     if (k === 'log') { if (c && cw('certq')) { logEntry('CERTQ', cqNum(c), 'alterado', String(v || '').slice(0, 300), null); if (/^Documento completo/i.test(String(v || ''))) { const tx = String(v), nm = (re) => { const m = re.exec(tx); return m ? +m[1] : null; };   /* v131: guarda os números do Data Book para os indicadores */
-        cqPatch(c, { db: clean(Object.assign({ at: Date.now(), by: DB.me || null, nome: cqMeNome() }, jpDbDono(c), { arq: (/^Documento completo salvo:\s*(.+?\.pdf)\s*·/i.exec(tx) || [])[1] || null, pags: nm(/(\d+) página/), orig: nm(/(\d+) certificado\(s\) de origem/), etq: nm(/(\d+) etiqueta/), nf: /com a NF/.test(tx) ? true : /sem a NF/.test(tx) ? false : null })) }, null).catch(() => {}); }; } return; }   /* v85: documento completo salvo; v113: marca o pedido (Data Book) */
+        const dbV = clean(Object.assign({ at: Date.now(), by: DB.me || null, nome: cqMeNome() }, jpDbDono(c), { arq: (/^Documento completo salvo:\s*(.+?\.pdf)\s*·/i.exec(tx) || [])[1] || null, pags: nm(/(\d+) página/), orig: nm(/(\d+) certificado\(s\) de origem/), etq: nm(/(\d+) etiqueta/), nf: /com a NF/.test(tx) ? true : /sem a NF/.test(tx) ? false : null })), dbP = { db: dbV };
+        cqPatch(c, dbP, null).catch(() => new Promise((ok) => setTimeout(ok, 1500)).then(() => cqPatch(cqFind(c.k) || c, dbP, null))).catch((err) => toast('Atenção: o Data Book foi salvo, mas não consegui marcar no pedido (' + ((err && (err.message || err.code)) || err) + '). Salve o Data Book de novo.', true)); }   /* v417: não perde a marca do Data Book */; } return; }   /* v85: documento completo salvo; v113: marca o pedido (Data Book) */
     if (k === 'voltar') { cqAct('cq-voltar'); return; }
     if (k === 'etqPdf') { if (c && v && v.bytes) cqEtqPdf(c, v.bytes, v.nome, cqApp()); return; }
     if (k === 'etqDB') { if (c && v && v.bytes) cqEtqDepoisDB(c, v.bytes, v.nome, v.leve); return; }
@@ -29374,7 +29379,15 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   const soldW = (key) => soldModel().W.find((w) => w.key === key) || null;
   const soldStamp = () => ({ _u: Date.now(), _ub: DB.me || null });
   const soldHid = () => Date.now() + '-' + TAB + '-' + Math.random().toString(36).slice(2, 6);
-  async function soldWrite(path, patch) {
+  /* v417: gravações no MESMO documento saem uma de cada vez (fila por documento). Antes, duas gravações juntas no
+     documento do mês (ex.: revisão do certificado + Data Book salvo) podiam se atropelar e uma se perdia. */
+  const SOLD_Q = {};
+  function soldWrite(path, patch) {
+    const p = (SOLD_Q[path] || Promise.resolve()).catch(() => {}).then(() => soldWrite0(path, patch));
+    SOLD_Q[path] = p; p.finally(() => { if (SOLD_Q[path] === p) delete SOLD_Q[path]; }).catch(() => {});
+    return p;
+  }
+  async function soldWrite0(path, patch) {
     const ref = DB.db.doc(path);
     try { await ref.update(patch); }
     catch (e) { if (e && (e.code === 'not-found' || /not.found/i.test(String(e.code || e.message || '')))) await ref.set(patch); else throw e; }
