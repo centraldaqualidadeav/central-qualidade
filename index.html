@@ -7822,7 +7822,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 420; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 421; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -21161,12 +21161,14 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   /* v416: o envio ao Drive grava o andamento (pct, upd); parado há mais de 4 min (ou 20 min sem andamento) = não terminou */
   /* v419: o PDF chegou no Drive (a etiqueta já tem o link novo) mas a marca do pedido ficou em "enviando": conta como enviado */
-  const jpDrvFeito = (x) => !!(x && x.dbDrv && x.dbDrv.enviando && x.etq && x.etq.pdf && (x.etq.at || 0) >= (x.dbDrv.ini || 0) - 1000);
+  const jpDrvFeito = (x) => !!(x && x.dbDrv && x.dbDrv.enviando && (x.dbDrv.urlNovo || (x.etq && x.etq.pdf && (x.etq.at || 0) >= (x.dbDrv.ini || 0) - 1000)));
+  const jpDrvUrl = (x) => (x && x.dbDrv && x.dbDrv.enviando && x.dbDrv.urlNovo) || (x && x.etq && x.etq.pdf) || '';   /* v421 */
   const jpEnvVivo = (dv, x) => !!(dv && dv.enviando) && !(x && jpDrvFeito(x)) && (dv.upd ? Date.now() - dv.upd < 4 * 60e3 : Date.now() - (dv.ini || dv.at || 0) < 20 * 60e3);
   const JP_CURA = new Set();
   function jpCura(L) {   /* corrige a marca no banco (uma vez por pedido nesta sessão) */
     if (!cw('certq')) return;
-    L.filter((c) => jpDrvFeito(c) && !JP_CURA.has(c.k)).forEach((c) => { JP_CURA.add(c.k); cqPatch(c, { dbDrv: { ok: true, url: c.etq.pdf, at: c.etq.at || Date.now(), enviando: false, erro: null } }, null).catch(() => JP_CURA.delete(c.k)); });
+    L.filter((c) => jpDrvFeito(c) && !JP_CURA.has(c.k)).forEach((c) => { JP_CURA.add(c.k); const u = jpDrvUrl(c), novo = c.dbDrv.urlNovo && (!c.etq || c.etq.pdf !== u);
+      (novo ? cqEtqPub(c, null, u).catch(() => null) : Promise.resolve()).then(() => cqPatch(cqFind(c.k) || c, { dbDrv: { ok: true, url: u, at: c.dbDrv.drvAt || (c.etq && c.etq.at) || Date.now(), enviando: false, erro: null, urlNovo: null } }, 'Data Book: o envio ao Drive tinha terminado; a Central completou a marca')).catch(() => JP_CURA.delete(c.k)); });
   }
   const jpEnvPct = (dv) => (dv && dv.pct != null ? ` · ${dv.pct}% enviado` : '');
   function jpAnaAviso(x) {
@@ -21182,7 +21184,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   /* v387: o PDF está no Drive mas o pedido ficou sem o link (o envio terminou no Google e a Central não recebeu a resposta): cola o link e liga, sem montar o Data Book de novo */
   const jpTemPdf = (c) => !!((c.dbDrv && c.dbDrv.ok && c.dbDrv.url) || (c.etq && c.etq.pdf));
-  const jpPodeLink = (c) => !!c && cw('certq') && !jpTemPdf(c) && !!(c.db && c.db.at) && !['lib', 'conc'].includes(jpEtapa(c));
+  const jpPodeLink = (c) => !!c && cw('certq') && !!(c.db && c.db.at) && !['lib', 'conc'].includes(jpEtapa(c)) && (!jpTemPdf(c) || (!!c.dbDrv && ((c.dbDrv.enviando && !jpEnvVivo(c.dbDrv, c) && !jpDrvFeito(c)) || c.dbDrv.ok === false)));   /* v421: também com PDF antigo, quando o envio novo travou */
   /* v399: depois da análise, o cartão Liberado avisa o que falta salvar na rede: Excel e PDF do certificado e o Data Book.
      A Central só sabe que o arquivo foi salvo/baixado por ela (não em qual pasta); "Já salvei" marca à mão. */
   const JP_ARQ = [['xlsx', 'Excel'], ['pdf', 'PDF'], ['db', 'Data Book']];
@@ -21336,7 +21338,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
           if (bytes) { const h = new Uint8Array(bytes.slice ? bytes.slice(0, 5) : bytes).subarray(0, 5); if (String.fromCharCode.apply(null, Array.from(h)) !== '%PDF-') throw new Error('esse arquivo não é um PDF'); }
         }
         const c2 = cqFind(c.k) || c;
-        await cqPatch(c2, { dbDrv: clean({ ok: true, url, at: Date.now(), nome: cqMeNome(), enviando: false, erro: null, manual: true }) }, 'Data Book: link do Google Drive ligado ao pedido à mão (o PDF já estava no Drive)');
+        try { await cqEtqPub(c2, null, url); } catch (e) { /* a página do QR fica com o link anterior */ }   /* v421 */
+        await cqPatch(cqFind(c.k) || c2, { dbDrv: clean({ ok: true, url, at: Date.now(), nome: cqMeNome(), enviando: false, erro: null, manual: true, urlNovo: null }) }, 'Data Book: link do Google Drive ligado ao pedido à mão (o PDF já estava no Drive)');
         closeLayer(); toast(`Pronto: o Data Book do pedido ${cqNum(c2)} está ligado ao Drive.`);
         if (depois) depois(); else render();
       } catch (e) { b.disabled = false; st('Não liguei: ' + ((e && e.message) || e) + '.', true); }
@@ -21354,7 +21357,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         carimbo: jpCarimbo(a), lock: a.st === 'lib' ? jpCarimbo(a) : soVer ? 'Marcações de quem analisou o Data Book (só para ver).' : jpAnaPode() && !cw('certq') ? `Você (${cqMe() || 'login sem e-mail'}) está na lista de quem analisa, mas o seu acesso a Certificados é "só consulta". Para analisar, um administrador precisa mudar Certificados para "Lança" em Usuários.` : `Você entrou com o e-mail ${cqMe() || '(sem e-mail)'}, que não está na lista de "Quem analisa o Data Book". Para analisar, um administrador precisa marcar este e-mail em Configurações › Certificados › Módulo ${jpTitulo()} (o e-mail da lista tem que ser o mesmo do login na Central).` }; },
       itens: () => cqEtqDeRev(cur()).catch(() => null),
       pdf: async (prog, novo) => {   /* v409: novo = "Baixar de novo do Drive" (esquece a cópia guardada neste computador) */
-        const x = cur(), url = (x.dbDrv && x.dbDrv.ok && x.dbDrv.url) || (x.etq && x.etq.pdf) || (x.dbDrv && x.dbDrv.url); if (!url) return null;
+        const x = cur(), url = (jpDrvFeito(x) && jpDrvUrl(x)) || (x.dbDrv && x.dbDrv.ok && x.dbDrv.url) || (x.etq && x.etq.pdf) || (x.dbDrv && x.dbDrv.url); if (!url) return null;
         if (novo) { delete JP_PDF[k]; const id = driveId(url); if (id) await dbpDel(id); }
         if (JP_PDF[k] && JP_PDF[k].url === url) return { bytes: JP_PDF[k].bytes.slice(0) };
         if (!DRIVE_URL()) return { url: jpPdfSrc(url) };
@@ -22317,10 +22320,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     window.addEventListener('beforeunload', sair);
     CQ_ENVN++; const envAt = Date.now(), hbK = 'cq-envhb-' + c.k, hbT = setInterval(() => { try { localStorage.setItem(hbK, String(Date.now())); } catch (e) { /* segue */ } }, 5000); try { localStorage.setItem(hbK, String(Date.now())); } catch (e) { /* segue */ }
     if (bytes && bytes.length) await envqPut(c.k, { nome: nome || null, at: envAt, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) });   /* v420 */
-    try { await cqPatch(c, { dbDrv: clean({ ok: (c.dbDrv && c.dbDrv.ok) || false, url: (c.dbDrv && c.dbDrv.url) || null, at: (c.dbDrv && c.dbDrv.at) || null, enviando: true, ini: Date.now(), nome: cqMeNome() }) }); } catch (e) { /* segue: o envio é o que importa */ }
+    try { await cqPatch(c, { dbDrv: clean({ ok: (c.dbDrv && c.dbDrv.ok) || false, url: (c.dbDrv && c.dbDrv.url) || null, at: (c.dbDrv && c.dbDrv.at) || null, enviando: true, ini: Date.now(), nome: cqMeNome(), urlNovo: null, drvAt: null, pct: null, upd: null }) }); } catch (e) { /* segue: o envio é o que importa */ }
     try {
       const mk = (b) => new File([b], String(nome || cqNum(c)).replace(/\.pdf$/i, '') + ' - Data Book.pdf', { type: 'application/pdf' }), ex = { pasta: 'certificados-qualidade', arquivo: fileBase(cqNum(c)) };
-      let j = null, b = bytes, e9 = null, envUlt = 0;   /* v416: o andamento do envio fica no pedido (o cartão e a análise mostram) */
+      let j = null, b = bytes, e9 = null, envUlt = 0;
+      /* v421: resposta do Drive perdida (internet, sem resposta): manda o mesmo arquivo de novo sozinha (o Drive troca o anterior) */
+      const transit = (e) => /failed to fetch|networkerror|network|load failed|não respondeu|timeout|aborted|6 minutos|não confirmou/i.test(String((e && (e.message || e.code)) || e));
+      const envManda = async (f, o) => { for (let t = 1; ; t++) { try { return await driveEnvia(f, o); } catch (e) { if (t >= 3 || !transit(e)) throw e; toast(`Sem resposta do Google Drive: mandando de novo (${t + 1}ª tentativa)…`); await new Promise((r) => setTimeout(r, 15000 * t)); } } };   /* v416: o andamento do envio fica no pedido (o cartão e a análise mostram) */
       for (const alvo of [0, 20, 12]) {   /* v366: sempre o original, em partes; só se o Google recusar pelo tamanho vai uma cópia mais leve */
         if (alvo) {
           if (typeof leve !== 'function') break;
@@ -22328,11 +22334,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
           const r = await leve(alvo * 1024 * 1024).catch(() => null); if (!r || !r.bytes) break;
           b = r.bytes;
         } else toast(`Enviando o Data Book (${fmtTam(b.length)}) para o Google Drive…`);
-        try { j = await driveEnvia(mk(b), Object.assign({ progresso: (a, t) => { const pc = Math.round((a / t) * 100); toast(`Enviando o Data Book para o Google Drive… ${pc}%`); if (Date.now() - envUlt > 10e3) { envUlt = Date.now(); cqPatch(cqFind(c.k) || c, { dbDrv: { pct: pc, upd: envUlt } }).catch(() => {}); } } }, ex)); break; } catch (e1) { e9 = e1; const m1 = String((e1 && e1.message) || e1); if (!leve || !/MB|size|tamanho|grande|limit/i.test(m1) || /Faltou o código/.test(m1)) throw e1; if (alvo === 12) throw e1; }
+        try { j = await envManda(mk(b), Object.assign({ progresso: (a, t) => { const pc = Math.round((a / t) * 100); toast(`Enviando o Data Book para o Google Drive… ${pc}%`); if (Date.now() - envUlt > 10e3) { envUlt = Date.now(); cqPatch(cqFind(c.k) || c, { dbDrv: { pct: pc, upd: envUlt } }).catch(() => {}); } } }, ex)); break; } catch (e1) { e9 = e1; const m1 = String((e1 && e1.message) || e1); if (!leve || !/MB|size|tamanho|grande|limit/i.test(m1) || /Faltou o código/.test(m1)) throw e1; if (alvo === 12) throw e1; }
       }
       if (!j) throw e9 || new Error('O script não respondeu. Confira o endereço em Configurações.');
+      try { await cqPatch(cqFind(c.k) || c, { dbDrv: { urlNovo: j.url, drvAt: Date.now() } }, null); } catch (e) { /* segue: a marca final grava de novo */ }   /* v421: o link novo fica no pedido na hora */
       await cqEtqPub(c, app ? cqEtqDados(c, app) : null, j.url);
-      { const fim = { dbDrv: clean({ ok: true, url: j.url, at: Date.now(), nome: cqMeNome(), enviando: false, erro: null }) };   /* v419: tenta 3 vezes; se não gravar, avisa (o link já está na etiqueta) */
+      { const fim = { dbDrv: clean({ ok: true, url: j.url, at: Date.now(), nome: cqMeNome(), enviando: false, erro: null, urlNovo: null }) };   /* v419: tenta 3 vezes; se não gravar, avisa (o link já está na etiqueta) */
         let ok = false; for (let t = 1; t <= 3 && !ok; t++) { try { await cqPatch(cqFind(c.k) || c, fim, t === 1 ? 'Data Book enviado ao Google Drive' : null); ok = true; } catch (e) { if (t < 3) await new Promise((r) => setTimeout(r, 1500 * t)); else toast('O Data Book chegou no Drive, mas não consegui marcar no pedido: ' + ((e && (e.message || e.code)) || e), true); } } }
       window.removeEventListener('beforeunload', sair); CQ_ENVN = Math.max(0, CQ_ENVN - 1); clearInterval(hbT); try { localStorage.removeItem(hbK); } catch (e) { /* segue */ } envqDel(c.k);
       logEntry('CERTQ', cqNum(c), 'alterado', 'Data Book enviado para a página do QR', null);

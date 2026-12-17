@@ -634,9 +634,10 @@ async function iniciar() {
   $('t-sub').innerHTML = `<span class="nf">NF ${esc(I.nf || '—')}</span>${esc(I.cli || '')}${I.por ? ' · montado por ' + esc(I.por) : ''}${I.pags ? ' · ' + I.pags + ' páginas' : ''}`;
   if (I.marcas) { try { A.marcas = (JSON.parse(I.marcas) || {}).p || {}; } catch (e) { A.marcas = {}; } }
   if (I.ana) { $('b-dev').hidden = false; $('b-ok').hidden = false; } else if (I.carimbo) { const l = $('lock'); l.hidden = false; l.className = 'carimbo'; l.textContent = I.carimbo; } else if (I.lock) { const l = $('lock'); l.hidden = false; l.textContent = '🔒 ' + I.lock; }
-  $('side').innerHTML = (!I.ana && !I.carimbo && I.lock && !/só para ver/.test(I.lock) ? `<div class="card avs bq"><h3>🔒 Você não consegue analisar</h3><p>${esc(I.lock)}</p></div>` : '') + (I.aviso ? `<div class="card avs${I.bloq ? ' bq' : ''}"><h3>${I.bloq ? '⛔ Não dá para liberar ainda' : '⚠ Atenção'}</h3><p>${esc(I.aviso)}</p></div>` : '') + ladoHTML(); ladoCk(); ladoMarcas(); ladoItens(); accLigar();
+  $('side').innerHTML = (!I.ana && !I.carimbo && I.lock && !/só para ver/.test(I.lock) ? `<div class="card avs bq"><h3>🔒 Você não consegue analisar</h3><p>${esc(I.lock)}</p></div>` : '') + (I.aviso ? `<div class="card avs${I.bloq ? ' bq' : ''}"><h3>${I.bloq ? '⛔ Não dá para liberar ainda' : '⚠ Atenção'}</h3><p>${esc(I.aviso)}</p>${H.podeLink && H.podeLink() ? '<button type="button" class="b" id="b-link2" style="margin-top:8px">🔗 Colar o link do Drive</button>' : ''}</div>` : '') + ladoHTML(); ladoCk(); ladoMarcas(); ladoItens(); accLigar();
   { let p = 'aberto'; try { p = localStorage.getItem(PAINEL_KEY) || 'aberto'; } catch (e) { /* padrão */ } if (p === 'recolhido') $('body').classList.add('recolhido'); railAtualiza(); }
   document.querySelectorAll('[data-ck]').forEach((i) => { i.onchange = () => { ladoCk(); if (H.salvarCk) H.salvarCk([...document.querySelectorAll('[data-ck]:checked')].map((x) => x.dataset.ck)); }; });
+  { const bl2 = $('b-link2'); if (bl2) bl2.onclick = () => H.linkDrive(); }   /* v421: o PDF que aparece é o antigo e o envio novo travou */
   $('b-ok').onclick = aprovar; $('b-dev').onclick = devolver; $('b-x').onclick = () => fechar();
   if (A.soLer) A.tool = 'mao';
   if (!CFG.miniat) { A.thumbs = false; $('body').classList.add('sem-th'); }
@@ -645,6 +646,7 @@ async function iniciar() {
   let r = null;
   try { r = await H.pdf((a, t) => { const i = $('carr-p'); if (i) i.style.width = Math.round(a / t * 100) + '%'; }); } catch (e) { box.innerHTML = `<div class="carr"><div>Não consegui abrir o Data Book: ${esc(e && e.message || e)}<br><button type="button" class="b-novo2">⟳ Baixar de novo do Drive</button></div></div>`; box.querySelector('.b-novo2').onclick = baixarDeNovo; return; }
   if (!r) {   /* v387: se o PDF já está no Drive, dá para colar o link aqui mesmo */
+    if (I.env) { box.innerHTML = `<div class="carr"><div style="max-width:560px;line-height:1.55"><b style="font-size:17px">⏳ O Data Book ainda está indo para o Google Drive.</b><br>${esc(I.aviso || '')}<br><span style="opacity:.75">Pode deixar esta tela aberta: ela abre o Data Book sozinha quando o envio terminar.</span></div></div>`; return; }   /* v416 */
     const pode = !!(H.podeLink && H.podeLink());
     box.innerHTML = `<div class="carr"><div style="max-width:620px;line-height:1.55"><b style="font-size:17px">O pedido está sem o link do PDF no Google Drive.</b><br>${pode ? 'Se o arquivo já está no Drive (pasta certificados-qualidade), cole o link e a análise abre. Se não está, peça para quem montou enviar de novo (Montar Data Book › 3 · Conferir e enviar).<br><button type="button" class="b ok" id="b-link" style="margin-top:14px">🔗 Colar o link do Drive</button>' : 'Peça para quem montou enviar de novo (Montar Data Book › 3 · Conferir e enviar) ou, se o arquivo já está no Drive, colar o link pelo cartão do pedido (🔗 Colar o link do Drive).'}</div></div>`;
     const bl = $('b-link'); if (bl) bl.onclick = () => H.linkDrive();
