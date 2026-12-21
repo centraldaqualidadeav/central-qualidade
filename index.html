@@ -671,6 +671,7 @@ button.nxk { cursor: pointer; } button.nxk:hover { border-color: var(--ink-3); }
 .nxsp span { position: absolute; left: 14px; top: 2px; font-size: 10px; color: var(--ink-3); }
 .nxc2 { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 14px; }
 .nxc2b { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; }
+#nx-cq .nxc2b { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }   /* v424: o ranking por pessoa ganhou as colunas do Data Book */
 .nxsvg { width: 100%; height: auto; display: block; overflow: visible; }
 .nxsvg .gl { stroke: var(--line); } .nxsvg .ax { fill: var(--ink-3); font: 11px var(--f-body); } .nxsvg .vl { fill: var(--ink); font: 600 11.5px var(--f-body); }
 .nxsvg .now { stroke: var(--warn); stroke-width: 1.5; } .nxsvg .nowt { fill: var(--warn); font: 700 11px var(--f-body); }
@@ -728,7 +729,7 @@ button.nxk { cursor: pointer; } button.nxk:hover { border-color: var(--ink-3); }
 @container nxb (max-width: 1040px) { .nxbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .nxbar .nxseg { grid-auto-columns: minmax(0, 1fr); } .nxbar .rindn { grid-template-columns: 40px minmax(0, 1fr) 40px; } }
 @media (max-width: 980px) { .nxbar { grid-template-columns: minmax(0, 1fr); } .nxseg { grid-auto-columns: minmax(0, 1fr); } .nxbar .rindn { grid-template-columns: 48px minmax(0, 1fr) 48px; } .nxh { display: none; }
   .nxins { grid-template-columns: minmax(0, 1fr); } .nxins ul { grid-template-columns: minmax(0, 1fr); gap: 8px; } .nxins li { border-left: 0; padding-left: 0; }
-  .nxks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nxk:last-child:nth-child(odd) { grid-column: 1 / -1; } .nxc2, .nxc2b { grid-template-columns: minmax(0, 1fr); } }
+  .nxks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nxk:last-child:nth-child(odd) { grid-column: 1 / -1; } .nxc2, .nxc2b, #nx-cq .nxc2b { grid-template-columns: minmax(0, 1fr); } }
 .nxks.cnks { grid-template-columns: repeat(4, minmax(0, 1fr)); } .nxks.cnks.cnks > .nxk.nxk:nth-child(n) { grid-column: auto; }   /* v206: vence a regra de 981–1280px que esticava cada cartão numa linha */ .cnks .nxk .lbl { min-height: 2.5em; } .cnks .nxk .sub { padding-right: 0; }   /* v204: calibração, 4 cartões */
 @media (max-width: 980px) { .nxks.cnks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .nxtb th:nth-child(3), .nxtb td:nth-child(3) { display: none; } }
@@ -7828,7 +7829,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 423; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 424; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -10342,6 +10343,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     nccab: ['NCC aberta', 'NCC abertas', 'alerta', 'Abriu NCC', 'NCC'], nccok: ['NCC concluída', 'NCC concluídas', 'ok', 'Concluiu NCC', 'NCC'],
     rir: ['RIR concluído', 'RIR concluídos', 'rir', 'Concluiu RIR', 'RIR'], rifap: ['RIF aprovado', 'RIF aprovados', 'rir', 'Aprovou RIF', 'RIF'], rifrep: ['RIF reprovado', 'RIF reprovados', 'xis', 'Reprovou RIF', 'RIF'],
     cq: ['certificado emitido', 'certificados emitidos', 'cert', 'Emitiu certificado', 'CERT'], cqav: ['certificado avulso', 'certificados avulsos', 'cert', 'Emitiu certificado avulso', 'AVULSO'],
+    /* v424: Data Book (Jurong / Polar1) também é entrega: montou, aprovou na análise, devolveu */
+    dbmont: ['Data Book montado', 'Data Books montados', 'book', 'Montou Data Book', 'DB'], dbok: ['Data Book aprovado', 'Data Books aprovados', 'lupa', 'Aprovou Data Book', 'DB OK'], dbdev: ['Data Book devolvido', 'Data Books devolvidos', 'xis', 'Devolveu Data Book', 'DB DEV'],
     cqpega: ['pedido pego na fila', 'pedidos pegos na fila', 'pega', 'Pegou o pedido', 'PEGOU'], cqpend: ['pendência registrada', 'pendências registradas', 'pend', 'Registrou pendência', 'PEND'],
     cal: ['calibração registrada', 'calibrações registradas', 'cal', 'Registrou calibração', 'CAL'], insan: ['certificado analisado', 'certificados analisados', 'lupa', 'Analisou certificado', 'ANÁLISE'],
     inscad: ['instrumento cadastrado', 'instrumentos cadastrados', 'mais', 'Cadastrou instrumento', 'CAD'], insenv: ['enviado ao laboratório', 'enviados ao laboratório', 'lab', 'Enviou ao laboratório', 'LAB'],
@@ -10353,7 +10356,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   /* ícones desenhados para a Central (traço simples) */
   const EH_IC = {
     cert: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 13h5M10 17h5"/>', pega: '<path d="M4 13h4l2 3h4l2-3h4"/><path d="M4 13l3-8h10l3 8v6H4z"/>',
-    pend: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', cal: '<path d="M3 15a9 9 0 0 1 18 0"/><path d="M12 15l4-5"/>',
+    pend: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', book: '<path d="M5 5a2 2 0 0 1 2-2h12v15H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 0 2 2h12v-4"/><path d="M9 8h6"/>', cal: '<path d="M3 15a9 9 0 0 1 18 0"/><path d="M12 15l4-5"/>',
     lupa: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/><path d="m8.5 11 2 2 3-3.5"/>', mais: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
     lab: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>', lote: '<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
     serv: '<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/>', lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
@@ -10377,6 +10380,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       if (/conclu[ií]d/i.test(L) && !/voltou/i.test(L)) return ['cq', pv, lg];
       /* v169: pegar o pedido na fila não conta como entrega */
       if (/(^|· )Pendência:/i.test(L)) return ['cqpend', pv, lg];
+      if (/Data Book analisado, OK/i.test(L)) return ['dbok', pv, lg];   /* v424 */
+      if (/Data Book devolvido para corre/i.test(L)) return ['dbdev', pv, lg];
+      if (/Documento completo salvo/i.test(L)) return ['dbmont', pv, lg];
       return null;
     }
     if (m === 'INS') {
@@ -12492,9 +12498,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         ${FILA.length ? `<ul class="nxul">${FILA.slice(0, max || 4).map((c) => { const [t, k] = chip(c); return `<li data-go='${esc(JSON.stringify(go))}' tabindex="0">${c.porNome ? av(c.porNome) : `<span class="nxav">${esc(nxIni(c.cli))}</span>`}<div><b>PV ${esc(cqNum(c))} · ${esc(String(c.cli || 'cliente não informado').split(/\s+/).slice(0, 3).join(' '))}</b><small>${esc([c.porNome ? 'com ' + String(c.porNome).split(' ')[0] : 'ninguém pegou ainda', c.pend ? 'pendência' + (c.pend.m ? ': ' + c.pend.m : '') : '', cqCrit(c) ? '★ crítico' : ''].filter(Boolean).join(' · '))}</small></div><span class="nxcd ${k}">${esc(t)}</span></li>`; }).join('')}</ul>` : okSeal('Fila vazia', 'nenhum pedido esperando certificado')}
         ${FILA.length ? `<button type="button" class="nxmais" data-go='${esc(JSON.stringify(go))}'>Ver os ${NF.format(FILA.length)} da fila →</button>` : ''}</div>`;
     };
-    const tabP = (A, tend) => { const m = new Map(); A.forEach((c) => { const k = E.key(nomeC(c)); const o = m.get(k) || { k, nome: nomeC(c), L: [] }; o.L.push(c); m.set(k, o); });
-      const OL = Array.from(m.values()).sort((a, b) => b.L.length - a.L.length || a.nome.localeCompare(b.nome, 'pt-BR')), tot = A.length || 1;
-      return OL.length ? nxTab(['Pessoa', 'Emitidos', 'Itens', 'Fora prazo', 'Tendência', 'Parte'], OL.map((o) => ({ av: nxIni(o.nome), foto: fotoN(o.nome), nome: o.nome, nums: [o.L.length, NF.format(itens(o.L)), { v: o.L.filter((c) => tipo(c) === 'f').length, crit: o.L.some((c) => tipo(c) === 'f') }], tend: tend(o), pct: Math.round(o.L.length / tot * 100) })), [NF.format(A.length), NF.format(itens(A)), NF.format(A.filter((c) => tipo(c) === 'f').length)]) : '<div class="empty">Nenhum certificado emitido no período.</div>'; };
+    /* v424: ranking por pessoa com o Data Book: quem montou (db.nome) e quem analisou (jpA.h: aprovou ou devolveu) no período; quem só analisa também entra */
+    const tabP = (A, tend) => { const m = new Map(), g = (n) => { const k = E.key(n); let o = m.get(k); if (!o) { o = { k, nome: n, L: [], M: 0, An: 0, Dv: 0 }; m.set(k, o); } return o; }; A.forEach((c) => g(nomeC(c)).L.push(c));
+      const dentro = (t) => { const d = cqSer(t); return d >= P.a && d <= P.b; }; let tM = 0, tA = 0;
+      L.forEach((c) => { if (c.db && c.db.at && E.filled(c.db.nome) && dentro(c.db.at)) { g(String(c.db.nome)).M++; tM++; } const a = c.jpA; if (a) (Array.isArray(a.h) && a.h.length ? a.h : [a]).forEach((e) => { if (e && e.at && E.filled(e.nome) && (e.st === 'lib' || e.st === 'dev') && dentro(e.at)) { const o = g(String(e.nome)); o.An++; tA++; if (e.st === 'dev') o.Dv++; } }); });
+      const OL = Array.from(m.values()).sort((a, b) => b.L.length - a.L.length || (b.An + b.M) - (a.An + a.M) || a.nome.localeCompare(b.nome, 'pt-BR')), tot = A.length || 1;
+      return OL.length ? nxTab(['Pessoa', 'Emitidos', 'Itens', 'Montou DB', 'Analisou DB', 'Fora prazo', 'Tendência', 'Parte'], OL.map((o) => ({ av: nxIni(o.nome), foto: fotoN(o.nome), nome: o.nome, nums: [o.L.length, NF.format(itens(o.L)), o.M ? NF.format(o.M) : '—', o.An ? NF.format(o.An) + (o.Dv ? ` <small style="color:var(--n-rnc);font-weight:600">(${NF.format(o.Dv)} dev.)</small>` : '') : '—', { v: o.L.filter((c) => tipo(c) === 'f').length, crit: o.L.some((c) => tipo(c) === 'f') }], tend: tend(o), pct: Math.round(o.L.length / tot * 100) })), [NF.format(A.length), NF.format(itens(A)), NF.format(tM), NF.format(tA), NF.format(A.filter((c) => tipo(c) === 'f').length)]) : '<div class="empty">Nenhum certificado emitido no período.</div>'; };
     const cor = { a: C2, f: VERM, v: ROXO }, rot = { a: 'no prazo', f: 'fora do prazo', v: 'avulso' };
     const media = (V) => (V.length ? V.reduce((s, v) => s + v, 0) / V.length : null);
     const kFila = { l: 'Na fila · agora', v: NF.format(FILA.length), sub: `${NF.format(pegos.length)} já com operador`, pct: FILA.length && vh.length ? [vh.length, FILA.length, 'vencem hoje', 'warn'] : null, cls: FILA.length ? 'warn' : '', go };
@@ -12663,7 +12672,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const i1 = CD.length ? ['ok', `<b>${NF.format(CD.length)} ${CD.length === 1 ? 'certificado emitido' : 'certificados emitidos'}</b> ${P.cur ? 'hoje' : 'no dia'} com ${NF.format(itens(CD))} itens${mE ? ` (a média do dia é ${NF1.format(mE)})` : ''}.`] : ['info', `<b>Nenhum certificado emitido</b> ${P.cur ? 'hoje ainda' : 'neste dia'}.`];
       const i2 = pegos.length ? ['info', `<b>${pegos.length === 1 ? '1 pedido pego' : pegos.length + ' pedidos pegos'}:</b> ${esc(porQ.map(([n, q]) => `${q} com ${n}`).join(' · '))}.`] : ['info', 'Ninguém com pedido pego agora.'];
       const i3 = atr.length ? ['crit', `<b>${atr.length === 1 ? '1 pedido atrasado' : atr.length + ' pedidos atrasados'}</b> na fila: o mais atrasado é o PV ${esc(cqNum(atr[0]))} · ${esc(String(atr[0].cli || '').split(/\s+/).slice(0, 2).join(' '))}.`] : ['ok', `<b>Nenhum pedido atrasado</b> na fila${vh.length ? ` (${vh.length} vence${vh.length === 1 ? '' : 'm'} hoje)` : ''}.`];
-      return sec(nxIns([i1, i2, i3], 'Resumo do dia') + `<div class="nxks">${ks.map((k) => nxKpi(k, P)).join('')}</div><div class="nxc2">${graf}<div style="display:grid;gap:14px;align-content:start">${comH}${urgH(3)}</div></div><div class="nxc2b ehc2">${tl}<div class="chart"><h3>Por quem emitiu<small>${esc(P.label)}</small></h3>${tabP(CD, (o) => horas.map((h) => o.L.filter((c) => new Date(c.conc.at).getHours() === h).length))}</div></div>${opHTML()}`);
+      return sec(nxIns([i1, i2, i3], 'Resumo do dia') + `<div class="nxks">${ks.map((k) => nxKpi(k, P)).join('')}</div><div class="nxc2">${graf}<div style="display:grid;gap:14px;align-content:start">${comH}${urgH(3)}</div></div><div class="nxc2b ehc2">${tl}<div class="chart"><h3>Por pessoa · certificados e Data Book<small>${esc(P.label)}</small></h3>${tabP(CD, (o) => horas.map((h) => o.L.filter((c) => new Date(c.conc.at).getHours() === h).length))}</div></div>${opHTML()}`);
     }
     /* Mês / Trimestre / 12 meses */
     const A = ab(P.a, P.b), Ap = ab(P.prev.a, P.prev.b), H = P.hist, qual = { m: 'no mês', t: 'no trimestre', a: 'em 12 meses' }[P.m], quando = nxQuando(P);
@@ -12695,7 +12704,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const i3 = topC ? ['info', `<b>${esc(String(topC[0]).split(/\s+/).slice(0, 3).join(' '))}</b> foi o cliente com mais certificados ${quando}: ${NF.format(topC[1])}.`] : ['info', `Sem certificados ${quando}.`];
     /* v131: Desempenho por operador (no lugar do painel antigo): a pessoa, o dia a dia, o horário, o que fez,
        clientes, produtos, comparação com a equipe e, para quem faz Data Book, a parte do Data Book (roxo) */
-    return sec(nxIns([i1, i2, i3], nxResumoT(P)) + `<div class="nxks">${ks.map((k) => nxKpi(k, P)).join('')}</div><div class="nxc2">${graf}${urgH()}</div><div class="nxc2b"><div class="chart"><h3>Por quem emitiu<small>${esc(P.label)}</small></h3>${tabP(A, (o) => H.map((h) => ab(h.a, h.b).filter((c) => E.key(nomeC(c)) === o.k).length))}</div>${rank}</div>${opHTML()}`);
+    return sec(nxIns([i1, i2, i3], nxResumoT(P)) + `<div class="nxks">${ks.map((k) => nxKpi(k, P)).join('')}</div><div class="nxc2">${graf}${urgH()}</div><div class="nxc2b"><div class="chart"><h3>Por pessoa · certificados e Data Book<small>${esc(P.label)}</small></h3>${tabP(A, (o) => H.map((h) => ab(h.a, h.b).filter((c) => E.key(nomeC(c)) === o.k).length))}</div>${rank}</div>${opHTML()}`);
   }
   /* ================= v114: VISÃO DO PROCESSO no visual novo (aprovado: "Rio do processo") =================
      O caminho dos lotes do período, do recebimento ao destino: a largura de cada faixa é a quantidade; a ramificação dos
