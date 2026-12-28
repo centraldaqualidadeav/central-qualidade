@@ -3239,7 +3239,7 @@ body.tbmini .ncsteps > * { font-size: 0; justify-content: center; padding: 0; }
 .tbhd .swbtn { background: transparent; border-color: rgba(255, 255, 255, .42); color: #fff; } .tbhd .nm { color: #fff; } .tbhd .tbme { background: #e74516; color: #fff; border-color: #e74516; }
 .tbhd .tbon.on { background: rgba(63, 191, 143, .18); color: #c4f1dc; } .tbhd .tbon.off { background: rgba(231, 69, 22, .2); color: #ffd2c2; }
 @media (max-width: 560px) { .tbhd .tblg { height: 22px; padding-right: 10px; } }
-@media (max-width: 600px) { .tbhd .br .tbtl, .tbhd .br small, .tbhd .br .tblg { display: none; } .tbhd .br .tbts { display: inline; } .tbhd .br b { font-size: 26px; } .tbhd .br { flex: 0 1 auto; } .tbhd .rt { margin-left: auto; } .tbhd .tbme2 { max-width: 160px; padding-right: 10px; } }   /* v434: no celular, só RIR + o inspetor */
+@media (max-width: 600px) { .tbhd .br .tbtl, .tbhd .br small { display: none; } .tbhd .br .tblg { height: 18px; padding-right: 9px; } .tbhd .br > span:last-child { min-width: auto; flex: none; } .tbhd .br b { overflow: visible; } .tbhd .rt { gap: 6px; } .tbhd .tbft { width: 36px; height: 36px; font-size: 13px; } .tbhd .tbnm b { font-size: 13.5px; } .tbhd .tbnm small { font-size: 11px; } .tbhd .tbme2 { gap: 7px; padding: 3px 9px 3px 3px; } .tbhd .br .tbts { display: inline; } .tbhd .br b { font-size: 22px; } .tbhd .br { flex: 0 1 auto; gap: 10px; } .tbhd .rt { margin-left: auto; } .tbhd .tbme2 { max-width: 128px; } }   /* v434: no celular, só RIR + o inspetor */
 .tbtit h1 { margin: 0; font: 700 32px/1 var(--f-display); letter-spacing: .01em; color: #e74516; text-transform: uppercase; } .tbtit p { margin: 6px 0 0; color: var(--ink-2); font-size: 14.5px; }
 :root:not([data-theme="dark"]) .tbw.tbw { background: #f4f6f9; }
 .tbw .rtk.rtkb > button { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 14px; text-align: left; padding: 14px 18px; box-shadow: inset 4px 0 0 var(--k); }
@@ -3920,6 +3920,8 @@ body.cq-ver .tbhd { top: 36px; }
 #fb-gate .pftile { display: grid; justify-items: center; gap: 5px; padding: 12px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-decoration: none; color: var(--ink); text-align: center; }
 #fb-gate .pftile b { font-size: 14px; } #fb-gate .pftile small { font-size: 11px; color: var(--ink-3); }
 #fb-gate .pfav { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 800 18px var(--f-body); } #fb-gate .pfav.big { width: 64px; height: 64px; font-size: 22px; }
+#fb-gate .pfav { position: relative; overflow: hidden; } #fb-gate .pfav img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } #fb-gate .pfav i { font-style: normal; }   /* v435: foto do inspetor */
+#fb-gate .pfav.fo { box-shadow: 0 0 0 2px #fff, 0 0 0 3px #d5dbe5; }
 #fb-gate .pfhd { display: flex; align-items: center; gap: 12px; } #fb-gate .pfhd b { font: 800 18px var(--f-body); }
 #fb-gate .pfdots { display: flex; gap: 14px; justify-content: center; width: 100%; margin: 4px 0; } #fb-gate .pfdots i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); } #fb-gate .pfdots i.f { background: var(--ink); }
 #fb-gate .pfkp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; } #fb-gate .pfkp button { height: 54px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); font: 600 22px var(--f-body); color: var(--ink); cursor: pointer; } #fb-gate .pfkp button.sm { font-size: 13px; }
@@ -7592,8 +7594,15 @@ re2js/build/index.js:
      Cada inspetor tem um ícone (atalho do app: ./?perfil=ricardo). Cada perfil guarda a própria conta Google neste aparelho
      (app do Firebase com nome próprio = sessão separada). Ao trocar de pessoa, ou depois de 15 min parado, pede o PIN de 4 números
      que a pessoa criou para este aparelho (guardado só aqui, como hash). Sem perfil, a Central abre como sempre. */
-  const PF_LS = 'cq-perfis', PF_ATIVO = 'cq-perfil-ativo', PF_AT = 'cq-perfil-at', PF_TMO = 15 * 60000;
-  const PF_FIXOS = [['ricardo', 'Ricardo Aquino', '#1d6fb8'], ['wanderley', 'Wanderley Pradela', '#2f855a'], ['cleiton', 'Cleiton Rocha', '#c05621']];   /* os atalhos do app (manifest) */
+  const PF_LS = 'cq-perfis', PF_ATIVO = 'cq-perfil-ativo', PF_AT = 'cq-perfil-at', PF_TMOK = 'cq-perfil-tmo';
+  const PF_TMOS = [15, 30, 60, 240];   /* v435: minutos parado até pedir o PIN de novo (escolha deste aparelho; 15 é o padrão) */
+  const pfTmoMin = () => { const v = +localStorage.getItem(PF_TMOK); return PF_TMOS.includes(v) ? v : 15; };
+  const PF_TMO = { valueOf: () => pfTmoMin() * 60000 };
+  window.CQ_PFTMO = { get: pfTmoMin, set: (m) => { try { localStorage.setItem(PF_TMOK, String(m)); } catch (e) { /* ok */ } }, op: PF_TMOS };
+  const PF_FIXOS = [['ricardo', 'Ricardo Aquino', '#1d6fb8'], ['wanderley', 'Wanderley Pradela', '#2f855a'], ['willian', 'Willian Gonçalves', '#6b46c1'], ['marcos', 'Marcos Roberto', '#b7791f'], ['fernando', 'Fernando David', '#c53030']];   /* v435: com foto (perfil-<id>.png) */
+  const pfFoto = (id) => (PF_FIXOS.some((x) => x[0] === id) ? 'perfil-' + id + '.png?v=435' : '');
+  window.CQ_PFFOTO = pfFoto; window.CQ_PFFIXOS = PF_FIXOS;
+  const pfAvH = (id, nm, big) => { const f = pfFoto(id); return `<span class="pfav${big ? ' big' : ''}${f ? ' fo' : ''}" style="background:${pfCor(id)}">${f ? `<img src="${f}" alt="" onerror="this.remove()">` : ''}<i>${esc(pfIni(nm))}</i></span>`; };   /* os atalhos do app (manifest) */
   const pfSlug = (t) => String(t || '').normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toLowerCase().slice(0, 24);
   const pfLer = () => { try { const L = JSON.parse(localStorage.getItem(PF_LS) || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } };
   const pfGrava = (L) => { try { localStorage.setItem(PF_LS, JSON.stringify(L)); } catch (e) { /* sem armazenamento */ } };
@@ -7607,10 +7616,10 @@ re2js/build/index.js:
   if (PERFIL) {   /* nome e ícone da tela de início (iPhone: "Adicionar à Tela de Início" a partir deste endereço) */
     const nm = pfNome(PERFIL).split(/\s+/)[0];
     try { document.title = 'CQ ' + nm; let m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (!m) { m = document.createElement('meta'); m.name = 'apple-mobile-web-app-title'; document.head.appendChild(m); } m.content = 'CQ ' + nm;
-      if (PF_FIXOS.some((x) => x[0] === PERFIL)) document.querySelectorAll('link[rel="apple-touch-icon"]').forEach((l) => { l.href = 'perfil-' + PERFIL + '.png'; }); } catch (e) { /* ok */ }
+      if (PF_FIXOS.some((x) => x[0] === PERFIL)) document.querySelectorAll('link[rel="apple-touch-icon"]').forEach((l) => { l.href = pfFoto(PERFIL); }); } catch (e) { /* ok */ }
     const marca = () => { try { localStorage.setItem(PF_AT, String(Date.now())); } catch (e) { /* ok */ } };
     let tm = 0; ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, () => { if (Date.now() - tm > 20000) { tm = Date.now(); marca(); } }, true));
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && localStorage.getItem(PF_ATIVO) === PERFIL && Date.now() - (+localStorage.getItem(PF_AT) || 0) > PF_TMO) location.reload(); });   /* parado 15 min: pede o PIN de novo */
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && localStorage.getItem(PF_ATIVO) === PERFIL && Date.now() - (+localStorage.getItem(PF_AT) || 0) > +PF_TMO) location.reload(); });   /* parado (15 min, ou o tempo escolhido): pede o PIN de novo */
   }
 
   /* ---------- tela de entrada ---------- */
@@ -7641,7 +7650,7 @@ re2js/build/index.js:
   /* v432: "Quem vai usar?" (os inspetores deste celular) */
   function pfEscolhaHTML() {
     const L = pfLer(), ids = PF_FIXOS.map((x) => x[0]).concat(L.map((p) => p.id).filter((id) => !PF_FIXOS.some((x) => x[0] === id)));
-    const tile = (id) => { const p = L.find((x) => x.id === id), nm = pfNome(id); return `<a class="pftile" href="${esc(pfUrl(id))}"><span class="pfav" style="background:${pfCor(id)}">${esc(pfIni(nm))}</span><b>${esc(nm.split(/\s+/)[0])}</b><small>${p && p.pinH ? 'neste celular' : 'primeira vez'}</small></a>`; };
+    const tile = (id) => { const p = L.find((x) => x.id === id), nm = pfNome(id); return `<a class="pftile" href="${esc(pfUrl(id))}">${pfAvH(id, nm)}<b>${esc(nm.split(/\s+/)[0])}</b><small>${p && p.pinH ? 'neste celular' : 'primeira vez'}</small></a>`; };
     return `<p class="pfq">Quem vai usar a Central?</p><div class="pftiles">${ids.map(tile).join('')}</div><p class="muted" style="font-size:12.5px">Cada inspetor entra 1 vez com a própria conta Google e cria um PIN. Depois, toca na própria foto (ou no próprio ícone) e digita o PIN.</p><button class="btn" type="button" id="pf-comum">Usar a conta comum deste aparelho</button>`;
   }
   function pfEscolhaLiga() { const c = document.getElementById('pf-comum'); if (c) c.onclick = () => { try { sessionStorage.setItem('cq-pf-comum', '1'); } catch (e) { /* ok */ } location.href = location.pathname; }; }
@@ -7649,7 +7658,7 @@ re2js/build/index.js:
   let pfPinCb = null;
   function pfPinHTML(kind, ex) {
     const nm = pfNome(PERFIL), novo = kind === 'pinnovo', passo2 = novo && ex && ex.primeiro;
-    return `<div class="pfhd"><span class="pfav big" style="background:${pfCor(PERFIL)}">${esc(pfIni(nm))}</span><b>${esc(nm)}</b></div>
+    return `<div class="pfhd">${pfAvH(PERFIL, nm, true)}<b>${esc(nm)}</b></div>
       <p>${novo ? (passo2 ? 'Digite o PIN de novo, para confirmar.' : 'Crie um PIN de 4 números para entrar neste celular.') : `${esc(nm.split(/\s+/)[0])}, digite o seu PIN.`}</p>
       <div class="pfdots" id="pf-dots">${'<i></i>'.repeat(4)}</div>${ex && ex.err ? `<p class="err">${esc(ex.err)}</p>` : ''}
       <div class="pfkp">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-pfk="${n}">${n}</button>`).join('')}<button type="button" data-pfk="x" class="sm">${novo ? 'cancelar' : 'esqueci'}</button><button type="button" data-pfk="0">0</button><button type="button" data-pfk="b" aria-label="Apagar">⌫</button></div>
@@ -7682,7 +7691,7 @@ re2js/build/index.js:
         };
         showGate('pinnovo', {}); return;
       }
-      const precisa = localStorage.getItem(PF_ATIVO) !== PERFIL || Date.now() - (+localStorage.getItem(PF_AT) || 0) > PF_TMO;
+      const precisa = localStorage.getItem(PF_ATIVO) !== PERFIL || Date.now() - (+localStorage.getItem(PF_AT) || 0) > +PF_TMO;
       if (!precisa) { fim(); return; }
       pfPinCb = async (r) => {
         if (r.x) { salva(Object.assign({}, p, { pinH: null })); await SDK.signOut(auth).catch(() => {}); location.reload(); return; }   /* esqueci: entra de novo com a conta Google e cria outro PIN */
@@ -7996,7 +8005,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 434; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 435; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -32990,9 +32999,11 @@ ${trGuil(W, H, M, B)}
       ${L.length > 1 ? `<div class="tbtiles">${L.map(([k, sg, n, d, c]) => `<button type="button" class="tbtile" style="--k:${c}" data-act="tb-ir" data-key="${k}"><i>${sg}</i><span><b>${esc(n)}</b><small>${esc(d)}</small></span></button>`).join('')}</div>` : ''}
       ${B && B.pode ? `<div class="field"><span>Guardar dados neste aparelho</span><div class="seg" role="group" aria-label="Guardar dados neste aparelho"><button type="button" data-act="tb-cache" data-key="sim" aria-pressed="${B.escolha() === 'sim'}">Sim</button><button type="button" data-act="tb-cache" data-key="nao" aria-pressed="${B.escolha() !== 'sim'}">Não</button></div></div>` : ''}
       <div class="field"><span>Tema deste aparelho</span><div class="seg" role="group" aria-label="Tema deste aparelho"><button type="button" data-act="tb-tema" data-key="claro" aria-pressed="${tabTema() === 'claro'}">Claro</button><button type="button" data-act="tb-tema" data-key="escuro" aria-pressed="${tabTema() === 'escuro'}">Escuro</button></div></div>
+      ${window.CQ_PERFIL && window.CQ_PFTMO ? `<div class="field"><span>Pedir o PIN de novo depois de parado · neste aparelho (padrão 15 min)</span><div class="seg" role="group" aria-label="Tempo para pedir o PIN">${window.CQ_PFTMO.op.map((m) => `<button type="button" class="pftmo" data-m="${m}" aria-pressed="${window.CQ_PFTMO.get() === m}">${m < 60 ? m + ' min' : m / 60 + ' h'}</button>`).join('')}</div></div>` : ''}
       ${window.CQ_PERFIL ? `<div class="formfoot" style="justify-content:flex-start"><button class="btn primary" type="button" id="tb-troca">↔ Trocar de inspetor</button></div>` : '<div class="formfoot" style="justify-content:flex-start"><button class="btn" type="button" id="tb-pfs" title="Um ícone da Central para cada inspetor, com PIN">Inspetores neste celular</button></div>'}
       <div class="formfoot"><button class="btn${window.CQ_PERFIL ? '' : ' primary'}" type="button" id="tb-logout">${window.CQ_PERFIL ? 'Sair e tirar do celular' : 'Sair da conta'}</button><button class="btn" type="button" data-act="close">Fechar</button></div>`);
     { const t = $('#tb-troca'); if (t) t.onclick = () => window.CQ_PERFIL.trocar(); const q = $('#tb-pfs'); if (q) q.onclick = () => { if (window.CQ_PERFIS_ABRIR) window.CQ_PERFIS_ABRIR(); }; }   /* v432 */
+    $$('#layer .pftmo').forEach((b) => { b.onclick = () => { window.CQ_PFTMO.set(+b.dataset.m); $$('#layer .pftmo').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); toast('O PIN vai ser pedido depois de ' + b.textContent + ' parado.'); }; });   /* v435 */
     $('#tb-logout').onclick = () => confirmBox('Sair da conta', 'Você vai sair da sua conta Google neste aparelho. Os rascunhos guardados neste aparelho continuam aqui.', 'Sair', () => { if (typeof window.CQ_SAIR === 'function') window.CQ_SAIR(); else toast('Sair só funciona na Central publicada.', true); });
   }
   /* ---------- cabeçalho claro do tablet (P11): ícone CQ, ferramenta e o que está aberto, trocar, conexão e conta ---------- */
@@ -33013,8 +33024,9 @@ ${trGuil(W, H, M, B)}
   const tbOffTxt = () => { const a = window.CQ_BANCO && window.CQ_BANCO.servAt && window.CQ_BANCO.servAt(); return '↻ Sem conexão com o banco' + (a ? ' · dados de ' + hhmm(a) : ''); };   /* v70: era "Sem internet", mas o aviso mede a conexão com o banco */
   const tbIni = () => ((myPessoa() || DB.meName || '?').split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('') || '?').toUpperCase();
   /* v434: foto (cadastro da Equipe) e nome de quem está usando, no alto: com vários inspetores no mesmo celular, cada um vê na hora se é a conta dele */
+  function tbFotoNome(nome) { const k = E.key(nome || ''); const f = k && (window.CQ_PFFIXOS || []).find((x) => E.key(x[1]) === k); return f ? window.CQ_PFFOTO(f[0]) : ''; }   /* v435: sem foto na Equipe, usa a do atalho do inspetor */
   function tbMeHTML() {
-    const nome = String(myPessoa() || DB.meName || '').trim(), w = nome.split(/\s+/).filter(Boolean), f = ehFotoP(ehPessoa(DB.me));
+    const nome = String(myPessoa() || DB.meName || '').trim(), w = nome.split(/\s+/).filter(Boolean), f = ehFotoP(ehPessoa(DB.me)) || (window.CQ_PERFIL && window.CQ_PFFOTO ? window.CQ_PFFOTO(window.CQ_PERFIL.id) : '') || tbFotoNome(nome);
     return `<button type="button" class="tbme2" data-act="tb-conta" title="Sua conta · ${esc(nome)}" aria-label="Sua conta: ${esc(nome)}"><span class="tbft${f ? ' fo' : ''}">${f ? `<img src="${esc(f)}" alt="">` : esc(tbIni())}</span><span class="tbnm"><b>${esc(w[0] || '')}</b><small>${esc(w.length > 1 ? w[w.length - 1] : '')}</small></span></button>`;
   }
   function tbHead(title, sub) {
