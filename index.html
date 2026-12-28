@@ -1438,7 +1438,12 @@ table.ptab .p-setor { min-width: 150px; } table.ptab .p-filial { min-width: 175p
 /* linha "Aços Vital · Qualidade" abaixo do Banco online */
 .raileyebrow { padding: 0 6px; }
 .cqvtag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 9px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); color: #fff; font: 600 11px/1.4 var(--f-mono, monospace); letter-spacing: .02em; vertical-align: 1px; }
-.cqvtag:empty { display: none; }   /* v437 */
+.cqvtag:empty { display: none; }
+.riexcl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid #e0a3a3; background: #fdf0f0; color: #8a1c1c; font: 500 14px/1.35 var(--f-body); }
+.riexcl > span { flex: 1 1 260px; } .riexcl .riexclb { background: #b42318; border-color: #b42318; color: #fff; }
+[data-theme="dark"] .riexcl { background: #3a1616; border-color: #7a2a2a; color: #ffc9c9; }
+.rcexcl { font-style: normal; display: inline-block; padding: 2px 8px; border-radius: 8px; background: #b42318; color: #fff; font: 700 12px var(--f-body); }
+.rdlh .rdexcl { background: #b42318 !important; color: #fff !important; }   /* v438 */   /* v437 */
 @media (max-width: 860px) { .raileyebrow { display: none; } }
 .field .unrev { margin-left: 10px; font-weight: 500; text-transform: none; letter-spacing: 0; }
 
@@ -8007,7 +8012,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 437; window.CQ_V = APP_V; document.querySelectorAll('[data-cqv]').forEach((e) => { e.textContent = 'v' + APP_V; });   /* v437: versão à vista */   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 438; window.CQ_V = APP_V; document.querySelectorAll('[data-cqv]').forEach((e) => { e.textContent = 'v' + APP_V; });   /* v437: versão à vista */   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -24026,6 +24031,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   }
   function riFalta(rel) {
     const f = [], semR = [], semV = [], semO = [];
+    { const dl = riAvDelL(rel); if (dl.length) f.push(`tirar do RIR ${dl.length === 1 ? 'o lote excluído' : 'os ' + dl.length + ' lotes excluídos'} do AV (${riAvDelIds(rel, dl).join(', ')})`); }   /* v438 */
     rel.itens.forEach((it) => riEscopos(rel, it).forEach((sc) => {
       const a = riAns(rel, it, sc), lot = sc === 'nf' ? '' : ' · ' + ((findRec('AV', sc) || {}).id || sc);
       if (!a.r) semR.push(it.t + lot);
@@ -24368,6 +24374,37 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (!(r.ins || []).some((y) => y.id === x.id)) r.ins = (r.ins || []).concat([{ id: x.id, codigo: x.codigo, desc: x.desc, val: x.val }]);
     lsSet(RT_INSREC, JSON.stringify([id].concat(rtInsRec().filter((z) => z !== id)).slice(0, 12)));
     RI.insQ = ''; riAgendar(); riRender();
+  }
+  /* v438: lote do RIR que foi excluído do AV (ex.: lançado em duplicado). Só conta quem tem a marca de excluído no AV (não confunde com lote de outro mês). */
+  function riAvExcl(k) { const D = (DB.docs && DB.docs.AV) || {}; return !findRec('AV', k) && Object.keys(D).some((d) => { const r = ((D[d] || {}).items || {})[k]; return r && r._del; }); }
+  const riAvDelL = (rel) => (rel.lotes || []).filter(riAvExcl);
+  const riAvDelIds = (rel, L) => L.map((k) => (rel.ids || [])[rel.lotes.indexOf(k)] || k);
+  function riTirarDel() {
+    const ed = RI.ed; if (!ed || (ed.ro && !ed.alheio) || ed.rel.status === 'finalizado') return; if (!DB.owner) { toast('Só a conta dona pode tirar lotes do RIR.', true); return; }
+    const rel = ed.rel, L = riAvDelL(rel); if (!L.length) return;
+    const ids = riAvDelIds(rel, L);
+    confirmBox('Tirar do RIR', `${L.length === 1 ? 'O lote ' + ids[0] + ' foi excluído' : 'Os lotes ' + ids.join(', ') + ' foram excluídos'} do AV. ${L.length === 1 ? 'Ele sai' : 'Eles saem'} deste RIR, com as respostas ${L.length === 1 ? 'dele' : 'deles'}. Os outros lotes e as fotos da nota continuam.`, 'Tirar do RIR', async () => {
+      const keep = rel.lotes.map((k, i) => [k, (rel.ids || [])[i]]).filter(([k]) => !L.includes(k));
+      rel.lotes = keep.map((x) => x[0]); rel.ids = keep.map((x) => x[1] || x[0]);
+      L.forEach((k) => {
+        Object.keys(rel.ck || {}).forEach((it) => { if (rel.ck[it] && typeof rel.ck[it] === 'object') delete rel.ck[it][k]; });
+        Object.keys(rel).forEach((f) => { const v = rel[f]; if (f !== 'ck' && v && typeof v === 'object' && !Array.isArray(v) && Object.prototype.hasOwnProperty.call(v, k)) delete v[k]; });
+      });
+      if (RI.cel && L.includes(RI.cel.k)) RI.cel.k = null;
+      const alh = ed.ro && ed.alheio;   /* a conta dona tira sem assumir a nota do inspetor */
+      try {
+        if (alh) ed.ro = false;
+        try { await riGravar(); } finally { if (alh) ed.ro = true; }
+        await soldWrite('rir/m-' + rel.mes, { items: { [rel.id]: { lotes: rel.lotes, ids: rel.ids } } });
+        logEntry('RIR', rel.id, 'alterado', `Lote(s) ${ids.join(', ')} tirado(s) do RIR da NF ${rel.nf || '—'} (excluído(s) do AV)`, null);
+        toast(L.length === 1 ? 'Lote ' + ids[0] + ' saiu do RIR.' : L.length + ' lotes saíram do RIR.'); render();
+      } catch (err) { toast('Não foi possível tirar: ' + ((err && (err.message || err.code)) || err), true); }
+    }, true);
+  }
+  function riAvDelAviso(rel, ro) {
+    const L = riAvDelL(rel); if (!L.length) return '';
+    const ids = riAvDelIds(rel, L), pode = DB.owner && rel.status !== 'finalizado' && (!ro || !!(RI.ed && RI.ed.alheio));
+    return `<div class="riexcl" role="alert"><span><b>⚠ ${L.length === 1 ? '1 lote deste RIR foi excluído do AV' : L.length + ' lotes deste RIR foram excluídos do AV'}:</b> ${esc(ids.join(', '))}. ${rel.status === 'finalizado' ? '' : pode ? 'Tire do RIR antes de concluir.' : 'O RIR só conclui depois que a conta dona tirar esses lotes.'}</span>${!pode ? '' : `<button type="button" class="btn small riexclb" data-act="ri-tiradel">× Tirar ${L.length === 1 ? 'do RIR' : 'os ' + L.length + ' do RIR'}</button>`}</div>`;
   }
   async function riPuxar() {
     const ed = RI.ed; if (!ed || ed.ro) return; const rel = ed.rel, L = riNovosDe(rel); if (!L.length) return;
@@ -26199,7 +26236,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const secNorma = secs.find((sc) => rel.itens.some((it) => it.sec === sc && it.med)) || secs.find((sc) => E.key(sc) === E.key('Dimensional')) || secs[secs.length - 1];   /* v259: cotas pela norma (flanges) · v284: é também a parte Dimensional */
     const temNorma = rel.lotes.some((k) => (rel.cn || {})[k] || rnzSugere(findRec('AV', k)));
     const normaRow = temNorma ? `<tr class="rdr rznrow"><th scope="row" class="rdi"><span><b>Cotas pela norma</b></span><small>a Central traz o nominal e a tolerância da norma (ASME B16.5 flanges · ASME B16.9 conexões); você digita só o medido</small><button type="button" class="linkbtn rzver" data-act="ri-rznormas">Ver a norma</button></th>${cols.map((k) => `<td class="rdc">${rnzCell(rel, k, RI.ed.ro)}</td>`).join('')}</tr>` : '';
-    const lotHead = (k) => { const x = findRec('AV', k); return `<th class="rdlh"><b>${esc(lotId(k))}</b>${x ? `<span>${esc(lotTxt(x))}</span><small>${esc([E.filled(x.corrida) ? 'corrida ' + x.corrida : 'sem corrida', x.quant != null && x.quant !== '' ? x.quant + ' ' + (x.und || '') : '', E.filled(x.pc) ? 'PC ' + x.pc : ''].filter(Boolean).join(' · '))}</small>` : ''}${x && semCert(x) ? '<i class="rdsc">sem certificado</i>' : ''}</th>`; };
+    const lotHead = (k) => { const x = findRec('AV', k); return `<th class="rdlh"><b>${esc(lotId(k))}</b>${x ? `<span>${esc(lotTxt(x))}</span><small>${esc([E.filled(x.corrida) ? 'corrida ' + x.corrida : 'sem corrida', x.quant != null && x.quant !== '' ? x.quant + ' ' + (x.und || '') : '', E.filled(x.pc) ? 'PC ' + x.pc : ''].filter(Boolean).join(' · '))}</small>` : ''}${x && semCert(x) ? '<i class="rdsc">sem certificado</i>' : ''}${!x && riAvExcl(k) ? '<i class="rdsc rdexcl">excluído do AV</i>' : ''}</th>`; };
     const tabela = `<div class="rdtw"><table class="rdt" style="--n:${nL};--lw:${rel.itens.some((it) => it.med || riTipo(it) === 'corrida') ? 236 : 196}px"><colgroup><col class="ci">${cols.map(() => '<col>').join('')}</colgroup>
       <thead><tr><th class="rdih">Item do checklist</th>${cols.map(lotHead).join('')}</tr></thead>
       <tbody>${secs.map((sc) => `<tr class="rds"><th class="rdsth"><div class="rdsh${sc === secNorma && !ro ? ' rdshd' : ''}"><span>${esc(sc)}</span>${!ro && sc === secNorma ? `<div class="rdmb"><button type="button" class="btn small" data-act="ri-madd" data-key="${esc(sc)}">+ Medida</button><button type="button" class="btn small" data-act="ri-mpad" data-key="${esc(sc)}" title="Diâmetro, Espessura e Comprimento de uma vez">Medidas padrão</button></div>` : ''}${!ro && rel.itens.some((it) => it.sec === sc && !it.med && riTipo(it) !== 'cert') ? `<button type="button" class="btn small" data-act="ri-secap" data-key="${esc(sc)}">todos AP</button>` : ''}</div></th>${cols.map(() => '<td class="rdsl"></td>').join('')}</tr>${rel.itens.filter((it) => it.sec === sc).map(row).join('')}${sc === secNorma ? normaRow : ''}`).join('')}</tbody></table>
@@ -26223,7 +26260,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       : ro   /* v280: só olhando: sem rascunho e sem concluir; RIR concluído imprime (só na Central) */
       ? `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo" id="rie-ro"><i></i>${fin ? 'concluído' : 'só olhando'}</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button>${fin && S.view !== 'rirtab' ? '<button class="btn big" type="button" data-act="ri-print">Imprimir</button>' : ''}`
       : `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button><button class="btn big" type="button" data-act="ri-print">Imprimir</button><button class="btn rirb big" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`;
-    return `<div class="tbw rirt rdesk${ro ? ' rdro' : ''}">${tbHead('Recebimento · RIR', ['NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb rdb"><div class="rdx0" id="rix"><input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden><input type="file" id="ri-foto-g" accept="image/*" multiple hidden>${head}<div class="rdgrid"><div class="rdmain">${tabela}</div>${side}</div></div></div><div class="tbf">${foot}</div></div>`;
+    return `<div class="tbw rirt rdesk${ro ? ' rdro' : ''}">${tbHead('Recebimento · RIR', ['NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb rdb"><div class="rdx0" id="rix"><input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden><input type="file" id="ri-foto-g" accept="image/*" multiple hidden>${head}${riAvDelAviso(rel, ro)}<div class="rdgrid"><div class="rdmain">${tabela}</div>${side}</div></div></div><div class="tbf">${foot}</div></div>`;
   }
   /* ---------- v431: RIR no celular (modo celular) ----------
      Tela estreita (celular): a nota vira cartões de lote; o lote abre uma seção por vez, com AP / RP / N/A grandes.
@@ -26254,12 +26291,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const nNf = riContaSc(rel, 'nf');
       const prox = rel.lotes.find((k) => { const n = riContaSc(rel, k); return n.ok < n.tot; }) || (nfIt.length && nNf.ok < nNf.tot ? 'nf' : null);
       const card = (k) => { const x = findRec('AV', k), n = riContaSc(rel, k), e = estado(k), p = pc(n);
-        return `<button type="button" class="rccard${k === prox && !ro ? ' cur' : ''}" data-act="ri-cl" data-key="${esc(k)}"><span class="id">${esc(lotId(k))}</span><span class="ds">${esc(x ? lotTxt(x) : '')}</span><span class="mt">${esc(lotSub(x))}</span>
+        return `<button type="button" class="rccard${k === prox && !ro ? ' cur' : ''}" data-act="ri-cl" data-key="${esc(k)}"><span class="id">${esc(lotId(k))}</span><span class="ds">${x ? esc(lotTxt(x)) : riAvExcl(k) ? '<i class="rdexcl rcexcl">excluído do AV</i>' : ''}</span><span class="mt">${esc(lotSub(x))}</span>
           <span class="rs"><span class="rcring" style="--p:${p}%"><b>${n.ok >= n.tot && n.tot ? '✓' : n.ok + '/' + n.tot}</b></span><span class="rcchip ${e[1]}">${esc(e[0])}</span></span></button>`; };
       const det = (id, t, corpo, n) => `<details class="rcdet" id="rcd-${id}"${RI.celDet === id ? ' open' : ''}><summary>${t}${n ? ` <em>${n}</em>` : ''}</summary><div class="in">${corpo}</div></details>`;
       return `<div class="tbw rirt rcel${ro ? ' rdro' : ''}"><div class="rch"><button type="button" class="rcbk" data-act="ri-voltar">‹ Notas</button><b>NF ${esc(rel.nf || '—')} · ${esc(rel.forn || '')}</b>
         <span>${esc([riPcs(rel).length ? 'OC ' + riPcTxt(rel) : '', rel.lotes.length === 1 ? '1 lote' : rel.lotes.length + ' lotes', rel.numero || ''].filter(Boolean).join(' · '))}</span><div class="rcpg"><i style="width:${pc(N)}%"></i></div><span>${N.ok} de ${N.tot} respostas</span></div>
-        <div class="rcb" id="rix">${files}
+        <div class="rcb" id="rix">${files}${riAvDelAviso(rel, ro)}
           ${nfIt.length ? `<button type="button" class="rccard nf" data-act="ri-cl" data-key="nf"><span class="ds">Itens da nota</span><span class="mt">${esc(nfIt.map((it) => it.t).slice(0, 2).join(' · '))}${nfIt.length > 2 ? '…' : ''}</span><span class="rs"><span class="rcchip ${nNf.ok >= nNf.tot ? 'ok' : 'pe'}">${nNf.ok}/${nNf.tot}${nNf.ok >= nNf.tot ? ' ✓' : ''}</span></span></button>` : ''}
           ${rel.lotes.map(card).join('')}
           ${!ro && prox ? `<button type="button" class="rcgo" data-act="ri-cl" data-key="${esc(prox)}">Continuar · ${esc(prox === 'nf' ? 'itens da nota' : lotId(prox))}</button>` : ''}
@@ -26640,6 +26677,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const ed = RI.ed, rel = ed && ed.rel; if (!rel) return false;
     if (a === 'ri-print') { if (ed.corr || ed.cview) { toast('A correção não imprime: depois de aprovada, o RIR imprime normal pela Central.', true); return true; } if (S.view === 'rirtab') { toast('Imprimir o RIR é só pela Central.', true); return true; } riPrint(); return true; }   /* v274: na Área do Inspetor não imprime */
     if (a === 'ri-rzabrir') { rnzModal(key); return true; }   /* v259 */
+    if (a === 'ri-tiradel') { riTirarDel(); return true; }   /* v438: a conta dona tira até da nota de outro inspetor */
     if (ed.ro) return a.startsWith('ri-');
     if (ed.corr) {   /* v292: correção do RIR concluído */
       if (a === 'ri-cenv') { riCorEnviar(); return true; }
