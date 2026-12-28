@@ -1437,6 +1437,8 @@ table.ptab .p-setor { min-width: 150px; } table.ptab .p-filial { min-width: 175p
 
 /* linha "Aços Vital · Qualidade" abaixo do Banco online */
 .raileyebrow { padding: 0 6px; }
+.cqvtag { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 9px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); color: #fff; font: 600 11px/1.4 var(--f-mono, monospace); letter-spacing: .02em; vertical-align: 1px; }
+.cqvtag:empty { display: none; }   /* v437 */
 @media (max-width: 860px) { .raileyebrow { display: none; } }
 .field .unrev { margin-left: 10px; font-weight: 500; text-transform: none; letter-spacing: 0; }
 
@@ -4643,7 +4645,7 @@ body.tabmode .avtopo, body.tvmode .avtopo, body.qcmini .avtopo, body.cqaba .avto
           <span class="st"><i class="dot" id="db-dot"></i><span id="db-st">Conectando…</span></span>
           <button class="btn small" type="button" id="db-stale" hidden>Há dados novos · atualizar tela</button>
         </div>
-        <span class="eyebrow raileyebrow">Aços Vital · Qualidade</span>
+        <span class="eyebrow raileyebrow">Aços Vital · Qualidade<b class="cqvtag" data-cqv></b></span>
       </div>
     </div>
     <div class="railbody">
@@ -7641,7 +7643,7 @@ re2js/build/index.js:
     else body = `<p class="err">${esc(extra || 'Erro ao iniciar.')}</p><button class="btn" type="button" onclick="location.reload()">Tentar de novo</button>`;
     const pfv = kind === 'perfis' || kind === 'pin' || kind === 'pinnovo' || (kind === 'login' && PERFIL);   /* v433: telas dos inspetores com a cara da Aços Vital */
     gate.classList.toggle('pfg', pfv);
-    gate.innerHTML = pfv ? `<div class="pfwrap"><div class="pfband"><img class="pfcq" src="icon-512.png?v=39" alt=""><img class="pflg" src="logo-branco.svg" alt="Aços Vital"><span>Central da Qualidade</span></div><div class="card pfcard"><div class="pfbody">${body}</div></div></div>` : `<div class="card">${brand}${body}</div>`;
+    gate.innerHTML = pfv ? `<div class="pfwrap"><div class="pfband"><img class="pfcq" src="icon-512.png?v=39" alt=""><img class="pflg" src="logo-branco.svg" alt="Aços Vital"><span>Central da Qualidade</span><b class="cqvtag pfver" data-cqv>${window.CQ_V ? 'v' + window.CQ_V : ''}</b></div><div class="card pfcard"><div class="pfbody">${body}</div></div></div>` : `<div class="card">${brand}${body}</div>`;
     const b = document.getElementById('fb-login'); if (b) b.onclick = login;
     if (kind === 'perfis') pfEscolhaLiga(); if (kind === 'pin' || kind === 'pinnovo') pfPinLiga(kind, extra);
     const o = document.getElementById('fb-logout'); if (o) o.onclick = () => SDK.signOut(auth).then(() => showGate('login'));
@@ -8005,7 +8007,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 435; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 437; window.CQ_V = APP_V; document.querySelectorAll('[data-cqv]').forEach((e) => { e.textContent = 'v' + APP_V; });   /* v437: versão à vista */   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -26216,7 +26218,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         : `<div class="rdsig"><i>✓</i><div><span>Assinatura eletrônica</span><b>${esc(myPessoa() || DB.meName || '')}</b><small>data e hora entram ao concluir · o número RIR sai na hora</small></div></div>`}
       ${ro || corr ? '' : '<div class="rdx"><button class="btn ghost tcrit small" type="button" data-act="ri-del">Excluir rascunho</button></div>'}</aside>
       <nav class="rdrail" aria-label="Painel minimizado"><button type="button" class="rdrb" data-act="rd-mini" title="Abrir o painel">‹</button>${[['Lotes', nAp, 1, '<path d="M4 6h16M4 12h16M4 18h10"/>'], ['Instr.', nI, 0, '<path d="M4 18 18 4l2 2L6 20H4z"/>'], ['Fotos', nF, 0, '<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/>'], ['Falta', falta.length, 1, '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16v1"/>'], ['Obs.', 0, 0, '<path d="M5 4h14v12H9l-4 4z"/>']].map(([l, n, r, ic]) => `<button type="button" class="rdri" data-act="rd-mini" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${n ? `<em class="${r ? 'r' : ''}">${n}</em>` : ''}<small>${l}</small></button>`).join('')}</nav>`;
-    const head = `<div class="rdhd"><button type="button" class="btn rdvolta" data-act="ri-voltar" title="Voltar à lista de notas (o que você respondeu fica salvo)">‹ Voltar</button><div class="rdnf"><b>NF ${esc(rel.nf || '—')}</b><span>${esc(rel.forn || '')}</span>${riPcs(rel).length ? `<span class="mono">${riPcs(rel).length > 1 ? 'PCs' : 'PC'} ${esc(riPcTxt(rel))}</span>` : ''}${riSitForn(rel.forn)}${tg ? `<span class="rdtg">${tg}</span>` : ''}<small>começado ${esc(dmy(rel.at))} às ${esc(hhmm(rel.at))}${rel.nome ? ' · ' + esc(rel.nome) : ''}</small></div><span class="grow"></span>${ro || corr ? '' : '<button type="button" class="btn rgap" data-act="ri-apfalta">✓ Marcar AP no que falta</button>'}</div>`;
+    const head = `<div class="rdhd"><button type="button" class="btn rdvolta" data-act="ri-voltar" title="Voltar à lista de notas (o que você respondeu fica salvo)">‹ Voltar</button><div class="rdnf"><b>NF ${esc(rel.nf || '—')}</b><span>${esc(rel.forn || '')}</span>${riPcs(rel).length ? `<span class="mono">${riPcs(rel).length > 1 ? 'PCs' : 'PC'} ${esc(riPcTxt(rel))}</span>` : ''}${riSitForn(rel.forn)}${tg ? `<span class="rdtg">${tg}</span>` : ''}<small>começado ${esc(dmy(rel.at))} às ${esc(hhmm(rel.at))}${rel.nome ? ' · ' + esc(rel.nome) : ''}</small></div><span class="grow"></span>${RI.celOff && (window.innerWidth <= 480 || riCelFone()) ? '<button type="button" class="btn rdcel" data-act="ri-celon">📱 Modo celular</button>' : ''}${ro || corr ? '' : '<button type="button" class="btn rgap" data-act="ri-apfalta">✓ Marcar AP no que falta</button>'}</div>`;
     const foot = corr ? `<span class="tbsalvo ok" id="rie-salvo"><i></i>rascunho</span><span class="cres" id="rc-res"></span><button class="btn big" type="button" data-act="ri-voltar">Voltar</button><button class="btn big" type="button" data-act="ri-ccan">Cancelar correção</button><button class="btn rirb big" type="button" data-act="ri-cenv">Enviar para aprovação</button>`   /* v292 */
       : ro   /* v280: só olhando: sem rascunho e sem concluir; RIR concluído imprime (só na Central) */
       ? `<div class="rtprog rtkprog" id="ri-tprog">${riTabProgHTML(rel)}</div><span class="tbsalvo" id="rie-ro"><i></i>${fin ? 'concluído' : 'só olhando'}</span><span class="grow"></span><button class="btn big" type="button" data-act="ri-voltar">Notas</button>${fin && S.view !== 'rirtab' ? '<button class="btn big" type="button" data-act="ri-print">Imprimir</button>' : ''}`
@@ -26226,7 +26228,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   /* ---------- v431: RIR no celular (modo celular) ----------
      Tela estreita (celular): a nota vira cartões de lote; o lote abre uma seção por vez, com AP / RP / N/A grandes.
      Mesmos dados (rel.ck, rel.lotRes, rel.cn…) e as mesmas ações do computador: dá para começar no celular e terminar no computador. */
-  const riCel = () => window.innerWidth <= 480 && !RI.celOff;   /* celular (o tablet em pé, ~516px, continua com a tabela) */
+  const riCelFone = () => { try { return /Mobi|iPhone|iPod/i.test(navigator.userAgent || ''); } catch (e) { return false; } };   /* v436: celular pelo aparelho (o tablet não tem "Mobile"); celular com letra pequena passa de 480 px */
+  const riCel = () => !RI.celOff && (window.innerWidth <= 480 || riCelFone());   /* celular (o tablet em pé, ~516px, continua com a tabela) */
   function riContaSc(rel, sc) {
     let tot = 0, ok = 0;
     rel.itens.forEach((it) => {
@@ -26698,6 +26701,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'ri-cl') { RI.cel = Object.assign(RI.cel || {}, { id: rel.id, k: key || null, s: 0 }); render(); window.scrollTo(0, 0); return true; }   /* v431: celular · abre o lote (ou volta à nota) */
     if (a === 'ri-cs') { RI.cel = Object.assign(RI.cel || {}, { s: +key || 0 }); render(); window.scrollTo(0, 0); return true; }
     if (a === 'ri-celoff') { RI.celOff = true; render(); return true; }
+    if (a === 'ri-celon') { RI.celOff = false; render(); return true; }   /* v436: volta ao modo celular */
     if (a === 'ri-csap') {   /* v431: "todos AP" da seção só no lote aberto */
       const sc = el.dataset.sc; let n = 0; rel.ck = rel.ck || {};
       rel.itens.filter((it) => it.sec === key && !it.med && riEscopos(rel, it).includes(sc)).forEach((it) => { if (riAutoTxt(rel, it, sc) || (riTipo(it) === 'corrida' && riPedeCorrida(rel, sc))) return; rel.ck[it.id] = rel.ck[it.id] || {}; const cur = rel.ck[it.id][sc] || {}; if (!cur.r) { rel.ck[it.id][sc] = Object.assign({}, cur, { r: 'C' }); n++; } });
@@ -32995,7 +32999,7 @@ ${trGuil(W, H, M, B)}
   function tbConta() {
     const nome = myPessoa() || DB.meName || 'usuário', L = tbDestinos();
     const B = window.CQ_BANCO, copia = !B ? '' : `<div>Dados neste aparelho</div><div>${B.cache ? 'guardados neste aparelho (abre sem internet)' : B.escolha() === 'sim' ? 'passam a ser guardados na próxima abertura' : 'não guardados (só com internet)'}</div>`;
-    openModal('Sua conta', `<div class="kv"><div>Nome</div><div>${esc(nome)}</div><div>E-mail</div><div>${esc(DB.meEmail || '—')}</div>${copia}</div>
+    openModal('Sua conta', `<div class="kv"><div>Nome</div><div>${esc(nome)}</div><div>E-mail</div><div>${esc(DB.meEmail || '—')}</div>${copia}<div>Versão da Central</div><div><b class="mono">v${window.CQ_V || '?'}</b></div></div>
       ${L.length > 1 ? `<div class="tbtiles">${L.map(([k, sg, n, d, c]) => `<button type="button" class="tbtile" style="--k:${c}" data-act="tb-ir" data-key="${k}"><i>${sg}</i><span><b>${esc(n)}</b><small>${esc(d)}</small></span></button>`).join('')}</div>` : ''}
       ${B && B.pode ? `<div class="field"><span>Guardar dados neste aparelho</span><div class="seg" role="group" aria-label="Guardar dados neste aparelho"><button type="button" data-act="tb-cache" data-key="sim" aria-pressed="${B.escolha() === 'sim'}">Sim</button><button type="button" data-act="tb-cache" data-key="nao" aria-pressed="${B.escolha() !== 'sim'}">Não</button></div></div>` : ''}
       <div class="field"><span>Tema deste aparelho</span><div class="seg" role="group" aria-label="Tema deste aparelho"><button type="button" data-act="tb-tema" data-key="claro" aria-pressed="${tabTema() === 'claro'}">Claro</button><button type="button" data-act="tb-tema" data-key="escuro" aria-pressed="${tabTema() === 'escuro'}">Escuro</button></div></div>
