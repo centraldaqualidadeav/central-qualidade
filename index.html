@@ -1486,6 +1486,10 @@ textarea.cm-body { min-height: 260px; font-family: var(--f-mono, ui-monospace, m
 .rcard .c4 { display: flex; gap: 8px; align-items: center; min-width: 0; } .rcard .c4 > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rcard .av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 11px var(--f-body); background: var(--surface-2); border: 1px solid var(--line-2); flex: none; }
 .rcard .go { color: var(--ink-3); font-size: 18px; }
+.rttop { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; } .rttop .seg.rtsub { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 420px; } .rttop .rtsub button { text-align: center; }   /* v429 */
+@media (max-width: 1100px) { .rcard.rtcard .c4 { display: flex; grid-column: 2 / 4; } }   /* v429: o que fazer e filial também no tablet */
+@media (max-width: 700px) { .rcard.rtcard .c4 { grid-column: 1; } }
+.rcard .rtocpv { display: flex; gap: 12px; flex-wrap: wrap; } .rcard .rtocpv b { display: inline; font-size: 12.5px; color: var(--ink); font-weight: 700; white-space: nowrap; } .rtcard .c4 .av { color: var(--ret); font-size: 14px; }
 .rlfoot { display: flex; gap: 10px; align-items: center; margin-top: 10px; font-size: 13px; } .rlfoot > span { flex: 1; }
 .rboard { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: start; }
 .rcol { background: var(--sunken); border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: grid; gap: 7px; }
@@ -7837,7 +7841,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 428; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 429; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -30284,6 +30288,11 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (o.st === 'enc') return o.res === 'rep' ? '<span class="chip crit"><i>✕</i>Encerrada · NCF</span>' : '<span class="chip ok"><i>✓</i>Encerrada</span>';
     return '<span class="chip" style="--k:var(--ret)"><i>↻</i>Em retrabalho</span>';
   }
+  /* v429: dados vivos do lote (a ordem guardava só a descrição curta): peça completa, corrida, OC e PV */
+  const retLx = (o) => (o && o.loteK ? findRec('AV', o.loteK) || null : null);
+  function retPeca(o) { const x = retLx(o); if (!x) return o.desc || ''; const e = disp(x.esp); return [lotTxt(x), e && e !== '*' ? e : '', x.liga && x.liga !== '*' ? x.liga : '', x.norma].filter(Boolean).join(' · ') || o.desc || ''; }
+  function retDoc(o) { const x = retLx(o) || {}; return { cor: x.corrida && x.corrida !== '*' ? String(x.corrida) : '', oc: x.pc ? disp(x.pc) : '', pv: x.pv ? disp(x.pv) : '', nf: o.nf || (x.nf ? disp(x.nf) : ''), forn: o.forn || x.forn || '' }; }
+  const retTxtH = (t) => String(t || '').replace(/ · (null|undefined)(?= ·|$)/g, '');   /* v429: ordens sem filial guardaram "null" no caminho */
   const retForaTxt = (o) => `há ${NF.format(o.fora)} ${o.fora === 1 ? 'dia' : 'dias'}`;
   const retEnvTxt = (o) => (o.envAt || o.at ? new Date(o.envAt || o.at).toLocaleDateString('pt-BR') : '—');
   const retOrigTag = (o) => `<span class="rtorg rt-${o.orig === 'RIR' ? 'rir' : o.orig === 'NCC' ? 'ncc' : 'av'}">${esc(o.orig === 'AV' ? 'Avulso' : (o.ref ? o.ref : RET_ORIG[o.orig] || ''))}</span><span class="rtorg rt-${o.tipo === 'def' ? 'def' : 'prev'}">${o.tipo === 'def' ? 'defeito' : 'previsto'}</span>`;
@@ -30348,7 +30357,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   async function retCriar(d, usados, docs) {
     const num = d.num || (await retReservar(1))[0];   /* v282: contador do banco */
     const at = Date.now(), id = 'R' + at.toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(), mes = mesId(at), nome = myPessoa() || DB.meName || null;
-    const nova = clean(Object.assign({}, d, { num, st: 'em', tent: 1, at, envAt: at, by: DB.me || null, criNome: nome, h: { [at.toString(36)]: { t: 'cria', at, by: DB.me || null, nome, txt: `${RET_TIPO[d.tipo]} · ${d.oque} · ${d.setor}${d.ref ? ' · ' + d.ref : ''}` } } }));
+    const nova = clean(Object.assign({}, d, { num, st: 'em', tent: 1, at, envAt: at, by: DB.me || null, criNome: nome, h: { [at.toString(36)]: { t: 'cria', at, by: DB.me || null, nome, txt: [RET_TIPO[d.tipo], d.oque, d.setor, d.ref].filter(Boolean).join(' · ') } } }));
     await soldWrite('ret/m-' + mes, { items: { [id]: nova } });
     if (d.loteK) await addDecisions([{ k: d.loteK, ev: Object.assign({ t: 'rtb', ord: num, oid: id }, d.parc ? { parc: true } : {}, d.qq ? { qq: d.qq } : {}) }]);   /* v341: parc = só uma parte do lote (não trava o lote) */
     logEntry('RET', id, 'novo', `${num} · ${d.oque}${d.lote ? ' · ' + d.lote : ''}`, null);
@@ -30392,21 +30401,39 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const nag = w && semFL.length ? `<div class="rtnagb" role="alert"><span class="ic">⚠</span><div><b>${NF.format(semFL.length)} ${semFL.length === 1 ? 'ordem sem filial' : 'ordens sem filial'}</b><span>Para onde foi o retrabalho? ${semFL.slice(0, 4).map((o) => esc(o.num)).join(', ')}${semFL.length > 4 ? ' …' : ''}</span></div><button class="btn" type="button" data-act="ret-ed" data-key="${esc(semFL[0].key)}">Definir agora</button></div>` : '';   /* v184: aviso insistente, sem travar */
     if (nag && S.retNagV !== semFL.length) { S.retNagV = semFL.length; setTimeout(() => toast(`Atenção: ${semFL.length === 1 ? '1 ordem de retrabalho está' : semFL.length + ' ordens de retrabalho estão'} sem filial.`, true), 400); }
     const dupN = retDup(A).length, dup = w && dupN ? `<div class="warnbox">${NF.format(dupN)} ordens estão com número repetido (saíram todas com o mesmo número). <button class="btn small" type="button" data-act="ret-renum">Corrigir os números</button></div>` : '';   /* v225 */
-    main.innerHTML = `<div class="view">${head('Retrabalho', desc, acts)}${nag}${dup}${kpis}${tabs}<div class="filters">${ftext('rtf-q', 'Buscar', f.q, 'ordem, lote, RIR, fornecedor, filial…', 1)}${fsel('rtf-tipo', 'Tipo', ['Previsto', 'Por defeito'], f.tipo)}${fsel('rtf-setor', 'Filial', uniq(cfgL('GER_FILIAIS').concat(A.map((o) => o.setor).filter(Boolean))), f.setor)}${tagsCfg().length ? fsel('rtf-tag', 'Tag', tagsCfg().map((t) => t.nome), f.tag) : ''}</div><div id="rt-tbl"></div></div>`;
+    if (!f.modo) f.modo = lsGet('cq-ret-modo', 'lista');
+    const modos = `<div class="seg rmodos" role="group" aria-label="Ver como">${[['lista', 'Lista'], ['tabela', 'Tabela']].map(([v, l]) => `<button type="button" data-rtmodo="${v}" aria-pressed="${f.modo === v}">${l}</button>`).join('')}</div>`;
+    main.innerHTML = `<div class="view">${head('Retrabalho', desc, acts)}${nag}${dup}${kpis}<div class="rttop">${tabs}${modos}</div><div class="filters">${ftext('rtf-q', 'Buscar', f.q, 'ordem, lote, RIR, fornecedor, filial…', 1)}${fsel('rtf-tipo', 'Tipo', ['Previsto', 'Por defeito'], f.tipo)}${fsel('rtf-setor', 'Filial', uniq(cfgL('GER_FILIAIS').concat(A.map((o) => o.setor).filter(Boolean))), f.setor)}${tagsCfg().length ? fsel('rtf-tag', 'Tag', tagsCfg().map((t) => t.nome), f.tag) : ''}</div><div id="rt-tbl"></div></div>`;
     const draw = () => {
       const rows = A.filter((o) => (sub === 'enc' ? !o.aberta : o.st === sub) && (!f.tipo || RET_TIPO[o.tipo] === f.tipo) && eqL(o.setor, f.setor) && (!f.tag || retTagsDe(o).some((q) => q.t.nome === f.tag))
-        && txtMatch(f.q, [o.num, o.lote, o.ref, o.forn, o.resp, o.setor, o.oque, o.desc, o.nf]));
+        && txtMatch(f.q, [o.num, o.lote, o.ref, o.forn, o.resp, o.setor, o.oque, o.desc, o.nf, retPeca(o), retDoc(o).oc, retDoc(o).pv, retDoc(o).cor]));
       if (sub === 'rec') rows.sort((a, b) => (a.recAt || 0) - (b.recAt || 0));
       if (sub === 'em') rows.sort((a, b) => b.fora - a.fora);   /* o que está fora há mais tempo primeiro */
+      if (f.modo !== 'tabela') {   /* v429: cartões como na NCF */
+        const cor = (o) => (o.st === 'canc' ? 'var(--off)' : o.st === 'enc' ? (o.res === 'rep' ? 'var(--crit)' : 'var(--ok)') : o.st === 'rec' ? (o.reAtr ? 'var(--crit)' : 'var(--ok)') : 'var(--ret)');
+        const etapa = (o) => (o.st === 'em' ? ['Em retrabalho', `fora há ${NF.format(o.fora)} ${o.fora === 1 ? 'dia' : 'dias'}`, o.fora >= 15 ? 'crit' : o.fora >= 7 ? 'warn' : 'ok'] : o.st === 'rec' ? ['Recebido · reinspecionar', o.reU ? `esperando há ${NF.format(o.reU)} ${o.reU === 1 ? 'dia útil' : 'dias úteis'}` : 'chegou hoje', o.reAtr ? 'crit' : 'ok'] : o.st === 'canc' ? ['Cancelada', o.cancAt ? 'em ' + new Date(o.cancAt).toLocaleDateString('pt-BR') : '', ''] : [o.res === 'lib' ? 'Liberado sem reinspeção' : o.res === 'rep' ? 'Reprovado · foi para a NCF' : 'Reinspeção aprovada', o.encAt ? 'em ' + new Date(o.encAt).toLocaleDateString('pt-BR') : '', o.res === 'rep' ? 'crit' : 'ok']);
+        const pts = (o) => { const n = o.st === 'em' ? 1 : o.st === 'rec' ? 2 : o.st === 'enc' ? 3 : 0; return [0, 1, 2].map((i) => `<i class="${i < n ? 'd' : i === n && o.aberta ? 'n' : ''}"></i>`).join(''); };
+        const card = (o) => { const d = retDoc(o), e = etapa(o), pc = retPeca(o);
+          return `<button type="button" class="rcard rtcard" data-open="RET:${esc(o.key)}" style="--k:${cor(o)}"><span class="c1"><span class="mono">${esc(o.num || '')}</span><small>enviado ${esc(retEnvTxt(o))}</small>${retEhNova(o, S.retAntes == null ? (S.retAntes = retVisto()) : S.retAntes) ? '<small><span class="rtorg rt-nova">nova</span></small>' : ''}</span>
+            <span class="c2"><b title="${esc(pc)}">${esc(pc || 'sem descrição')}</b><small>${esc([o.lote, d.forn, d.nf ? 'NF ' + d.nf : ''].filter(Boolean).join(' · '))}</small><small class="rtocpv">${d.oc ? `<span>OC <b>${esc(d.oc)}</b></span>` : ''}${d.pv ? `<span>PV <b>${esc(d.pv)}</b></span>` : ''}${d.cor ? `<span>corrida <b>${esc(d.cor)}</b></span>` : ''}</small><span class="rtg">${retOrigTag(o)}${retTagsHTML(o, false)}</span></span>
+            <span class="c3"><b>${esc(e[0])}</b><span class="rpz ${e[2]}">${esc(e[1])}</span><span class="dots" title="enviado · recebido · reinspeção">${pts(o)}</span></span>
+            <span class="c4"><span class="av" style="--k:var(--ret)">↻</span><span>${esc([o.oque, o.qtd].filter(Boolean).join(' · ') || '—')}<small>${o.setor ? 'filial ' + esc(o.setor) : (o.aberta ? '<b style="color:var(--crit)">! filial a definir</b>' : 'sem filial')}</small></span></span>
+            <span class="c5">${retChip(o)}</span><span class="go" aria-hidden="true">›</span></button>`; };
+        $('#rt-tbl').innerHTML = rows.length ? `<div class="rlist">${rows.map(card).join('')}</div><div class="rlfoot"><span class="muted">${NF.format(rows.length)} ${rows.length === 1 ? 'ordem' : 'ordens'}${sub === 'em' ? ' · a que está fora há mais tempo primeiro' : ''}</span></div>` : '<div class="empty">Nenhuma ordem com esses filtros.</div>';
+        return;
+      }
       mountTable($('#rt-tbl'), { id: 'ret-' + sub, rows, total: A.length, noun: 'ordens', open: true, export: 'Retrabalho', cols: [
         { k: 'st', l: 'Situação', f: retChip, x: (o) => RET_ST[o.st] || '' },
         { k: 'num', l: 'Ordem · origem', f: (o) => `<span class="mono">${esc(o.num || '')}</span><div class="rtorgs">${retOrigTag(o)}${retEhNova(o, S.retAntes == null ? (S.retAntes = retVisto()) : S.retAntes) ? '<span class="rtorg rt-nova">nova</span>' : ''}</div>${retTagsHTML(o, true)}`, x: (o) => `${o.num || ''} · ${o.orig === 'AV' ? 'Avulso' : o.ref || RET_ORIG[o.orig] || ''} · ${RET_TIPO[o.tipo] || ''}${retTagsDe(o).length ? ' · ' + retTagsDe(o).map((q) => q.t.nome).join(', ') : ''}` },
-        { k: 'lote', l: 'Lote · o que fazer', f: (o) => `${o.lote ? `<span class="mono" style="color:var(--av)">${esc(o.lote)}</span>` : '<span class="muted">sem lote</span>'}<div class="muted">${esc([o.oque, o.qtd].filter(Boolean).join(' · '))}</div>`, x: (o) => [o.lote, o.oque, o.qtd].filter(Boolean).join(' · ') },
+        { k: 'lote', l: 'Lote · peça · o que fazer', f: (o) => `${o.lote ? `<span class="mono" style="color:var(--av)">${esc(o.lote)}</span>` : '<span class="muted">sem lote</span>'} ${esc(retPeca(o))}<div class="muted">${esc([o.oque, o.qtd].filter(Boolean).join(' · '))}</div>`, x: (o) => [o.lote, retPeca(o), o.oque, o.qtd].filter(Boolean).join(' · ') },
+        { k: 'ocpv', l: 'OC · PV', f: (o) => esc([retDoc(o).oc ? 'OC ' + retDoc(o).oc : '', retDoc(o).pv ? 'PV ' + retDoc(o).pv : ''].filter(Boolean).join(' · ') || '—'), x: (o) => [retDoc(o).oc ? 'OC ' + retDoc(o).oc : '', retDoc(o).pv ? 'PV ' + retDoc(o).pv : ''].filter(Boolean).join(' · ') },
         { k: 'setor', l: 'Filial', f: (o) => `${o.setor ? esc(o.setor) : (o.aberta ? `<button type="button" class="chip crit rtnagc" data-act="ret-ed" data-key="${esc(o.key)}"><i>!</i>definir filial</button>` : '<span class="muted">—</span>')}${o.resp ? `<div class="muted">${esc(o.resp)}</div>` : ''}`, x: (o) => [o.setor, o.resp].filter(Boolean).join(' · ') },
         { k: 'fora', l: 'Fora há', r: 1, f: (o) => `<span class="mono">${NF.format(o.fora)} ${o.fora === 1 ? 'dia' : 'dias'}</span>`, x: (o) => o.fora },
         { k: 'prazo', l: sub === 'em' ? 'Enviado em' : sub === 'rec' ? 'Recebido em' : 'Encerrada', f: (o) => (sub === 'em' ? `<span class="mono">${esc(retEnvTxt(o))}</span>` : sub === 'rec' ? `<span class="mono"${o.reAtr ? ' style="color:var(--crit)"' : ''}>${new Date(o.recAt).toLocaleDateString('pt-BR')}</span>` : `<span class="mono">${o.encAt || o.cancAt ? new Date(o.encAt || o.cancAt).toLocaleDateString('pt-BR') : '—'}</span>`), x: (o) => (o.prazo != null ? fD(o.prazo) : '') }] });
     };
-    wireFilters('ret', [['rtf-q', 'q'], ['rtf-tipo', 'tipo'], ['rtf-setor', 'setor'], ['rtf-tag', 'tag']], draw); draw();
+    wireFilters('ret', [['rtf-q', 'q'], ['rtf-tipo', 'tipo'], ['rtf-setor', 'setor'], ['rtf-tag', 'tag']], draw);
+    $$('[data-rtmodo]').forEach((b) => { b.onclick = () => { f.modo = b.dataset.rtmodo; lsSet('cq-ret-modo', f.modo); render(); }; });   /* v429 */
+    draw();
   };
   /* campos da ordem (usados aqui e no RIR) */
   function retCamposHTML(pfx, P, ro, act, lk, semFilial) {   /* v166: no RIR o inspetor não escolhe a filial (a Qualidade define depois, no computador) */
@@ -30471,9 +30498,9 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     await resolveNames(H.map((h) => h.by));
     const w = retW(), bt = (a, l, cls) => `<button class="btn${cls ? ' ' + cls : ''}" type="button" data-act="${a}" data-key="${esc(key)}">${l}</button>`;
     const evCor = (t) => (t === 'cria' ? 'var(--ret)' : t === 'reap' ? 'var(--ok)' : t === 'rerep' || t === 'ncf' || t === 'canc' ? 'var(--crit)' : 'var(--ink-3)');
-    const tl = `<div class="rttl">${H.map((h) => `<div class="rtev" style="--c:${evCor(h.t)}"><b>${esc(RET_EV[h.t] || h.t)}</b>${h.txt ? `<span>${esc(h.txt)}</span>` : ''}<small>${new Date(h.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · ${esc(h.nome || who(h.by))}</small></div>`).join('')}
+    const tl = `<div class="rttl">${H.map((h) => `<div class="rtev" style="--c:${evCor(h.t)}"><b>${esc(RET_EV[h.t] || h.t)}</b>${retTxtH(h.txt) ? `<span>${esc(retTxtH(h.txt))}</span>` : ''}<small>${new Date(h.at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · ${esc(h.nome || who(h.by))}</small></div>`).join('')}
       ${o.st === 'em' ? '<div class="rtev fut"><b>Recebido do retrabalho</b><span>quem recebe o material registra a data da volta</span></div>' : ''}${o.aberta ? '<div class="rtev fut"><b>Reinspeção</b><span>o inspetor confere o lote; aprovado, o lote é liberado</span></div>' : ''}</div>`;
-    const pares = [['Tipo', esc(RET_TIPO[o.tipo] || '')], ['Origem', esc(o.orig === 'AV' ? 'Avulso' : o.ref || RET_ORIG[o.orig] || '')], ['Lote', o.lote ? `<span class="mono">${esc(o.lote)}</span>${o.desc ? ' · ' + esc(o.desc) : ''}` : ''], ['Nota · fornecedor', esc([o.nf ? 'NF ' + o.nf : '', o.forn].filter(Boolean).join(' · '))], ['Quantidade', esc(o.qtd || '')],
+    const pares = [['Tipo', esc(RET_TIPO[o.tipo] || '')], ['Origem', esc(o.orig === 'AV' ? 'Avulso' : o.ref || RET_ORIG[o.orig] || '')], ['Lote', o.lote ? (o.loteK ? `<button type="button" class="rilk" data-open="AV:${esc(o.loteK)}" title="Abrir o lote">${esc(o.lote)}</button>` : `<span class="mono">${esc(o.lote)}</span>`) : ''], ['Peça', esc(retPeca(o))], ['Corrida', esc(retDoc(o).cor)], ['Nota · fornecedor', esc([retDoc(o).nf ? 'NF ' + retDoc(o).nf : '', retDoc(o).forn].filter(Boolean).join(' · '))], ['OC · PV', esc([retDoc(o).oc ? 'OC ' + retDoc(o).oc : '', retDoc(o).pv ? 'PV ' + retDoc(o).pv : ''].filter(Boolean).join(' · '))], ['Quantidade', esc(o.qtd || '')],
       ['Motivo', esc(o.motivo || '')], ['O que fazer', `<b>${esc(o.oque || '')}</b>`], ['Instrução', o.instr ? `<span style="white-space:pre-wrap">${esc(o.instr)}</span>` : ''], ['Filial', o.setor ? esc(o.setor) : '<span class="chip warn"><i>!</i>a definir</span> <span class="muted">· toque em Editar</span>'], ['Responsável', esc(o.resp || '')], ['Enviado em', esc(retEnvTxt(o))],
       ['Recebido', o.recAt ? `${new Date(o.recAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}${o.recPor ? ' · ' + esc(o.recPor) : ''}` : ''], ['Liberado sem reinspeção', o.res === 'lib' ? `${esc(o.libMot || '')}${o.libPor ? ' · autorizado por <b>' + esc(o.libPor) + '</b>' : ''}` : ''],
       ['Tags', retTagsHTML(o, true)], ['Fora há', NF.format(o.fora) + (o.fora === 1 ? ' dia' : ' dias')], ['Tentativa', o.tent > 1 ? NF.format(o.tent) + 'ª' : '']].filter((p) => p[1]);
