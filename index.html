@@ -2920,6 +2920,12 @@ table.t tbody tr.sel td { background: color-mix(in srgb, var(--rif) 9%, var(--su
 .tbhd .tbon.off { background: color-mix(in srgb, var(--warn) 15%, var(--surface)); color: var(--warn); }
 .tbhd .nm { font: 500 15px var(--f-body); color: var(--ink-2); white-space: nowrap; }
 .tbhd .tbme { width: 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--surface); display: grid; place-items: center; font: 700 16px var(--f-body); border: 0; cursor: pointer; flex: none; }
+.tbhd .tbts { display: none; }   /* v434 */
+.tbhd .tbme2 { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 30px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .28); color: #fff; max-width: 190px; flex: none; }
+.tbhd .tbme2:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tbhd .tbft { width: 42px; height: 42px; border-radius: 50%; background: #e74516; color: #fff; display: grid; place-items: center; font: 700 15px var(--f-body); overflow: hidden; flex: none; box-shadow: 0 0 0 2px #fff; }
+.tbhd .tbft img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tbhd .tbnm { display: grid; min-width: 0; line-height: 1.15; } .tbhd .tbnm b { font: 700 14.5px var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tbhd .tbnm small { font: 500 12px var(--f-body); opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tbhd .tbme:focus-visible, .tbhd .swbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .tbacts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; flex: none; }
 .tbacts .btn.big { min-width: 0 !important; width: 100%; }
@@ -3233,6 +3239,7 @@ body.tbmini .ncsteps > * { font-size: 0; justify-content: center; padding: 0; }
 .tbhd .swbtn { background: transparent; border-color: rgba(255, 255, 255, .42); color: #fff; } .tbhd .nm { color: #fff; } .tbhd .tbme { background: #e74516; color: #fff; border-color: #e74516; }
 .tbhd .tbon.on { background: rgba(63, 191, 143, .18); color: #c4f1dc; } .tbhd .tbon.off { background: rgba(231, 69, 22, .2); color: #ffd2c2; }
 @media (max-width: 560px) { .tbhd .tblg { height: 22px; padding-right: 10px; } }
+@media (max-width: 600px) { .tbhd .br .tbtl, .tbhd .br small, .tbhd .br .tblg { display: none; } .tbhd .br .tbts { display: inline; } .tbhd .br b { font-size: 26px; } .tbhd .br { flex: 0 1 auto; } .tbhd .rt { margin-left: auto; } .tbhd .tbme2 { max-width: 160px; padding-right: 10px; } }   /* v434: no celular, só RIR + o inspetor */
 .tbtit h1 { margin: 0; font: 700 32px/1 var(--f-display); letter-spacing: .01em; color: #e74516; text-transform: uppercase; } .tbtit p { margin: 6px 0 0; color: var(--ink-2); font-size: 14.5px; }
 :root:not([data-theme="dark"]) .tbw.tbw { background: #f4f6f9; }
 .tbw .rtk.rtkb > button { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 14px; text-align: left; padding: 14px 18px; box-shadow: inset 4px 0 0 var(--k); }
@@ -7989,7 +7996,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 433; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 434; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -33005,11 +33012,16 @@ ${trGuil(W, H, M, B)}
   /* sem internet: no início "trabalhando no tablet"; dentro das ferramentas "salva no tablet" (F1 e F4) */
   const tbOffTxt = () => { const a = window.CQ_BANCO && window.CQ_BANCO.servAt && window.CQ_BANCO.servAt(); return '↻ Sem conexão com o banco' + (a ? ' · dados de ' + hhmm(a) : ''); };   /* v70: era "Sem internet", mas o aviso mede a conexão com o banco */
   const tbIni = () => ((myPessoa() || DB.meName || '?').split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('') || '?').toUpperCase();
+  /* v434: foto (cadastro da Equipe) e nome de quem está usando, no alto: com vários inspetores no mesmo celular, cada um vê na hora se é a conta dele */
+  function tbMeHTML() {
+    const nome = String(myPessoa() || DB.meName || '').trim(), w = nome.split(/\s+/).filter(Boolean), f = ehFotoP(ehPessoa(DB.me));
+    return `<button type="button" class="tbme2" data-act="tb-conta" title="Sua conta · ${esc(nome)}" aria-label="Sua conta: ${esc(nome)}"><span class="tbft${f ? ' fo' : ''}">${f ? `<img src="${esc(f)}" alt="">` : esc(tbIni())}</span><span class="tbnm"><b>${esc(w[0] || '')}</b><small>${esc(w.length > 1 ? w[w.length - 1] : '')}</small></span></button>`;
+  }
   function tbHead(title, sub) {
     const on = tbOn(), home = S.view === 'tabhome', volta = S.view !== 'rirtab' && ['rnctab', 'riftab', 'manual', 'trein', 'mapa3d'].includes(S.view) && viewOk('rirtab');   /* v270: sem "Trocar ferramenta"; nas outras ferramentas, volta ao RIR */
     if (!home && S.view !== 'rir') sub = 'Área do Inspetor' + (sub ? ' · ' + sub : '');   /* v280: o RIR aberto pelo menu da Central não é a Área do Inspetor */   /* v255: a versão do inspetor (antes "tablet") */
-    return `<div class="tbhd"><button type="button" class="br" ${tbOnly() ? 'tabindex="-1" style="cursor:default"' : 'data-act="tb-sair" title="Voltar à Central"'}><img class="tblg" src="logo-branco.svg" alt="Aços Vital"><span class="ic" aria-hidden="true">CQ<i></i></span><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>
-      <div class="rt">${volta ? '<button type="button" class="swbtn" data-act="tb-rir">‹ Voltar<span class="lg"> ao RIR</span></button>' : ''}${tbTemaBtn()}<span class="tbon ${on ? 'on' : 'off'}" id="tb-net" data-act="tb-reconn" title="Tocar para tentar de novo"><i></i>${on ? 'Conectado' : tbOffTxt()}</span><span class="nm">${esc(myPessoa() || DB.meName || '')}</span><button type="button" class="tbme" data-act="tb-conta" title="Sua conta" aria-label="Sua conta">${esc(tbIni())}</button></div></div>`;
+    return `<div class="tbhd"><button type="button" class="br" ${tbOnly() ? 'tabindex="-1" style="cursor:default"' : 'data-act="tb-sair" title="Voltar à Central"'}><img class="tblg" src="logo-branco.svg" alt="Aços Vital"><span class="ic" aria-hidden="true">CQ<i></i></span><span><b><span class="tbtl">${esc(title)}</span><span class="tbts">${esc(String(title).split('·').pop().trim())}</span></b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>
+      <div class="rt">${volta ? '<button type="button" class="swbtn" data-act="tb-rir">‹ Voltar<span class="lg"> ao RIR</span></button>' : ''}${tbTemaBtn()}<span class="tbon ${on ? 'on' : 'off'}" id="tb-net" data-act="tb-reconn" title="Tocar para tentar de novo"><i></i>${on ? 'Conectado' : tbOffTxt()}</span>${tbMeHTML()}</div></div>`;
   }
   /* rodapé do tablet: os botões grandes do lado direito ficam do mesmo tamanho (o do texto maior manda) */
   function tbFootEq(root) {
