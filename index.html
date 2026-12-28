@@ -1357,10 +1357,11 @@ table.ptab .p-setor { min-width: 150px; } table.ptab .p-filial { min-width: 175p
 .rcel .rcdesk { text-align: center; margin: 4px 0 0; font-size: 12.5px; }
 .rcel .rcft { position: sticky; bottom: 0; z-index: 5; background: var(--surface); border-top: 1px solid var(--line); padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; align-items: center; }
 .rcel .rcft .btn { padding: 12px 14px; font-size: 14px; } .rcel .rcft .grow { flex: 1; } .rcel .rcft .rcm { flex: 1; text-align: center; font-size: 12px; color: var(--ink-3); line-height: 1.25; }
-.rcel .rcsecs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px 0; scrollbar-width: none; } .rcel .rcsecs::-webkit-scrollbar { display: none; }
-.rcel .rcsecs button { all: unset; cursor: pointer; flex: none; font: 700 12.5px var(--f-body); padding: 7px 11px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-3); }
-.rcel .rcsecs button.on { background: #16213a; color: #fff; border-color: #16213a; } .rcel .rcsecs button.d { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
-.rcel .rcsh { display: flex; justify-content: space-between; align-items: center; } .rcel .rcsh b { font: 700 13px var(--f-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); } .rcel .rcsh .linkbtn { font-size: 13.5px; text-decoration: none; }
+.rcel.rcum { overflow-x: clip; }   /* v439: o lote numa página só: o alto e a barra de baixo ficam presos enquanto rola */
+.rcel .rcsec { display: grid; gap: 10px; min-width: 0; } .rcel .rcsec + .rcsec { margin-top: 14px; }
+.rcel .rcsh { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; border-left: 5px solid #ff7a33; border-radius: 10px; background: #1b2e63; color: #fff; }
+.rcel .rcsh b { font: 700 14px/1.25 var(--f-body); letter-spacing: .02em; text-transform: uppercase; color: #fff; } .rcel .rcsh em { font: 600 12px var(--f-body); letter-spacing: 0; text-transform: none; white-space: nowrap; margin-left: 6px; color: #dfe5f0; } .rcel .rcsh em.d { color: #5dcb8d; }
+.rcel .rcsh .linkbtn { flex: none; font-size: 13.5px; text-decoration: none; white-space: nowrap; color: #fff; }
 .rcel .rcit { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 9px; min-width: 0; }
 .rcel .rcit.nc { border-color: color-mix(in srgb, var(--crit) 45%, transparent); } .rcel .rcit.rdfal { border-color: var(--crit); box-shadow: 0 0 0 2px color-mix(in srgb, var(--crit) 20%, transparent); }
 .rcel .rcit .q { font: 600 15px/1.3 var(--f-body); } .rcel .rcit .q small { display: block; font-weight: 500; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
@@ -8012,7 +8013,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 438; window.CQ_V = APP_V; document.querySelectorAll('[data-cqv]').forEach((e) => { e.textContent = 'v' + APP_V; });   /* v437: versão à vista */   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 439; window.CQ_V = APP_V; document.querySelectorAll('[data-cqv]').forEach((e) => { e.textContent = 'v' + APP_V; });   /* v437: versão à vista */   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -25203,6 +25204,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function riTabGoTxt(rel) { const n = riConta(rel), f = n.tot - n.ok; return f ? `Falta ${f} · continuar` : 'Continuar'; }
   function riTabSync() {
     const ed = RI.ed; if (!ed || ed.ro || (S.view !== 'rirtab' && S.view !== 'rir')) return;   /* v280 */
+    riCelSync(ed.rel);   /* v439 */
     const p = $('#ri-tprog'); if (p) p.innerHTML = riTabProgHTML(ed.rel);
     const g = $('[data-act="ri-tpasso"][data-key="2"]'); if (g) g.textContent = riTabGoTxt(ed.rel);
     const fc = $('#rdc-falta'); if (fc) { const f = ed.corr ? riCorFalta(ed) : riFalta(ed.rel), h4 = fc.querySelector('h4'); fc.innerHTML = (h4 ? h4.outerHTML : '') + (f.length ? `<ul class="rdpd">${f.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p class="rdok">✓ Tudo respondido. Pode concluir.</p>'); }   /* v339: a lista do que falta acompanha o que é digitado */
@@ -26263,7 +26265,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     return `<div class="tbw rirt rdesk${ro ? ' rdro' : ''}">${tbHead('Recebimento · RIR', ['NF ' + (rel.nf || '—'), rel.forn].filter(Boolean).join(' · '))}<div class="tbb rdb"><div class="rdx0" id="rix"><input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden><input type="file" id="ri-foto-g" accept="image/*" multiple hidden>${head}${riAvDelAviso(rel, ro)}<div class="rdgrid"><div class="rdmain">${tabela}</div>${side}</div></div></div><div class="tbf">${foot}</div></div>`;
   }
   /* ---------- v431: RIR no celular (modo celular) ----------
-     Tela estreita (celular): a nota vira cartões de lote; o lote abre uma seção por vez, com AP / RP / N/A grandes.
+     Tela estreita (celular): a nota vira cartões de lote; o lote abre numa página só, dividida pelas partes do checklist (v439), com AP / RP / N/A grandes.
      Mesmos dados (rel.ck, rel.lotRes, rel.cn…) e as mesmas ações do computador: dá para começar no celular e terminar no computador. */
   const riCelFone = () => { try { return /Mobi|iPhone|iPod/i.test(navigator.userAgent || ''); } catch (e) { return false; } };   /* v436: celular pelo aparelho (o tablet não tem "Mobile"); celular com letra pequena passa de 480 px */
   const riCel = () => !RI.celOff && (window.innerWidth <= 480 || riCelFone());   /* celular (o tablet em pé, ~516px, continua com a tabela) */
@@ -26275,9 +26277,26 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     });
     return { tot, ok };
   }
+  /* v439: contagem de cada parte do lote aberto (a faixa do título e a barra de baixo usam a mesma conta) */
+  function riCelN(rel, k, sec) {
+    const L = rel.itens.filter((it) => (sec == null || it.sec === sec) && riEscopos(rel, it).includes(k));
+    return { tot: L.length, ok: L.filter((it) => { const a = riAns(rel, it, k); return a.r && (!it.med || a.r === 'NA' || String(a.v || '').trim()) && (a.r !== 'NC' || String(a.o || '').trim()); }).length };
+  }
+  const riCelNTxt = (n) => (n.tot && n.ok === n.tot ? '✓ ' : '') + n.ok + ' de ' + n.tot;
+  function riCelPe(rel, k) {
+    const n = riCelN(rel, k), secs = uniq(rel.itens.filter((it) => riEscopos(rel, it).includes(k)).map((it) => it.sec)), f = secs.filter((sc) => { const m = riCelN(rel, k, sc); return m.ok < m.tot; });
+    return `<b>${n.ok} de ${n.tot} respondidos</b>${f.length ? `<br>falta: ${esc(f[0])}${f.length > 1 ? ' e mais ' + (f.length - 1) : ''}` : ''}`;
+  }
+  /* v439: o que é digitado (medida, motivo do RP) atualiza as contagens e o motivo sugerido sem redesenhar a página (não perde o campo nem o toque) */
+  function riCelSync(rel) {
+    const k = RI.cel && RI.cel.k; if (!k || !$('.rcel.rcum')) return;
+    $$('.rcum .rcsh em[data-sec]').forEach((e) => { const n = riCelN(rel, k, e.dataset.sec); e.textContent = riCelNTxt(n); e.className = n.ok === n.tot ? 'd' : ''; });
+    const n = riCelN(rel, k), m = $('.rcum .rcm'), b = $('.rcum .rcpg i'); if (m) m.innerHTML = riCelPe(rel, k); if (b) b.style.width = (n.tot ? Math.round((n.ok / n.tot) * 100) : 0) + '%';
+    const mt = $('.rcum [data-rimot]'); if (mt && mt !== document.activeElement && ((rel.lotRes || {})[k] || {}).mot == null) mt.value = riMotSug(rel, k);
+  }
   function riCelHTML(o) {
     const { rel, lotId, secs, insHTML, resL, falta } = o, ro = !!(RI.ed && RI.ed.ro), dis = ro ? ' disabled' : '', fin = rel.status === 'finalizado', corr = !!(RI.ed && RI.ed.corr);
-    if (!RI.cel || RI.cel.id !== rel.id) RI.cel = { id: rel.id, k: null, s: 0 };
+    if (!RI.cel || RI.cel.id !== rel.id) RI.cel = { id: rel.id, k: null };
     const C = RI.cel; if (C.k && C.k !== 'nf' && !rel.lotes.includes(C.k)) C.k = null;
     const files = '<input type="file" id="ri-foto" accept="image/*" capture="environment" multiple hidden><input type="file" id="ri-foto-g" accept="image/*" multiple hidden>';
     const nfIt = rel.itens.filter((it) => it.esc === 'nf');
@@ -26308,14 +26327,11 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         </div>
         <div class="rcft">${salvo}<span class="grow"></span>${corr || ro ? '' : `<button class="btn rirb" type="button" data-act="ri-fin" ${falta.length ? 'aria-disabled="true" title="Toque para ver o que falta"' : ''}>Concluir e assinar</button>`}</div></div>`;
     }
-    /* ---------- o lote (ou os itens da nota), uma seção por vez ---------- */
+    /* ---------- o lote (ou os itens da nota): todas as partes numa página só (v439) ---------- */
     const k = C.k, x = k === 'nf' ? null : findRec('AV', k);
     const dimSec = secs.find((sc) => rel.itens.some((it) => it.sec === sc && it.med)) || secs.find((sc) => E.key(sc) === E.key('Dimensional')) || secs[secs.length - 1];
     const ss = secs.filter((sc) => rel.itens.some((it) => it.sec === sc && riEscopos(rel, it).includes(k)) || (k !== 'nf' && sc === dimSec));
-    if (k !== 'nf') ss.push('Resultado');
-    if (C.s >= ss.length) C.s = ss.length - 1; if (C.s < 0) C.s = 0;
-    const sec = ss[C.s], N = riContaSc(rel, k);
-    const secOk = (sc) => sc !== 'Resultado' && rel.itens.filter((it) => it.sec === sc && riEscopos(rel, it).includes(k)).every((it) => { const a = riAns(rel, it, k); return !!riAutoTxt(rel, it, k) || (a.r && (!it.med || a.r === 'NA' || String(a.v || '').trim()) && (a.r !== 'NC' || String(a.o || '').trim())); }) && rel.itens.some((it) => it.sec === sc && riEscopos(rel, it).includes(k));
+    const N = riCelN(rel, k);
     const seg = (it, a) => `<div class="rcseg" role="group">${[['C', 'AP'], ['NC', 'RP'], ['NA', 'N/A']].map(([v, l]) => `<button type="button"${dis} data-act="ri-r" data-key="${esc(it.id)}" data-sc="${esc(k)}" data-v="${v}" aria-pressed="${a.r === v}" class="r${v}">${l}</button>`).join('')}</div>`;
     const item = (it) => {
       const a = riAns(rel, it, k), au = riAutoTxt(rel, it, k), tp = riTipo(it);
@@ -26326,22 +26342,19 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         : it.med ? `<div class="rcmed"><input class="inp rcv" inputmode="decimal" autocomplete="off" data-riv="${esc(it.id)}" data-sc="${esc(k)}" value="${esc(a.v || '')}" placeholder="${ro ? '' : 'medida'}" ${a.r === 'NA' || ro ? 'disabled' : ''}>${ro ? riMfVer(rel, it, k) : riMfBtn(rel, it, k)}</div>` : '';
       return `<div class="rcit${a.r === 'NC' ? ' nc' : ''}${RI.ed && RI.ed.falta && !a.r ? ' rdfal' : ''}"><div class="q">${esc(it.t)}${dica ? `<small>${esc(dica)}</small>` : ''}</div>${val}${seg(it, a)}${riRpBox(rel, it, k, ro)}</div>`;
     };
-    let corpo;
-    if (sec === 'Resultado') corpo = `<div class="rcres">${resL[rel.lotes.indexOf(k)] || ''}</div>`;
-    else {
+    const parte = (sec) => {
       const L = rel.itens.filter((it) => it.sec === sec && riEscopos(rel, it).includes(k));
       const norma = sec === dimSec && k !== 'nf' && ((rel.cn || {})[k] || rnzSugere(x)) ? `<div class="rcit rcnorma"><div class="q">Cotas pela norma<small>a Central traz o nominal e a tolerância; você digita só o medido</small></div>${rnzCell(rel, k, ro)}</div>` : '';
       const madd = sec === dimSec && !ro ? `<div class="rcmb"><button type="button" class="btn small" data-act="ri-madd" data-key="${esc(sec)}">+ Medida</button><button type="button" class="btn small" data-act="ri-mpad" data-key="${esc(sec)}">Medidas padrão</button></div>` : '';
-      corpo = `<div class="rcsh"><b>${esc(sec)}</b>${!ro && L.some((it) => !it.med && !riAutoTxt(rel, it, k) && !riAns(rel, it, k).r) ? `<button type="button" class="linkbtn" data-act="ri-csap" data-key="${esc(sec)}" data-sc="${esc(k)}">✓ todos AP</button>` : ''}</div>${norma}${L.map(item).join('') || (norma ? '' : '<p class="muted">Nada nesta parte.</p>')}${madd}`;
-    }
-    const nOk = rel.itens.filter((it) => it.sec === sec && riEscopos(rel, it).includes(k) && riAns(rel, it, k).r).length, nT = rel.itens.filter((it) => it.sec === sec && riEscopos(rel, it).includes(k)).length;
-    const prevB = C.s > 0 ? `<button type="button" class="btn" data-act="ri-cs" data-key="${C.s - 1}" title="${esc(ss[C.s - 1])}">‹ Voltar</button>` : '<button type="button" class="btn" data-act="ri-cl" data-key="">‹ Nota</button>';
+      const n = riCelN(rel, k, sec);
+      return `<section class="rcsec"><div class="rcsh"><b>${esc(sec)}${n.tot ? ` <em data-sec="${esc(sec)}"${n.ok === n.tot ? ' class="d"' : ''}>${riCelNTxt(n)}</em>` : ''}</b>${!ro && L.some((it) => !it.med && !riAutoTxt(rel, it, k) && !riAns(rel, it, k).r) ? `<button type="button" class="linkbtn" data-act="ri-csap" data-key="${esc(sec)}" data-sc="${esc(k)}">✓ todos AP</button>` : ''}</div>${norma}${L.map(item).join('') || (norma ? '' : '<p class="muted">Nada nesta parte.</p>')}${madd}</section>`;
+    };
+    const corpo = ss.map(parte).join('') + (k === 'nf' ? '' : `<section class="rcsec"><div class="rcsh"><b>Resultado</b></div><div class="rcres">${resL[rel.lotes.indexOf(k)] || ''}</div></section>`);
     const nxL = k === 'nf' ? null : rel.lotes[rel.lotes.indexOf(k) + 1];
-    const nextB = C.s < ss.length - 1 ? `<button type="button" class="btn rirb" data-act="ri-cs" data-key="${C.s + 1}" title="${esc(ss[C.s + 1])}">Próxima ›</button>` : nxL ? `<button type="button" class="btn rirb" data-act="ri-cl" data-key="${esc(nxL)}">Próximo lote ›</button>` : '<button type="button" class="btn rirb" data-act="ri-cl" data-key="">Voltar à nota ›</button>';
-    return `<div class="tbw rirt rcel${ro ? ' rdro' : ''}"><div class="rch"><button type="button" class="rcbk" data-act="ri-cl" data-key="">‹ Lotes · NF ${esc(rel.nf || '—')}</button><b>${k === 'nf' ? 'Itens da nota' : esc(lotId(k) + ' · ' + (x ? lotTxt(x) : ''))}</b><span>${esc(k === 'nf' ? 'valem para a nota inteira' : lotSub(x) + (x && E.filled(x.cert) && !semCert(x) ? ' · certificado ' + disp(x.cert) : ''))}</span><div class="rcpg"><i style="width:${pc(N)}%"></i></div></div>
-      <div class="rcsecs">${ss.map((sc, i) => `<button type="button" data-act="ri-cs" data-key="${i}" class="${i === C.s ? 'on' : secOk(sc) ? 'd' : ''}">${secOk(sc) && i !== C.s ? '✓ ' : ''}${esc(sc)}</button>`).join('')}</div>
+    const nextB = nxL ? `<button type="button" class="btn rirb" data-act="ri-cl" data-key="${esc(nxL)}">Próximo lote ›</button>` : '<button type="button" class="btn rirb" data-act="ri-cl" data-key="">Voltar à nota ›</button>';
+    return `<div class="tbw rirt rcel rcum${ro ? ' rdro' : ''}"><div class="rch"><button type="button" class="rcbk" data-act="ri-cl" data-key="">‹ Lotes · NF ${esc(rel.nf || '—')}</button><b>${k === 'nf' ? 'Itens da nota' : esc(lotId(k) + ' · ' + (x ? lotTxt(x) : ''))}</b><span>${esc(k === 'nf' ? 'valem para a nota inteira' : lotSub(x) + (x && E.filled(x.cert) && !semCert(x) ? ' · certificado ' + disp(x.cert) : ''))}</span><div class="rcpg"><i style="width:${pc(N)}%"></i></div></div>
       <div class="rcb" id="rix">${files}${corpo}</div>
-      <div class="rcft">${prevB}<span class="rcm">${sec === 'Resultado' ? 'resultado do lote' : `<b>${esc(sec)}</b>${nT ? `<br>${nOk} de ${nT} respondidos` : ''}`}${C.s < ss.length - 1 ? `<br>depois: ${esc(ss[C.s + 1])}` : ''}</span>${nextB}</div></div>`;
+      <div class="rcft"><button type="button" class="btn" data-act="ri-cl" data-key="">‹ Nota</button><span class="rcm">${riCelPe(rel, k)}</span>${nextB}</div></div>`;
   }
   function riTabHTML(o) { return riDeskHTML(o); }   /* v280: a tela antiga do tablet saiu; o RIR tem uma tela só */
 
@@ -26383,7 +26396,6 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     main.innerHTML = riCel() ? riCelHTML({ rel, lotId, secs, insHTML, resL, falta }) : riTabHTML({ rel, lotId, secs, insHTML, resHTML, falta });   /* v431: celular */   /* v280: uma tela só (a tela antiga saiu) */
     if (!ro) riSalvoTxt();
     riMfThumbs();   /* v73 */
-    { const on = $('.rcsecs .on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); }
     $$('.rcdet').forEach((d) => d.addEventListener('toggle', () => { const id = d.id.slice(4); if (d.open) RI.celDet = id; else if (RI.celDet === id) RI.celDet = null; }));   /* v431 */
     {   /* v254 · v280: a tela nova vale também para o "só olhando", o RIR concluído e o menu RIR da Central */
       { const esc0 = lsGet('cq-rd-mini', ''); document.body.classList.toggle('rdmini', esc0 === '1' || (esc0 === '' && window.innerWidth < 1350)); }   /* v258: janela estreita abre com o painel minimizado (até a pessoa escolher) */
@@ -26736,8 +26748,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       if (!n) { toast('Não há item em branco para marcar (as medidas são digitadas).'); return true; }
       riAgendar(); riRender(); toast(`${n} ${n === 1 ? 'resposta marcada' : 'respostas marcadas'} como AP. Confira as medidas.`); return true;
     }
-    if (a === 'ri-cl') { RI.cel = Object.assign(RI.cel || {}, { id: rel.id, k: key || null, s: 0 }); render(); window.scrollTo(0, 0); return true; }   /* v431: celular · abre o lote (ou volta à nota) */
-    if (a === 'ri-cs') { RI.cel = Object.assign(RI.cel || {}, { s: +key || 0 }); render(); window.scrollTo(0, 0); return true; }
+    if (a === 'ri-cl') { RI.cel = Object.assign(RI.cel || {}, { id: rel.id, k: key || null }); render(); window.scrollTo(0, 0); return true; }   /* v431: celular · abre o lote (ou volta à nota) */
     if (a === 'ri-celoff') { RI.celOff = true; render(); return true; }
     if (a === 'ri-celon') { RI.celOff = false; render(); return true; }   /* v436: volta ao modo celular */
     if (a === 'ri-csap') {   /* v431: "todos AP" da seção só no lote aberto */
