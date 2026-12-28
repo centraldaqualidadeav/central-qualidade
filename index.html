@@ -7837,7 +7837,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 427; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 428; window.CQ_V = APP_V;   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -14697,6 +14697,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function distinct(arr, fn) { return countBy(arr, fn).map((i) => i.label); }
   function fsel(id, label, vals, cur) { return `<label class="field"><span>${esc(label)}</span><select id="${id}"><option value="">Todos</option>${vals.map((v) => `<option value="${esc(v)}" ${E.low(v) === E.low(cur || '') ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>`; }
   function ftext(id, label, cur, ph, wide) { return `<label class="field${wide ? ' wide' : ''}"><span>${esc(label)}</span><input id="${id}" type="search" value="${esc(cur || '')}" placeholder="${esc(ph || '')}" autocomplete="off"></label>`; }
+  /* v428: texto com sugestões (lista do que já existe); a busca acha por parte do nome */
+  function ftextL(id, label, cur, ph, vals) { return `<label class="field"><span>${esc(label)}</span><input id="${id}" type="search" list="dl-${id}" value="${esc(cur || '')}" placeholder="${esc(ph || '')}" autocomplete="off"><datalist id="dl-${id}">${(vals || []).map((v) => `<option value="${esc(v)}">`).join('')}</datalist></label>`; }
   function fdate(id, label, cur) { return `<label class="field"><span>${esc(label)}</span><input id="${id}" type="date" value="${esc(cur || '')}"></label>`; }
   function multiChips(name, opts, cur) { return `<div class="seg" role="group" aria-label="${esc(name)}">${opts.map(([v, l]) => `<button type="button" data-ms="${esc(v)}" aria-pressed="${(cur || []).includes(v)}">${esc(l)}</button>`).join('')}</div>`; }
   function wireFilters(mod, ids, redraw) {
@@ -14754,6 +14756,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (!d[2]) return { k: 'efic', t: 'Verificação de eficácia', d };
     return { k: 'apr', t: 'Pronta para aprovar', d };
   }
+  const RNC_ETAPAS = [['disp', 'Aguardando disposição'], ['causa', 'Causa e ação corretiva'], ['efic', 'Verificação de eficácia'], ['apr', 'Pronta para aprovar'], ['fim', 'Concluída'], ['canc', 'Cancelada']];   /* v428 */
   const RNC_ABAS = [['abertas', 'Abertas'], ['vencidas', 'Vencidas'], ['todas', 'Todas'], ['concl', 'Concluídas'], ['canc', 'Canceladas']];
   const RNC_MODOS = [['lista', 'Lista'], ['quadro', 'Quadro'], ['tabela', 'Tabela']];
   VIEWS.rnc = (main) => {
@@ -14767,7 +14770,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const ab = M.rnc.filter((x) => x.aberta), V = ab.filter(venc), H = ab.filter(hoje), A = ab.filter((x) => !venc(x) && !hoje(x)), C = M.rnc.filter((x) => x.status === 'Concluida' && x.conclusao != null && x.conclusao >= mes0);
     const velha = V.reduce((mx, x) => { const o = OP.get(x.key); return o && o.s.ts != null ? Math.max(mx, now - o.s.ts) : mx; }, 0);
     const kpi = (id, l, n, d, k) => `<button type="button" class="rkpi${f.kpi === id ? ' on' : ''}" data-rkpi="${id}" style="--k:${k}"><span class="l">${l}</span><span class="n">${NF.format(n)}</span><span class="d">${d}</span></button>`;
-    const filtrosOn = ['forn', 'comprador', 'filial', 'motivo', 'reinc', 'de', 'ate'].filter((k) => f[k]);
+    const filtrosOn = ['cli', 'forn', 'comprador', 'emissor', 'filial', 'motivo', 'etapa', 'disp', 'reinc', 'de', 'ate'].filter((k) => f[k]);
     const abaN = { abertas: ab.length, vencidas: V.length, todas: M.rnc.length, concl: M.rnc.filter((x) => x.status === 'Concluida').length, canc: M.rnc.filter((x) => x.status === 'Cancelada').length };
     main.innerHTML = `<div class="view">${head(MOD.RNC.full, 'NCF · status e prazos recalculados hoje, com dias úteis e feriados.', (cw('rnc') ? '<button class="btn" type="button" data-act="rnc-resumo">Resumo por e-mail</button>' : '') + newBtn('rnc', 'Nova NCF', 1))}
       <div class="rkpis">${kpi('pend', 'Lotes aguardando decisão', P.length, P.length ? plural(nNF, 'nota', 'notas') + ' · sem NCF aberta' : 'nenhum lote bloqueado', 'var(--serious)')}${kpi('venc', 'Disposição / etapa vencida', V.length, V.length ? 'a mais antiga: ' + (velha >= 2 ? Math.floor(velha) + ' dias' : Math.max(1, Math.floor(velha * 24)) + ' h') : 'nada vencido', 'var(--crit)')}${kpi('hoje', 'Vencem hoje', H.length, H.length ? 'até o fim do dia' : 'nenhum prazo hoje', 'var(--warn)')}${kpi('and', 'Em andamento', A.length, 'dentro do prazo', 'var(--info)')}${kpi('conc', 'Concluídas no mês', C.length, new Date().toLocaleDateString('pt-BR', { month: 'long' }), 'var(--ok)')}</div>
@@ -14776,17 +14779,18 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         <div class="seg rabas" role="group" aria-label="Situação">${RNC_ABAS.map(([v, l]) => `<button type="button" data-raba="${v}" aria-pressed="${f.aba === v && !f.kpi}">${l}<i>${NF.format(abaN[v])}</i></button>`).join('')}</div>
         <button class="btn" type="button" id="fr-mais" aria-expanded="${!!f.mais}">⚙ Mais filtros${filtrosOn.length ? ' · ' + filtrosOn.length : ''}</button>${myPessoa() ? `<button class="btn" type="button" id="fr-minhas" aria-pressed="${!!f.minhas}" title="comprador ou emissor: ${esc(myPessoa())}">Minhas (${NF.format(M.rnc.filter(isMine).length)})</button>` : ''}
         <div class="seg rmodos" role="group" aria-label="Ver como">${RNC_MODOS.map(([v, l]) => `<button type="button" data-rmodo="${v}" aria-pressed="${f.modo === v}">${l}</button>`).join('')}</div></div>
-      <div class="filters" id="fr-box"${f.mais ? '' : ' hidden'}>${ftext('fr-forn', 'Fornecedor', f.forn, 'nome do fornecedor')}${fsel('fr-comprador', 'Comprador', distinct(M.rnc, (x) => x.comprador), f.comprador)}${fsel('fr-filial', 'Filial', distinct(M.rnc, (x) => x.filial), f.filial)}${fsel('fr-motivo', 'Motivo', distinct(M.rnc, (x) => x.motivo), f.motivo)}
+      <div class="filters" id="fr-box"${f.mais ? '' : ' hidden'}>${ftextL('fr-cli', 'Cliente', f.cli, 'nome do cliente (ex.: Jurong)', distinct(M.rnc, (x) => x.cliente))}${ftextL('fr-forn', 'Fornecedor', f.forn, 'nome do fornecedor', distinct(M.rnc, (x) => x.forn))}${fsel('fr-comprador', 'Comprador', distinct(M.rnc, (x) => x.comprador), f.comprador)}${fsel('fr-emissor', 'Quem abriu', distinct(M.rnc, (x) => x.emissor), f.emissor)}${fsel('fr-filial', 'Filial', distinct(M.rnc, (x) => x.filial), f.filial)}${fsel('fr-motivo', 'Motivo', distinct(M.rnc, (x) => x.motivo), f.motivo)}
+      <label class="field"><span>Etapa</span><select id="fr-etapa"><option value="">Todas</option>${RNC_ETAPAS.map(([v, l]) => `<option value="${v}"${f.etapa === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>${fsel('fr-disp', 'Disposição', distinct(M.rnc, (x) => x.disp), f.disp)}
       <label class="field"><span>Reincidência</span><select id="fr-reinc"><option value="">Todas</option><option ${f.reinc === 'Sim' ? 'selected' : ''}>Sim</option><option ${f.reinc === 'Não' ? 'selected' : ''}>Não</option></select></label>${fdate('fr-de', 'Abertura de', f.de)}${fdate('fr-ate', 'até', f.ate)}<button class="btn ghost" type="button" id="f-clear">Limpar filtros</button></div>
       <div class="rfchips" id="fr-chips"></div><div id="tbl"></div></div>`;
     const KPI_T = { venc: 'Vencidas', hoje: 'Vencem hoje', and: 'Em andamento no prazo', conc: 'Concluídas no mês' };
     const chipsAtivos = () => {
       const L = []; if (f.kpi && KPI_T[f.kpi]) L.push(['kpi', KPI_T[f.kpi]]);
-      [['forn', 'Fornecedor'], ['comprador', 'Comprador'], ['filial', 'Filial'], ['motivo', 'Motivo'], ['reinc', 'Reincidência'], ['de', 'Abertura de'], ['ate', 'até']].forEach(([k, l]) => { if (f[k]) L.push([k, l + ': ' + (k === 'de' || k === 'ate' ? fD(E.fromIso(f[k])) : f[k])]); });
+      [['cli', 'Cliente'], ['forn', 'Fornecedor'], ['comprador', 'Comprador'], ['emissor', 'Quem abriu'], ['filial', 'Filial'], ['motivo', 'Motivo'], ['etapa', 'Etapa'], ['disp', 'Disposição'], ['reinc', 'Reincidência'], ['de', 'Abertura de'], ['ate', 'até']].forEach(([k, l]) => { if (f[k]) L.push([k, l + ': ' + (k === 'de' || k === 'ate' ? fD(E.fromIso(f[k])) : k === 'etapa' ? (RNC_ETAPAS.find((e) => e[0] === f[k]) || [, f[k]])[1] : f[k])]); });
       $('#fr-chips').innerHTML = L.map(([k, t]) => `<button type="button" data-rfx="${k}">${esc(t)} ✕</button>`).join('');
       $$('#fr-chips [data-rfx]').forEach((b) => { b.onclick = () => { const k = b.dataset.rfx; if (k === 'kpi') delete f.kpi; else f[k] = ''; render(); }; });
     };
-    const base = () => M.rnc.filter((x) => (!f.minhas || isMine(x)) && txtMatch(f.q, [x.num, x.nf, x.oc, x.pv, x.cliente, x.info, x.emissor, x.forn]) && (!f.forn || E.key(x.forn).includes(E.key(f.forn))) && eqL(x.comprador, f.comprador) && eqL(x.filial, f.filial) && eqL(x.motivo, f.motivo) && (!f.reinc || x.reinc === f.reinc) && dateIn(x.data, f.de, f.ate));
+    const base = () => M.rnc.filter((x) => (!f.minhas || isMine(x)) && txtMatch(f.q, [x.num, x.nf, x.oc, x.pv, x.cliente, x.info, x.emissor, x.forn]) && (!f.forn || E.key(x.forn).includes(E.key(f.forn))) && (!f.cli || E.key(x.cliente).includes(E.key(f.cli))) && eqL(x.comprador, f.comprador) && eqL(x.emissor, f.emissor) && eqL(x.filial, f.filial) && eqL(x.motivo, f.motivo) && eqL(x.disp, f.disp) && (!f.etapa || rncEtapa(x).k === f.etapa) && (!f.reinc || x.reinc === f.reinc) && dateIn(x.data, f.de, f.ate));   /* v428: cliente, quem abriu, etapa, disposição */
     const porAba = (x) => {
       if (f.kpi === 'venc') return x.aberta && venc(x); if (f.kpi === 'hoje') return x.aberta && hoje(x); if (f.kpi === 'and') return x.aberta && !venc(x) && !hoje(x); if (f.kpi === 'conc') return x.status === 'Concluida' && x.conclusao != null && x.conclusao >= mes0;
       return f.aba === 'todas' ? true : f.aba === 'abertas' ? x.aberta : f.aba === 'vencidas' ? x.aberta && venc(x) : f.aba === 'concl' ? x.status === 'Concluida' : x.status === 'Cancelada';
@@ -14820,7 +14824,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
       const mb = $('#rl-mais'); if (mb) mb.onclick = () => { lim += 40; draw(); };
       const xb = $('#rl-xls'); if (xb) xb.onclick = () => { f.modo = 'tabela'; lsSet('cq-rnc-modo', 'tabela'); render(); toast('Na Tabela, use "Exportar".'); };
     };
-    wireFilters('rnc', [['fr-q', 'q'], ['fr-forn', 'forn'], ['fr-comprador', 'comprador'], ['fr-filial', 'filial'], ['fr-motivo', 'motivo'], ['fr-reinc', 'reinc'], ['fr-de', 'de'], ['fr-ate', 'ate']], draw);
+    wireFilters('rnc', [['fr-q', 'q'], ['fr-cli', 'cli'], ['fr-forn', 'forn'], ['fr-comprador', 'comprador'], ['fr-emissor', 'emissor'], ['fr-filial', 'filial'], ['fr-motivo', 'motivo'], ['fr-etapa', 'etapa'], ['fr-disp', 'disp'], ['fr-reinc', 'reinc'], ['fr-de', 'de'], ['fr-ate', 'ate']], draw);
     $$('[data-raba]').forEach((b) => { b.onclick = () => { f.aba = b.dataset.raba; delete f.kpi; render(); }; });
     $$('[data-rmodo]').forEach((b) => { b.onclick = () => { f.modo = b.dataset.rmodo; lsSet('cq-rnc-modo', f.modo); render(); }; });
     $$('[data-rkpi]').forEach((b) => { b.onclick = () => { const k = b.dataset.rkpi; if (k === 'pend') { const q = $('#pq2'); if (q) q.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; } f.kpi = f.kpi === k ? undefined : k; render(); }; });
