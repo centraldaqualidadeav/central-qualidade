@@ -7871,7 +7871,7 @@ re2js/build/index.js:
         && !(c === 'av' && ['rnc', 'rnctab', 'certq', 'rir', 'rif'].some((m) => lvl(m) === 'lanca' || (m === 'rif' && lvl(m) === 'ver')) || (c === 'av' && lvl('rncc') !== 'nao'))
         && !(c === 'ins' && (lvl('rif') === 'lanca' || lvl('rir') === 'lanca'))
         && !(c === 'sold' && lvl('rif') !== 'nao')
-        && !(c === 'certq' && lvl('rncc') !== 'nao')); /* quem lança NCF lê os lotes para decidir os reprovados; quem faz certificado lê os lotes do pedido */
+        && !(c === 'certq' && (lvl('rncc') !== 'nao' || lvl('rir') !== 'nao')));   /* v440: + RIR (só o PV e o cliente, para a tag automática) */ /* quem lança NCF lê os lotes para decidir os reprovados; quem faz certificado lê os lotes do pedido */
       const empty = { docs: [], size: 0, empty: true };
       return {
         doc: (id) => db.doc(c + '/' + id),
@@ -8013,7 +8013,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 439; window.CQ_V = APP_V; document.querySelectorAll('[data-cqv]').forEach((e) => { e.textContent = 'v' + APP_V; });   /* v437: versão à vista */   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 440; window.CQ_V = APP_V; document.querySelectorAll('[data-cqv]').forEach((e) => { e.textContent = 'v' + APP_V; });   /* v437: versão à vista */   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -9062,9 +9062,11 @@ window.CQ_RIF_NORMAS = [{"id":"ASME_B16_5","sigla":"ASME B16.5","edicao":"2009",
     }, (e) => { anotaErro('ret', e); RTR.ready = true; });
     else RTR.ready = true;
     if (QC_MINI) CQF.ready = true; else db.collection('certq').onSnapshot((snap) => {
-      const o = {}; snap.docs.forEach((d) => { o[d.id] = d.data(); }); CQF.docs = o; CQF.ready = true; CQF.ver++;
+      const o = {}; snap.docs.forEach((d) => { o[d.id] = d.data(); }); const tg0 = CQF.ready ? pvCliSig() : ''; CQF.docs = accBanco('certq') === 'nao' && accBanco('rncc') === 'nao' ? cqSoCli(o) : o; CQF.ready = true; CQF.ver++;
       if (!S.model) return;
       updateChrome();
+      /* v440: a fila de pedidos pode chegar depois da tela do RIR: redesenha quando muda o cliente de algum PV (tag automática) */
+      if ((S.view === 'rir' || S.view === 'rirtab') && RI.sub !== 'ed' && tagsCfg().some((t) => t.cli) && pvCliSig() !== tg0) { const ae = document.activeElement; if (ae && ae.id === 'rit-q' && !$('#layer').innerHTML) { const p0 = ae.selectionStart; render(); const j = $('#rit-q'); if (j) { j.focus(); j.setSelectionRange(p0, p0); } } else if ($('#layer').innerHTML || (ae && ae.closest && ae.closest('#main') && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) { S.stale = true; updateChrome(); } else render(); }
       if (S.view === 'certq' || S.view === 'painel' || S.view === 'jur') { if (S.view === 'certq' && S.cqSub === 'ed') { cqPanelSync(); if (CQ_ABA) abaFila(); else if (!S.cqEd) render(); return; } const ae = document.activeElement; if ($('#layer').innerHTML || (ae && ae.closest && ae.closest('#main') && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) S.stale = true; else render(); }
     }, (e) => { anotaErro('certq', e);  CQF.ready = true; });
     if (QC_MINI || (accBanco('rif') === 'nao' && accBanco('certq') === 'nao' && accBanco('rncc') === 'nao')) { RFI.ped = {}; RFI.pedReady = true; } else db.collection('rifp').onSnapshot((snap) => {   /* v71: só quem pode ler (regras) */
@@ -24560,6 +24562,13 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   function pvCliMap() {   /* PV → cliente, pela fila de pedidos do Omie (Certificados) */
     if (TPV.v !== CQF.ver) { const m = new Map(); try { cqCards().forEach((c) => { const d = cqDig(c.pv); if (d && E.filled(c.cli) && !m.has(d)) m.set(d, c.cli); }); } catch (e) { /* fila ainda não carregada */ } TPV.m = m; TPV.v = CQF.ver; }
     return TPV.m;
+  }
+  const pvCliSig = () => Array.from(pvCliMap(), ([p, c]) => p + '=' + c).sort().join('|');   /* v440 */
+  /* v440: quem tem RIR e não vê Certificados recebe da fila só o PV e o cliente de cada pedido (para a tag automática) */
+  function cqSoCli(docs) {
+    const o = {};
+    Object.keys(docs).forEach((id) => { const it = (docs[id] || {}).items; if (!it) return; const n = {}; Object.keys(it).forEach((k) => { const c = it[k]; if (c && !c._del && c.pv) n[k] = { pv: c.pv, cli: c.cli || '' }; }); o[id] = { items: n }; });
+    return o;
   }
   const tagCliOk = (t, cli) => {
     if (!E.filled(t.cli) || !E.filled(cli)) return false;
