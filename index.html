@@ -8013,7 +8013,7 @@ re2js/build/index.js:
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
     /* v40: tablet ou computador que fica com a Central aberta por dias não pegava a versão nova.
        A cada 20 minutos (e ao voltar para a tela) confere o número da versão no sw.js; se for mais nova, mostra o aviso para atualizar. */
-    const APP_V = 440; window.CQ_V = APP_V; document.querySelectorAll('[data-cqv]').forEach((e) => { e.textContent = 'v' + APP_V; });   /* v437: versão à vista */   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
+    const APP_V = 442; window.CQ_V = APP_V; document.querySelectorAll('[data-cqv]').forEach((e) => { e.textContent = 'v' + APP_V; });   /* v437: versão à vista */   /* v283: este número sobe junto com o central-cq-vNNN do sw.js (os dois sempre iguais) */
     let novaAvisada = false;
     const confereVersao = () => {
       if (novaAvisada || document.visibilityState === 'hidden' || navigator.onLine === false) return;
@@ -10554,7 +10554,12 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>', eng: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
     ret: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M4 20v-5h5"/>',
   };
+  /* v441: gerar o "Relatório de instrumentos para cliente" não altera nada (até quem só consulta pode gerar): aparece como "gerou" e não conta como entrega nem ajuste.
+     Reconhece pelo registro, então vale também para os que já estavam gravados */
+  const ehRelIns = (x) => !!x && x.mod === 'INS' && x.key === 'relatorio' && /^Relatório de instrumentos/i.test(String(x.label || ''));
+  const ehNRel = (L) => L.filter(ehRelIns).length;
   function ehEnt(x) {
+    if (ehRelIns(x)) return null;
     const m = x.mod, a = x.act, L = String(x.label || ''), c = x.campos || {}, sg = L.split(' · ').map((t) => t.trim()), s0 = sg[0] || String(x.key || '');
     if (a === 'excluído' || a === 'excluido') return null;
     if (m === 'AV') return a === 'novo' ? ['av', s0.replace(/^Lote\s+/i, ''), L.replace(/^Lote\s+/i, '')] : null;
@@ -10604,17 +10609,19 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     return { gs, n: gs.reduce((t, g) => t + g.n, 0) };
   }
   const ehConcN = (L) => { const P2 = new Map(); L.forEach((x) => { const k = x.by || '—'; (P2.get(k) || P2.set(k, []).get(k)).push(x); }); let n = 0; P2.forEach((l) => { n += ehGrupos(l).n; }); return n; };
-  const ehTotTxt = (L) => { const c = ehConcN(L), e = L.length - c; return `${NF.format(c)} ${c === 1 ? 'entrega' : 'entregas'} e ${NF.format(e)} ${e === 1 ? 'ajuste' : 'ajustes'}`; };
+  const ehTotTxt = (L) => { const c = ehConcN(L), e = L.length - c - ehNRel(L); return `${NF.format(c)} ${c === 1 ? 'entrega' : 'entregas'} e ${NF.format(e)} ${e === 1 ? 'ajuste' : 'ajustes'}`; };
   const EH_OBJ = { AV: 'lote', SERV: 'serviço', RNC: 'NCF', RNCC: 'NCC', INS: 'instrumento', SOLD: 'soldador', IQF: 'fornecedor', CERTQ: 'pedido', RIF: 'RIF', RIR: 'RIR', RET: 'retrabalho', GERAL: 'configuração' };
   /* movimentação: título curto (o que fez) e o detalhe (onde) */
   const ehMov = (x) => {
     const e = ehEnt(x), L = String(x.label || x.key || ''), pc = ehCqExtra(x);
+    if (ehRelIns(x)) return ['Gerou relatório', L.replace(/^Relatório de instrumentos/i, 'Instrumentos')];
     if (e) return [EH_ENT[e[0]][3], x.mod === 'INS' ? (e[2] || L).replace(/^Instrumento\s+/i, '') : e[2] || L];
     if (x.mod === 'RIR' && x.act === 'novo') return ['Iniciou RIR', L.replace(/^RIR iniciado · /i, '')];
     const v = EH_VERBO[x.act] || 'alterou';
     return [`${v[0].toUpperCase() + v.slice(1)} ${EH_OBJ[x.mod] || ''}`.trim(), pc ? `${pc} · ${L}` : L];
   };
   const EH_VERBO = { novo: 'lançou', criado: 'criou', importado: 'importou', 'excluído': 'excluiu', excluido: 'excluiu', alterado: 'alterou' };
+  const ehVerbo = (x) => (ehRelIns(x) ? 'gerou' : EH_VERBO[x.act] || 'alterou');
   const ehCor = (m) => `var(--n-${EH_COR[m] || 'geral'})`;
   const ehHoje = () => today8();
   const ehDia = () => EH.dia || ehHoje();
@@ -10726,7 +10733,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     return `PV ${x.key}${cli ? ' · ' + cli : ''}`;
   };
   /* o pedido e o cliente vêm primeiro (é o que se procura; o texto da ação pode ser cortado nas 2 linhas) */
-  const ehTxt = (x, mai) => { const v = EH_VERBO[x.act] || 'alterou', pc = ehCqExtra(x); return `${mai ? v[0].toUpperCase() + v.slice(1) : v} · ${pc ? `<b>${esc(pc)}</b> · ${esc(x.label || '')}` : `<b>${esc(x.label || x.key || '')}</b>`}`; };
+  const ehTxt = (x, mai) => { const v = ehVerbo(x), pc = ehCqExtra(x); return `${mai ? v[0].toUpperCase() + v.slice(1) : v} · ${pc ? `<b>${esc(pc)}</b> · ${esc(x.label || '')}` : `<b>${esc(x.label || x.key || '')}</b>`}`; };
   /* colunas empilhadas com acabamento degradê neon (o mesmo dos minigráficos aprovados) */
   function ehColunas(cols, series, ymax, agora) {
     const w = 640, h = 220, L = 30, R = 12, T = 16, B = 24, n = cols.length, iw = w - L - R, ih = h - T - B, bw = iw / n * 0.56;
@@ -10860,10 +10867,10 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const card = (p) => {
       const u = p.L[0], o = on(p), cm = new Map(); p.L.forEach((x) => cm.set(x.mod, (cm.get(x.mod) || 0) + 1));
       /* v169: entregas numa linha só — ícone, sigla e quantidade (o mais feito primeiro); o que não cabe vira "+N" (ehChipsFit) */
-      const { gs, n: nC } = ehGrupos(p.L), nE = p.L.length - nC;
+      const { gs, n: nC } = ehGrupos(p.L), nE = p.L.length - nC - ehNRel(p.L);
       const ref = (g) => (g.n === 1 ? g.lg : g.r.slice(0, 3).join(', ') + (g.r.length > 3 ? ` +${g.r.length - 3}` : ''));
       const chipE = (g) => { const d = EH_ENT[g.k], r = ref(g), t = g.n + ' ' + (g.n === 1 ? d[0] : d[1]) + (r ? ' · ' + r : ''); return `<span class="ehfzc" style="--m:${ehCor(g.m)}" title="${esc(t)}" data-t="${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true">${EH_IC[d[2]] || EH_IC.ok}</svg><span>${esc(d[4] || '')}</span><b>${NF.format(g.n)}</b></span>`; };
-      const fz = `<div class="ehfz"><span class="ehfzh">O que fez hoje</span>${gs.length ? `<div class="ehfzr">${gs.map(chipE).join('')}<span class="ehfzc mais" style="display:none"><b>+0</b></span></div>` : `<span class="ehfz0">Nenhuma entrega ${hoje ? 'ainda' : 'neste dia'} · só ajustes</span>`}</div>`;
+      const fz = `<div class="ehfz"><span class="ehfzh">O que fez hoje</span>${gs.length ? `<div class="ehfzr">${gs.map(chipE).join('')}<span class="ehfzc mais" style="display:none"><b>+0</b></span></div>` : `<span class="ehfz0">Nenhuma entrega ${hoje ? 'ainda' : 'neste dia'} · ${nE ? 'só ajustes' : 'só relatório'}</span>`}</div>`;
       /* as 3 últimas movimentações; ações seguidas no mesmo item viram uma linha (×N) */
       const MV = []; p.L.forEach((x) => { const l = MV[MV.length - 1]; if (l && l.x.mod === x.mod && l.x.key === x.key && l.x.act === x.act && ehMov(l.x)[0] === ehMov(x)[0]) l.n++; else MV.push({ x, n: 1 }); });
       const mv = `<div class="ehmv"><span class="ehfzh">Últimas movimentações</span><ol>${MV.slice(0, 3).map(({ x, n }) => { const [t, d] = ehMov(x); return `<li style="--m:${ehCor(x.mod)}" title="${esc(hhmm(x.at) + ' · ' + t + (n > 1 ? ' ×' + n : '') + (d ? ' · ' + d : ''))}"><time>${hhmm(x.at)}</time><i></i><div><span>${esc(t)}${n > 1 ? ` <em>×${n}</em>` : ''}</span>${d ? `<small>${esc(d)}</small>` : ''}</div></li>`; }).join('')}</ol></div>`;
@@ -10884,7 +10891,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const graf = `<div class="chart"><h3>Ações por hora e por módulo<small>${hoje ? 'hoje até agora' : esc(perTxt)}${EH.ins ? ' · ' + esc(P.get(EH.ins).nome) : ''}</small></h3>${ehColunas(horas.map((h) => h + 'h'), series, ymax, agora != null && agora >= -0.5 && agora <= horas.length - 0.5 ? agora : null)}</div>`;
     /* linha do tempo */
     /* v100: a linha do tempo tem a altura do gráfico ao lado e rola por dentro (todas as ações do dia); cada ação em até 2 linhas, o texto inteiro no "title" */
-    const tl = `<div class="chart ehtlc"><h3>Linha do tempo do dia<small>${NF.format(X.length)} ${X.length === 1 ? 'ação' : 'ações'} · a mais nova em cima</small></h3><ul class="ehtl">${X.slice(0, 150).map((x) => `<li title="${esc(hhmm(x.at) + ' · ' + who(x.by) + ' ' + (EH_VERBO[x.act] || 'alterou') + ' · ' + (ehCqExtra(x) ? ehCqExtra(x) + ' · ' : '') + (x.label || x.key || ''))}"><time>${hhmm(x.at)}</time>${ehAvP(x.by, who(x.by), 'ehav')}<div class="ehtx"><b>${esc(who(x.by).split(' ')[0])}</b> ${ehTxt(x)}</div><span class="ehmc" style="--m:${ehCor(x.mod)}">${esc(EH_NOME[x.mod] || x.mod)}</span></li>`).join('')}</ul>
+    const tl = `<div class="chart ehtlc"><h3>Linha do tempo do dia<small>${NF.format(X.length)} ${X.length === 1 ? 'ação' : 'ações'} · a mais nova em cima</small></h3><ul class="ehtl">${X.slice(0, 150).map((x) => `<li title="${esc(hhmm(x.at) + ' · ' + who(x.by) + ' ' + ehVerbo(x) + ' · ' + (ehCqExtra(x) ? ehCqExtra(x) + ' · ' : '') + (x.label || x.key || ''))}"><time>${hhmm(x.at)}</time>${ehAvP(x.by, who(x.by), 'ehav')}<div class="ehtx"><b>${esc(who(x.by).split(' ')[0])}</b> ${ehTxt(x)}</div><span class="ehmc" style="--m:${ehCor(x.mod)}">${esc(EH_NOME[x.mod] || x.mod)}</span></li>`).join('')}</ul>
       <button type="button" class="ehmais" data-go='${esc(JSON.stringify({ v: 'historico' }))}'>Abrir no Histórico →</button></div>`;
     return sec(ins + ehAnivHTML() + cards + `<div class="ehc2">${graf}${tl}</div>`);
   }
@@ -11291,8 +11298,8 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         + (mediaH && !Math.max(...mediaH) ? `<p class="muted" style="margin:0;font-size:12px">Sem ações em ${c.sigla} nos 20 dias úteis anteriores para comparar com a média.</p>` : mediaH ? `<h4 class="nxh4" style="margin:4px 0 0;font:500 12px var(--f-body);color:var(--ink-2)">Acumulado do dia × média dos últimos 20 dias úteis</h4>${nxLinhas(c.id + '-l', horas.map((h) => h + 'h'), acum, mediaH, VERM)}` : '<p class="muted" style="margin:0;font-size:12px">Carregando a média dos últimos 20 dias úteis…</p>')
         : `<div class="empty">Nenhuma ação em ${c.sigla} ${P.cur ? 'hoje ainda' : 'neste dia'}.</div>`) : '<div class="loading"><span class="spin"></span><span>Carregando o dia…</span></div>'}</div>`;
       const onP = (p) => P.cur && Date.now() - p.L[0].at < 15 * 60000;
-      const agoraHTML = `<div class="chart"><h3>${P.cur ? 'Agora' : 'Quem mexeu'}<small>${P.cur ? `quem está mexendo em ${c.sigla} · verde = nos últimos 15 min` : `em ${c.sigla} neste dia`}</small></h3>${PS.length ? `<ul class="nxul">${PS.slice(0, 6).map((p) => `<li title="${esc(p.nome + ' · ' + (EH_VERBO[p.L[0].act] || 'alterou') + ' · ' + (p.L[0].label || ''))}">${ehAvP(p.k, p.nome, 'ehav st', onP(p))}<div><b>${esc(p.nome)}</b><small>${esc((EH_VERBO[p.L[0].act] || 'alterou') + ' · ' + (p.L[0].label || ''))}</small></div><div style="display:grid;justify-items:end;gap:2px"><em style="font:600 12px var(--f-mono);font-style:normal;color:var(--ink-2)">${P.cur ? ehHa(p.L[0].at) : hhmm(p.L[0].at)}</em><small style="font-size:11px;color:var(--ink-3)">${p.L.length} ${p.L.length === 1 ? 'ação' : 'ações'}</small></div></li>`).join('')}</ul>` : `<div class="empty">Ninguém mexeu em ${c.sigla}.</div>`}</div>`;
-      const tl = `<div class="chart ehtlc"><h3>Linha do tempo do dia<small>${NF.format(X.length)} ${X.length === 1 ? 'ação' : 'ações'} em ${c.sigla} · a mais nova em cima</small></h3><ul class="ehtl">${X.slice(0, 150).map((x) => `<li title="${esc(hhmm(x.at) + ' · ' + who(x.by) + ' ' + (EH_VERBO[x.act] || 'alterou') + ' · ' + (ehCqExtra(x) ? ehCqExtra(x) + ' · ' : '') + (x.label || x.key || ''))}"><time>${hhmm(x.at)}</time>${ehAvP(x.by, who(x.by), 'ehav')}<div class="ehtx"><b>${esc(who(x.by).split(' ')[0])}</b> ${ehTxt(x)}</div><span class="ehmc" style="--m:${c.cor}">${c.sigla}</span></li>`).join('')}</ul><button type="button" class="nxmais" data-go='${esc(JSON.stringify({ v: 'historico' }))}'>Abrir no Histórico →</button></div>`;
+      const agoraHTML = `<div class="chart"><h3>${P.cur ? 'Agora' : 'Quem mexeu'}<small>${P.cur ? `quem está mexendo em ${c.sigla} · verde = nos últimos 15 min` : `em ${c.sigla} neste dia`}</small></h3>${PS.length ? `<ul class="nxul">${PS.slice(0, 6).map((p) => `<li title="${esc(p.nome + ' · ' + ehVerbo(p.L[0]) + ' · ' + (p.L[0].label || ''))}">${ehAvP(p.k, p.nome, 'ehav st', onP(p))}<div><b>${esc(p.nome)}</b><small>${esc(ehVerbo(p.L[0]) + ' · ' + (p.L[0].label || ''))}</small></div><div style="display:grid;justify-items:end;gap:2px"><em style="font:600 12px var(--f-mono);font-style:normal;color:var(--ink-2)">${P.cur ? ehHa(p.L[0].at) : hhmm(p.L[0].at)}</em><small style="font-size:11px;color:var(--ink-3)">${p.L.length} ${p.L.length === 1 ? 'ação' : 'ações'}</small></div></li>`).join('')}</ul>` : `<div class="empty">Ninguém mexeu em ${c.sigla}.</div>`}</div>`;
+      const tl = `<div class="chart ehtlc"><h3>Linha do tempo do dia<small>${NF.format(X.length)} ${X.length === 1 ? 'ação' : 'ações'} em ${c.sigla} · a mais nova em cima</small></h3><ul class="ehtl">${X.slice(0, 150).map((x) => `<li title="${esc(hhmm(x.at) + ' · ' + who(x.by) + ' ' + ehVerbo(x) + ' · ' + (ehCqExtra(x) ? ehCqExtra(x) + ' · ' : '') + (x.label || x.key || ''))}"><time>${hhmm(x.at)}</time>${ehAvP(x.by, who(x.by), 'ehav')}<div class="ehtx"><b>${esc(who(x.by).split(' ')[0])}</b> ${ehTxt(x)}</div><span class="ehmc" style="--m:${c.cor}">${c.sigla}</span></li>`).join('')}</ul><button type="button" class="nxmais" data-go='${esc(JSON.stringify({ v: 'historico' }))}'>Abrir no Histórico →</button></div>`;
       const tot = X.length || 1;
       const tab = PS.length ? nxTab(c.tabCab || ['Pessoa', 'Abriu', 'Concluiu', 'Ações', 'Ritmo', 'Parte'], PS.map((p) => ({ av: ehIni(p.nome), foto: ehFoto(p.k), nome: p.nome, nums: [p.L.filter(g0).length, p.L.filter(g1).length, p.L.length], tend: horas.map((h) => p.L.filter((x) => nxHoraLog(x) === h).length), pct: Math.round(p.L.length / tot * 100) })), [sA.reduce((s, v) => s + v, 0), sC.reduce((s, v) => s + v, 0), X.length]) : `<div class="empty">Sem ações em ${c.sigla} neste dia.</div>`;
       const temMedia = mAc != null && mAc > 0;
@@ -19987,6 +19994,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
      cada dia é uma leitura no banco). O que já foi lido fica guardado até mudar o período; filtrar não lê de novo. */
   const histSem = (t) => String(t == null ? '' : t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const histAcao = (a) => (a === 'novo' || a === 'criado' ? 'lançou' : a === 'excluído' || a === 'excluido' ? 'excluiu' : 'alterou');
+  const histAcaoE = (e) => (ehRelIns(e) ? 'gerou' : histAcao(e.act));   /* v441 */
   const histAcaoK = (a) => (a === 'novo' || a === 'criado' ? 'novo' : a === 'excluído' || a === 'excluido' ? 'exc' : 'alt');
   function histMarca(txt, q) {
     const t = String(txt == null ? '' : txt); if (!q.length) return esc(t);
@@ -20027,11 +20035,11 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (HF.mod && !mods.includes(HF.mod)) HF.mod = ''; if (HF.by && !bys.includes(HF.by)) HF.by = '';
     $('#h-mod').innerHTML = '<option value="">Todos</option>' + mods.map((m) => `<option value="${esc(m)}"${HF.mod === m ? ' selected' : ''}>${esc((MOD[m] || MOD.GERAL).name || m)}</option>`).join('');
     $('#h-by').innerHTML = '<option value="">Todos</option>' + bys.map((b) => `<option value="${esc(b)}"${HF.by === b ? ' selected' : ''}>${esc(who(b))}</option>`).join('');
-    const txtDe = (e) => { const ch = e.campos ? Object.entries(e.campos).map(([n, [a, b]]) => [FLABEL[n] || n, fmtv(n, a), fmtv(n, b)].join(' ')).join(' ') : ''; return histSem([who(e.by), histAcao(e.act), (MOD[e.mod] || MOD.GERAL).name, e.label, e.key, ch].join(' ')); };
+    const txtDe = (e) => { const ch = e.campos ? Object.entries(e.campos).map(([n, [a, b]]) => [FLABEL[n] || n, fmtv(n, a), fmtv(n, b)].join(' ')).join(' ') : ''; return histSem([who(e.by), histAcaoE(e), (MOD[e.mod] || MOD.GERAL).name, e.label, e.key, ch].join(' ')); };
     function lista() {
       const out = $('#h-out'); if (!out) return;
       const q = histSem(HF.q.trim()).split(/\s+/).filter(Boolean);
-      const L = ENT.filter((e) => (!HF.mod || e.mod === HF.mod) && (!HF.by || (e.by || '') === HF.by) && (!HF.act || histAcaoK(e.act) === HF.act) && (!q.length || q.every((p) => txtDe(e).includes(p))));
+      const L = ENT.filter((e) => (!HF.mod || e.mod === HF.mod) && (!HF.by || (e.by || '') === HF.by) && (!HF.act || (!ehRelIns(e) && histAcaoK(e.act) === HF.act)) && (!q.length || q.every((p) => txtDe(e).includes(p))));
       const filtro = q.length || HF.mod || HF.by || HF.act;
       const info = `<p class="hinfo">${filtro ? `<b>${NF.format(L.length)}</b> de ${NF.format(ENT.length)} alteraç${ENT.length === 1 ? 'ão' : 'ões'}` : `${NF.format(ENT.length)} alteraç${ENT.length === 1 ? 'ão' : 'ões'}`} nos últimos ${S.histDays} dias${filtro ? ` · <button type="button" class="linkbtn" id="h-limpa">limpar a busca</button>` : ''}</p>`;
       const mais = `<p class="hmais">${filtro && !L.length ? 'Não achou? ' : ''}<button class="btn" type="button" id="h-more">${filtro ? 'Buscar' : 'Carregar'} em mais 60 dias</button></p>`;
@@ -20042,7 +20050,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
         if (day !== lastDay) { html += (lastDay ? '</ul>' : '') + `<div class="dayhead">${day}</div><ul class="hist">`; lastDay = day; }
         const ch = e.campos ? Object.entries(e.campos).map(([n, [a, b]]) => `${histMarca(FLABEL[n] || n, q)}: <del>${histMarca(fmtv(n, a), q)}</del> → <ins>${histMarca(fmtv(n, b), q)}</ins>`).join(' · ') : '';
         const canOpen = (MODS.includes(e.mod) && e.act !== 'excluído' && findRec(e.mod, e.key)) || (e.mod === 'SOLD' && e.act !== 'excluído' && SD.ready && !!soldW(e.key)) || (e.mod === 'RIF' && e.act !== 'excluído' && !!RFI.ped[e.key]) || (e.mod === 'CERTQ' && CQF.ready && cqCards().some((o) => cqNum(o) === String(e.key))) || (e.mod === 'IQF' && /^[a-z0-9_]+$/i.test(e.key) && e.key !== 'cfg' && !/^m-/.test(e.key));
-        html += `<li style="--c:${(MOD[e.mod] || MOD.GERAL).c}" ${canOpen ? `data-open="${e.mod}:${esc(e.key)}" tabindex="0"` : ''}><span class="h">${hhmm(e.at)}</span><span class="dot"></span><div><div class="t1"><b>${histMarca(who(e.by), q)}</b> ${esc(histAcao(e.act))} · ${histMarca(e.label || e.key, q)}</div>${ch ? `<div class="t2">${ch}</div>` : ''}</div></li>`;
+        html += `<li style="--c:${(MOD[e.mod] || MOD.GERAL).c}" ${canOpen ? `data-open="${e.mod}:${esc(e.key)}" tabindex="0"` : ''}><span class="h">${hhmm(e.at)}</span><span class="dot"></span><div><div class="t1"><b>${histMarca(who(e.by), q)}</b> ${esc(histAcaoE(e))} · ${histMarca(e.label || e.key, q)}</div>${ch ? `<div class="t2">${ch}</div>` : ''}</div></li>`;
       });
       out.innerHTML = info + html + '</ul>' + (L.length > 1500 ? `<p class="hinfo">Mostrando as 1.500 mais recentes: refine a busca.</p>` : '') + mais;
       ligaMais();
@@ -22425,15 +22433,21 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
   async function cqEtqDialog(c, dados) {
     if (!c) return;
     if (!PUB()) { toast('A página do QR precisa do banco online.', true); return; }
-    let e = c.etq;
+    let e = c.etq, sal = {}, dif = [];
+    if (e && !dados) { sal = await cqEtqDoSalvo(c); if (sal.dados && cqEtqMudou(e, sal.dados).length) dados = sal.dados; }   /* v442: a etiqueta já feita acompanha o certificado salvo */
+    const antes = e ? { nf: e.nf, oc: e.oc, it: e.it } : null;
     try { if (!e || dados || (cqJP(c) && !e.it)) e = await cqEtqPub(c, dados || null); }   /* v426: Jurong / Polar1 sem itens: completa pela revisão */
     catch (err) { toast('Não consegui criar a página do QR: ' + ((err && (err.message || err.code)) || err), true); return; }
+    if (antes && antes.it) dif = cqEtqMudou(antes, e);   /* v442 */
+    if (dif.length) logEntry('CERTQ', cqNum(c), 'alterado', ('Etiqueta e página do QR atualizadas pelo certificado: ' + dif.map((x) => `${x.l}: ${x.de} → ${x.para}`).join(' · ')).slice(0, 300), null);
+    const difHTML = dif.length ? `<div class="cqbox" id="ce-dif" role="status" style="border-left:5px solid var(--ok)"><b>✓ A etiqueta e a página do QR foram atualizadas pelo certificado.</b>${dif.slice(0, 8).map((x) => `<div>${esc(x.l)}: <s class="muted">${esc(x.de)}</s> → <b>${esc(x.para)}</b></div>`).join('')}${dif.length > 8 ? `<div class="muted">… e mais ${dif.length - 8}</div>` : ''}${c.etqImp && c.etqImp.at ? '<div>As etiquetas impressas antes estão com os dados antigos. Troque por estas.</div>' : ''}${cqJP(c) && e.pdf ? '<div class="muted">Confira se o Data Book (PDF) também é o novo.</div>' : ''}</div>`
+      : sal.erro ? '<div class="cqbox" id="ce-dif" role="status" style="border-left:5px solid var(--warn)"><b>! Não consegui comparar com o certificado salvo.</b><div>Confira as corridas com o certificado antes de imprimir.</div></div>' : '';
     e = Object.assign({ pv: cqNum(c) }, e);
     const cur = lsGet('cq-etqc', '100x35'), dims = () => ($('#ce-size').value === '74x210' ? [74, 210] : [100, 35]);
     const IT = cqJP(c) ? etqItens(e) : [], porPeca = IT.length > 0;   /* v408 */
     const qtdHTML = porPeca ? `<div class="cepc"><table class="t"><thead><tr><th></th><th>Item O.C.</th><th>Descrição</th><th>Qtd</th><th>Etiquetas</th></tr></thead><tbody>${IT.map((i) => `<tr><td><input type="checkbox" data-cek="${i.k}" checked></td><td class="mono"><b>${esc(i.oc || i.n || '')}</b></td><td>${esc(i.desc)}${i.cor ? `<small class="muted"> · corrida ${esc(i.cor)}</small>` : ''}</td><td class="nw">${esc(i.qtd)}</td><td><input class="inp" type="number" min="1" max="500" data-cen="${i.k}" value="${i.sug}" style="width:72px"></td></tr>`).join('')}</tbody></table></div>
         <p class="muted" style="margin:0;font-size:12px">Peças (PC/UN): uma etiqueta por peça, já com a quantidade. Metro e kg: uma etiqueta para o item (dá para mudar o número).</p>` : '';
-    openModal(`Etiqueta do certificado · ${cqNum(c)}`, `<div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label class="field"><span>Tamanho</span><select id="ce-size">${CQ_ETQ_TAM.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    openModal(`Etiqueta do certificado · ${cqNum(c)}`, `${difHTML}<div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><label class="field"><span>Tamanho</span><select id="ce-size">${CQ_ETQ_TAM.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         ${porPeca ? '<div class="field"><span>Total</span><b id="ce-tot" style="font-size:18px;padding-top:6px"></b></div>' : '<label class="field"><span>Cópias</span><input id="ce-n" type="number" min="1" max="50" value="1"></label>'}</div>
       ${qtdHTML}<div class="lbprev" id="ce-prev"></div>
       ${cqJP(c) ? `<div class="cqbox" id="ce-pdfb" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px">${e.pdf ? '<b>✓ A página do QR já abre o Data Book.</b> Para trocar, envie o PDF novo.' : '<b>A página do QR ainda está sem o Data Book.</b> Envie o PDF do Data Book que você salvou (o arquivo do Documento completo).'}</span><button class="btn small" type="button" id="ce-pdf">${e.pdf ? 'Trocar o Data Book (PDF)…' : 'Enviar o Data Book (PDF)…'}</button></div>
@@ -22611,10 +22625,34 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     const cc = c.conc || {}; if (!cc.rev) return null;
     try {
       const sn = await DB.db.doc('certd/' + cc.rev).get(), r = sn && sn.exists ? sn.data() : null; if (!r || !r.doc) return null;
-      const D = JSON.parse(r.doc), certs = (D && D.certs) || [], v0 = (certs[0] && certs[0].v) || {}, t = (s) => String(s == null ? '' : s).trim(), it = [];
-      if ((r.modelo || cc.modelo || 'tubos') === 'tubos') certs.forEach((s) => { for (let n = 1; n <= (s.itens || 1) && it.length < 40; n++) { const row = 16 + n, g = (L) => t((s.v || {})[L + row]); const x = clean({ n: n + (s.inicio || 1) - 1, qtd: g('B'), desc: g('C'), oc: g('J'), espec: g('K'), mat: g('N'), cor: g('Q') }); if (x.desc || x.qtd) it.push(x); } });
-      return { num: t(v0.M10) || cqNum(c), nf: t(v0.G12) || t(c.nf), cli: t(v0.A10) || t(c.cli), oc: t(v0.A12), data: t(v0.M12), it };
+      return cqEtqDoDoc(c, JSON.parse(r.doc), r.modelo || cc.modelo || 'tubos');
     } catch (e) { return null; }
+  }
+  /* v442: os dados da etiqueta tirados de um certificado guardado (a revisão da conclusão ou o certificado salvo na Central) */
+  function cqEtqDoDoc(c, D, modelo) {
+      const certs = (D && D.certs) || [], v0 = (certs[0] && certs[0].v) || {}, t = (s) => String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').trim(), it = [];
+      if (modelo === 'tubos') certs.forEach((s) => { for (let n = 1; n <= (s.itens || 1) && it.length < 40; n++) { const row = 16 + n, g = (L) => t((s.v || {})[L + row]); const x = clean({ n: n + (s.inicio || 1) - 1, qtd: g('B'), desc: g('C'), oc: g('J'), espec: g('K'), mat: g('N'), cor: g('Q') }); if (x.desc || x.qtd) it.push(x); } });
+      return { num: t(v0.M10) || cqNum(c), nf: t(v0.G12) || t(c.nf), cli: t(v0.A10) || t(c.cli), oc: t(v0.A12), data: t(v0.M12), it };
+  }
+  /* v442: a etiqueta e a página do QR acompanham o certificado salvo. "Trocar o Data Book (PDF)" troca só o arquivo; os itens ficavam os antigos.
+     Devolve { dados } (certificado salvo na Central, modelo de tubos e conexões), { erro } se não deu para ler, ou {} se não há o que comparar */
+  async function cqEtqDoSalvo(c) {
+    try {
+      const sn = await DB.db.doc('certd/r-' + c.k).get(), r = sn && sn.exists ? sn.data() : null, tipo = (r && r.tipo) || 'tubos', js = r && r.docs && r.docs[tipo];
+      if (!js || tipo !== 'tubos') return {};
+      const d = cqEtqDoDoc(c, JSON.parse(js), tipo); return d.it.length ? { dados: d } : {};
+    } catch (e) { return { erro: true }; }
+  }
+  const cqEtqLista = (e) => { const L = e && e.it; if (Array.isArray(L)) return L; try { const j = JSON.parse(L || '[]'); return Array.isArray(j) ? j : []; } catch (er) { return []; } };
+  /* v442: o que mudou da etiqueta antiga para a nova, em frases curtas (vazio = nada mudou) */
+  function cqEtqMudou(a, b) {
+    const n = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim(), A = cqEtqLista(a), B = cqEtqLista(b), out = [], CP = [['cor', 'corrida'], ['oc', 'item da O.C.'], ['qtd', 'quantidade'], ['desc', 'descrição'], ['mat', 'material'], ['espec', 'especificação']];
+    [['nf', 'Nota fiscal'], ['oc', 'O.C.']].forEach(([k, l]) => { if (n(b[k]) && n(a[k]) !== n(b[k])) out.push({ l, de: n(a[k]) || '—', para: n(b[k]) }); });
+    const ig = (x, y) => CP.every(([k]) => n(x[k]) === n(y[k])), chave = (x) => n(x.oc) || '#' + n(x.n), unica = (L) => new Set(L.map(chave)).size === L.length, porOc = unica(A) && unica(B);
+    const usados = new Set();
+    B.forEach((y, i) => { const j = porOc ? A.findIndex((x) => chave(x) === chave(y)) : i < A.length ? i : -1, rot = 'Item ' + (n(y.oc) || n(y.n)); if (j < 0) { out.push({ l: rot, de: '—', para: 'incluído' }); return; } usados.add(j); const x = A[j]; if (!ig(x, y)) CP.forEach(([k, l]) => { if (n(x[k]) !== n(y[k])) out.push({ l: rot + ' · ' + l, de: n(x[k]) || '—', para: n(y[k]) || '—' }); }); });
+    A.forEach((x, j) => { if (!usados.has(j)) out.push({ l: 'Item ' + (n(x.oc) || n(x.n)), de: 'estava na etiqueta', para: 'retirado' }); });
+    return out;
   }
   function cqVer(c) {
     const cc = c.conc || {}, adm = cqAdm();
@@ -23324,7 +23362,7 @@ const TV_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20
     if (a === 'cq-menu') { cqMenu(c); return true; }
     if (a === 'cq-ver') { cqVer(c); return true; }
     if (a === 'cq-etq' && jpTrava(c)) { toast(jpTrava(c).replace('o arquivo só sai', 'a etiqueta só sai'), true); return true; }
-    if (a === 'cq-etq') { closeLayer(); (async () => { const app = S.cqEd && S.cqEd.k === c.k ? cqApp() : null; cqEtqDialog(c, app ? cqEtqDados(c, app) : c.etq ? null : await cqEtqDeRev(c)); })(); return true; }   /* v323 */
+    if (a === 'cq-etq') { closeLayer(); (async () => { const app = S.cqEd && S.cqEd.k === c.k ? cqApp() : null; cqEtqDialog(c, app ? cqEtqDados(c, app) : c.etq ? null : (await cqEtqDoSalvo(c)).dados || await cqEtqDeRev(c)); })(); return true; }   /* v323 · v442: a primeira etiqueta também sai do certificado salvo */
     if (a === 'cq-pegar') { cqPegar(c, cqMe(), cqMeNome(), 'Pegou o pedido').then((ok) => { if (ok) render(); }); return true; }
     if (a === 'cq-pass') { cqPassForm(c); return true; }
     if (a === 'cq-pend') { cqPendForm(c); return true; }
